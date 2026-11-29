@@ -1,0 +1,1612 @@
+{
+  "metadata": {
+    "Title": "NLP Final 2025-2026",
+    "Exam_Type": "Final",
+    "Academic_Year": "2025-2026",
+    "Date": "21/01/2026",
+    "Duration": "2 hours",
+    "Total_Points": 20.0,
+    "Marks_Table": {
+      "Exercise 1": 4.0,
+      "Exercise 2": 7.5,
+      "Exercise 3": 8.5
+    },
+    "Source_Type": "Past_Exam",
+    "Linked_File": "NLP Final Exam with answers 2025-2026.pdf"
+  },
+  "items": [
+    {
+      "id": "NLP Final Exam with answers 2025-2026::preamble",
+      "item_id": "preamble",
+      "level": "preamble",
+      "label": "Instructions / header",
+      "exercise": null,
+      "part": null,
+      "question": null,
+      "sub": null,
+      "points": null,
+      "points_source": null,
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "| The National Higher School of Artificial Intel<br>Natural Language Processing<br>Final Exam 21/01/2026<br>Duration: 2 hours                                                                                                                                                                                                                                       | ligence                                                                       | Exercise 1 Exercise 2 Exercise 3 |       | /4<br>/7.5<br>/8.5 |\n|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------|----------------------------------|-------|--------------------|\n| <ol> <li>ANSWER ON THESE EXERCISE STATEMENT NOT HAVE ENOUGH, SPACE WRITE ON TSAME PAGE.</li> <li>Use a PEN NOT a PENCIL everywhere. (A penalty use a pencil.)</li> <li>DO NOT USE ANY RED OR PINK (OR RELYOUR ANSWERS!</li> <li>FILL IN ALL THE IDENTIFICATION BOXES IN OTHERWISE PAGES MAY GET MIXED UP.</li> <li>WRITE NEATLY SO AS NOT TO BE PENALI</li> </ol> | THE BACK OF THE y will be applied if you ATED) COLOUR IN ncluding your group! | TOTAL                            |       | /20                |\n| Last Name:                                                                                                                                                                                                                                                                                                                                                        | First Name:                                                                   |                                  | Group | #                  |",
+      "answer_md": "",
+      "unverified_figures_md": "",
+      "pages": [
+        1
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex1",
+      "item_id": "ex1",
+      "level": "exercise",
+      "label": "Exercise 1",
+      "exercise": "1",
+      "part": null,
+      "question": null,
+      "sub": null,
+      "points": 4.0,
+      "points_source": "heading",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "Ler C be the number of correct answers.",
+          "points": null
+        },
+        {
+          "text": "The mark for the exercise will be (C / 3) + ((C mod 3)*0.35) where “/” refers to the integer division.",
+          "points": null
+        }
+      ],
+      "question_md": "****Exercise 1:** 4 points**\n\nAnswer the following multiple-choice questions by circling the correct answer. A correct answer gets\n\nthe allocated mark for the question; half the mark will be deducted for each incorrect answer.\n\n1. The sigmoid function  $\\sigma(z) = \\frac{1}{z^2}$  maps real numbers to the (0.1) interval. Which of the following",
+      "answer_md": "Exercise 1: 4 points",
+      "unverified_figures_md": "",
+      "pages": [
+        1,
+        6
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex1/q1",
+      "item_id": "ex1/q1",
+      "level": "question",
+      "label": "Exercise 1 › Question 1",
+      "exercise": "1",
+      "part": null,
+      "question": "1",
+      "sub": null,
+      "points": null,
+      "points_source": null,
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "1. The sigmoid function  $\\sigma(z) = \\frac{1}{1+e^{-z}}$  maps real numbers to the (0,1) interval. Which of the following statements regarding its derivative,  $\\sigma'(z)$ , is false?\n\nD) The function is symmetric such that  $\\sigma(-z) = 1 - \\sigma(z)$ .\n\n- A) The derivative can be expressed purely in terms of the function itself:  $\\sigma(z)(1-\\sigma(z))$ .\n- B) The maximum value of the derivative occurs at z = 0 and is equal to 0.25.\n- C) As  $|z| \\to \\infty$ , the gradient approaches 1, leading to the exploding gradient problem.",
+      "answer_md": "Answer 1: C. As  $|z| \\to \\infty$ , the sigmoid function flattens out (saturates), meaning  $\\sigma(z)$  approaches either 0 or 1. Consequently, the derivative  $\\sigma(z)(1-\\sigma(z))$  approaches 0, not 1. This is known as the vanishing\n\ngradient problem, which can slow down learning significantly for very large or small input values.",
+      "unverified_figures_md": "",
+      "pages": [
+        1,
+        6
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex1/q2",
+      "item_id": "ex1/q2",
+      "level": "question",
+      "label": "Exercise 1 › Question 2",
+      "exercise": "1",
+      "part": null,
+      "question": "2",
+      "sub": null,
+      "points": null,
+      "points_source": null,
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "- 2. In a transformer, what is the primary benefit of representing a sequence as a single matrix X? A) Eliminates Softmax. B) Parallelises computation of all time steps.\n  - C) Guarantees no vanishing gradients.\n\n  - D) Reduces complexity to O(n).",
+      "answer_md": "Answer 2: B. Unlike RNNs, Transformers don't wait for t-1 to compute t, allowing them to saturate\n\nGPU cores with large matrix multiplications.",
+      "unverified_figures_md": "",
+      "pages": [
+        1,
+        6
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex1/q3",
+      "item_id": "ex1/q3",
+      "level": "question",
+      "label": "Exercise 1 › Question 3",
+      "exercise": "1",
+      "part": null,
+      "question": "3",
+      "sub": null,
+      "points": null,
+      "points_source": null,
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "- 3. In the Skip-gram model with Negative Sampling (SGNS), what is the primary objective during a single training step given a target word w and its context word c?\n  - A) To predict the exact identity of the context word c using a Softmax over the entire vocabulary.\n    - B) To maximize the probability P(positive|w,c) and minimize P(positive|w,k) for several noise\n  - words k. C) To predict the target word w given a window of surrounding context words.\n    - D) To minimize the Euclidean distance between the vectors of w and c using a linear regression objective.",
+      "answer_md": "Skip-gram with Negative Sampling treats the problem as a binary classification task. It tries to distinguish \"real\" context pairs (w, c) from \"fake\" noise pairs (w, k) using a logistic regressionlike objective, which is much more efficient than a full Softmax.",
+      "unverified_figures_md": "",
+      "pages": [
+        1,
+        6
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex1/q4",
+      "item_id": "ex1/q4",
+      "level": "question",
+      "label": "Exercise 1 › Question 4",
+      "exercise": "1",
+      "part": null,
+      "question": "4",
+      "sub": null,
+      "points": null,
+      "points_source": null,
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "- The famous \"King Man + Woman ≈ Queen\" analogy relies on the property of linear substructure. If we use the cosine similarity to find the answer, what is the formal objective? A)  $\\operatorname{argmax}_{x \\in V} \\cos(x, v_{king} - v_{man} + v_{woman})$\n- B)  $\\operatorname{argmin}_{x \\in V} \\left| \\left| x \\left( v_{king} v_{man} + v_{woman} \\right) \\right| \\right|^2$ \n\n  - C)  $\\operatorname{argmax}_{x \\in V} \\cos(x, v_{king}) + \\cos(x, v_{woman})$\n\nD)  $\\operatorname{argmin}_{x \\in V} \\cos(x, v_{king}) + \\cos(x, v_{woman})$",
+      "answer_md": "Answer 4: A. We perform the vector arithmetic to find a point in space, then search the vocabulary for the word vector x that has the highest cosine similarity (closest angle) to that calculated point.",
+      "unverified_figures_md": "",
+      "pages": [
+        1,
+        6
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex1/q5",
+      "item_id": "ex1/q5",
+      "level": "question",
+      "label": "Exercise 1 › Question 5",
+      "exercise": "1",
+      "part": null,
+      "question": "5",
+      "sub": null,
+      "points": null,
+      "points_source": null,
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "- What is the \"bottleneck problem\" in Seq2Seq models? A) It forces attention to frequent words.\n- B) It prevents training with BPTT.\n- C) It struggles to compress long sequences into a single fixed-size vector.\n\nD) It eliminates vanishing gradients.",
+      "answer_md": "Answer 5: C. Forcing all information from a long source sentence into one final vector leads to information loss.",
+      "unverified_figures_md": "",
+      "pages": [
+        2,
+        6
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex1/q6",
+      "item_id": "ex1/q6",
+      "level": "question",
+      "label": "Exercise 1 › Question 6",
+      "exercise": "1",
+      "part": null,
+      "question": "6",
+      "sub": null,
+      "points": null,
+      "points_source": null,
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "- 6. In a Bidirectional RNN, how is the output hidden state  $h_t$  usually formed?\n  - B)  $[\\overrightarrow{h_t} + \\overleftarrow{h_t}]$ C)  $[\\overrightarrow{h_t} \\cdot \\overleftarrow{h_t}]$",
+      "answer_md": "Answer 6: C. Concatenation is the standard method to preserve the full context from both the past (forward pass) and the future (backward pass).",
+      "unverified_figures_md": "",
+      "pages": [
+        2,
+        6
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex1/q7",
+      "item_id": "ex1/q7",
+      "level": "question",
+      "label": "Exercise 1 › Question 7",
+      "exercise": "1",
+      "part": null,
+      "question": "7",
+      "sub": null,
+      "points": null,
+      "points_source": null,
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "7. Why can RNNs model arbitrary length dependencies? A) Because of the role the Softmax layer plays. B)  $h_t$  is a recursive function of the entire preceding sequence. C) Fewer parameters.\n\nD) Because RNNs handle the vanishing gradient problem reasonably well.",
+      "answer_md": "Answer 7: **B.** The recursive nature means that, in theory,  $h_t$  contains information from every input  $x_1 \\dots x_t$ .",
+      "unverified_figures_md": "",
+      "pages": [
+        2,
+        6
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex1/q8",
+      "item_id": "ex1/q8",
+      "level": "question",
+      "label": "Exercise 1 › Question 8",
+      "exercise": "1",
+      "part": null,
+      "question": "8",
+      "sub": null,
+      "points": null,
+      "points_source": null,
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "**8.** Q8. If \\$q\\$ and \\$k\\$ are orthogonal, what is the dot-product attention score before scaling? A) 1.0 B) 0 C)  $||q|| \\cdot ||k||$ \n\nD)  $-\\infty$",
+      "answer_md": "**Answer 8: **B.** By definition, the dot product of orthogonal vectors is zero.**",
+      "unverified_figures_md": "",
+      "pages": [
+        2,
+        6
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex1/q9",
+      "item_id": "ex1/q9",
+      "level": "question",
+      "label": "Exercise 1 › Question 9",
+      "exercise": "1",
+      "part": null,
+      "question": "9",
+      "sub": null,
+      "points": null,
+      "points_source": null,
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "- 9. A student is evaluating a new set of word embeddings (Vector Semantics) using the analogy task. He/she finds that the vector relationship king – man + woman yields a vector closest to Queen. However, when they test the relationship walked - walking + swimming, the closest word is a semantically related but syntactically incorrect term like water instead of swam.\n  - What is the most accurate conclusion about the nature of these specific word embeddings?\n    - A. The embeddings successfully capture only syntactic analogies.\n  - B. The embeddings are under-trained and suffer from a high degree of bias.\n- C. The embeddings fail to capture any meaningful linguistic relationships. D. The embeddings successfully capture only semantic analogies.",
+      "answer_md": "Answer 9: **D.** The King-Man+Woman  $\\rightarrow$  Queen analogy is a classic example of a semantic analogy (relationship between meanings). The walked-walking+swimming → swam analogy is a syntactic analogy (relationship between grammatical forms). The successful result for the semantic task and the failure for the syntactic task (yielding a semantically related word like 'water' instead of a syntactically correct one like 'swam') indicates that these specific embeddings are better at capturing semantic properties (word meaning relationships) than syntactic properties (grammatical relationships) in their vector space.",
+      "unverified_figures_md": "",
+      "pages": [
+        2,
+        6
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex1/q10",
+      "item_id": "ex1/q10",
+      "level": "question",
+      "label": "Exercise 1 › Question 10",
+      "exercise": "1",
+      "part": null,
+      "question": "10",
+      "sub": null,
+      "points": null,
+      "points_source": null,
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "Neural Networks (RNNs) in training and inference, especially for long sequences. What is the primary architectural feature of the Transformer that enables the computation of token representations for an entire input sequence to be performed simultaneously?\n\n10. The Transformer architecture achieves significant computational speed-up over traditional Recurrent\n\n- A) The replacement of recurrent layers with Self-Attention and Feedforward layers.\n\n  - The use of a fixed-size embedding for all tokens.\n- C) The inclusion of a Language Modeling Head for next token prediction. D) The application of the Softmax function in the Multi-Head Attention block.",
+      "answer_md": "Answer 10: A. The defining characteristic of the Transformer is the complete replacement of recurrence (RNNs/LSTMs) with attention. Recurrent models process a sequence one token at a time, preventing full parallelization. By using Self-Attention (which calculates the dependencies between all token pairs in a sequence simultaneously) and fully connected Feedforward layers, the Transformer allows the computation for all tokens in the input sequence (represented by the matrix X) to be done in parallel within each layer.\n\nThis massively reduces training time on modern parallel hardware (GPUs/TPUs).",
+      "unverified_figures_md": "",
+      "pages": [
+        2,
+        6
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex1/q11",
+      "item_id": "ex1/q11",
+      "level": "question",
+      "label": "Exercise 1 › Question 11",
+      "exercise": "1",
+      "part": null,
+      "question": "11",
+      "sub": null,
+      "points": null,
+      "points_source": null,
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "- 11. When using TF-IDF vectors to represent documents for an information retrieval system, what primary linguistic purpose does the IDF component serve? A. To emphasize words that appear frequently within a specific document.\n- B. To normalize the document length, preventing long documents from having disproportionately large vectors.\n- C. To down-weight common, non-discriminative words that occur across many documents.\n\nD. To measure the co-occurrence of words within a fixed-size window.",
+      "answer_md": "Answer 11: C. The TF (Term Frequency) component weights words based on how often they appear in a document. The IDF component,  $IDF_i = log(\\frac{N}{df_i})$ , down-weights words that appear in a large number of documents (high Document Frequency,  $df_i$ ). These highly frequent words are typically stopwords or common terms that are not useful for distinguishing one document's topic from another. Thus, IDF primary purpose is to filter out the non-discriminative common words. Answer\n\n12: **D.** The Cross-Entropy Loss  $L_{\\text{CE}}$  for a single multi-class example with true label \\$y\\$ and predicted probabilities  $\\hat{\\mathbf{v}}$  is:\n\n$$L_{\\text{CE}} = -\\sum_{k=1}^{K} y_k \\log(\\widehat{y_k})$$\n\nWhere  $y_k$  is 1 for the true class and 0 otherwise (one-hot encoding). Since the true class is Positive ( $y_{Positive} = 1$  and all others are 0), the loss simplifies to:\n\n$$L_{\\text{CE}} = -\\left(1 \\cdot \\log(\\widehat{y_{\\text{Positive}}}) + 0 \\cdot \\log(\\widehat{y_{\\text{Neutral}}}) + 0 \\cdot \\log(\\widehat{y_{\\text{Negative}}})\\right)$$\n\n$$L_{\\text{CE}} = -\\log(\\widehat{y_{\\text{Positive}}}) = -\\log(0.80)$$\nThe Cross Entropy Loss only penalizes the model based on the probability assignment.\n\n $L_{\\text{CE}} = -\\log(\\widehat{y_{\\text{Positive}}}) = -\\log(0.80)$ The Cross-Entropy Loss only penalizes the model based on the probability assigned to the correct class.",
+      "unverified_figures_md": "",
+      "pages": [
+        2,
+        6,
+        7
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex1/q12",
+      "item_id": "ex1/q12",
+      "level": "question",
+      "label": "Exercise 1 › Question 12",
+      "exercise": "1",
+      "part": null,
+      "question": "12",
+      "sub": null,
+      "points": null,
+      "points_source": null,
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "- 12. In a neural network for sentiment analysis, the final output layer is passed through a Softmax function. The network yields the following probabilities for the three classes: P(Positive) = 0.8, P(Neutral) =\n- 0.15, P(Negative) = 0.05. If the true label for the input text is Positive, what is the network's\n- contribution to the total Cross-Entropy Loss for this single example?\n  - A.  $-\\log(0.15)$\n- B.  $-(\\log(0.80) + \\log(0.15) + \\log(0.05))$ \n\n  - C.  $\\log(0.80)$\n\n  - D.  $-\\log(0.80)$",
+      "answer_md": "",
+      "unverified_figures_md": "",
+      "pages": [
+        2
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex2",
+      "item_id": "ex2",
+      "level": "exercise",
+      "label": "Exercise 2",
+      "exercise": "2",
+      "part": null,
+      "question": null,
+      "sub": null,
+      "points": 7.5,
+      "points_source": "heading",
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "****Exercise 2:** 7.5 points**\n\nConsider the following toy corpus:\n\n- \"cat sat\"\n- \"dog sat\"\n- \"cat ran\"\n\nVocabulary:  $V = \\{cat, dog, sat, ran\\}$ Embedding dimension: d = 4\n\n****Token Embeddings****\n\n| Token | $d_0$ | $\\mathbf{d}_1$ | $d_2$ | d <sub>3</sub> |\n|-------|-------|----------------|-------|----------------|\n| cat   | 1     | 0              | 0     | 0              |\n| dog   | 0     | 1              | 0     | 0              |\n| sat   | 0     | 0              | 1     | 0              |\n| ran   | 0     | 0              | 0     | 1              |",
+      "answer_md": "**Exercise 2: 7.5 points**\n\nToy Corpus:\n\n- \"cat sat\"\n- \"dog sat\"\n- \"cat ran\"\n\nVocabulary: V = {cat, dog, sat, ran} Embedding dimension: d = 4\n\n**Token Embeddings:**\n\n| Token | d0 | d1 | d2 | d3 |\n|-------|----|----|----|----|\n| cat   | 1  | 0  | 0  | 0  |\n| dog   | 0  | 1  | 0  | 0  |\n| sat   | 0  | 0  | 1  | 0  |\n| ran   | 0  | 0  | 0  | 1  |",
+      "unverified_figures_md": "",
+      "pages": [
+        3,
+        7
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex2/part1",
+      "item_id": "ex2/part1",
+      "level": "part",
+      "label": "Exercise 2 › Part 1",
+      "exercise": "2",
+      "part": "1",
+      "question": null,
+      "sub": null,
+      "points": 5.5,
+      "points_source": "heading",
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "**Part 1:**",
+      "answer_md": "**Part 1 (5.5 points)**",
+      "unverified_figures_md": "",
+      "pages": [
+        3,
+        7
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex2/part1/q1",
+      "item_id": "ex2/part1/q1",
+      "level": "question",
+      "label": "Exercise 2 › Part 1 › Question 1",
+      "exercise": "2",
+      "part": "1",
+      "question": "1",
+      "sub": null,
+      "points": null,
+      "points_source": null,
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "1. For a token at position p, the positional encoding vector PE(p) has value 0.1 at index p and 0 at all other indices.\n\n**For the sentence \"cat sat\":**",
+      "answer_md": "**1. Positional Encoding and Input Representation (1 point)**\n\nRule: For a token at position p, the positional encoding vector PE(p) has value 0.1 at index p of the embedding dimension and 0 at all other indices.\n\nSentence: \"cat sat\"",
+      "unverified_figures_md": "$$\\text{PE}(p)_i = \\begin{cases} 0.1 & \\text{if } i = p \\ 0 & \\text{otherwise} \\end{cases}$$",
+      "pages": [
+        3,
+        7
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex2/part1/q1/a",
+      "item_id": "ex2/part1/q1/a",
+      "level": "subquestion",
+      "label": "Exercise 2 › Part 1 › Question 1 › (a)",
+      "exercise": "2",
+      "part": "1",
+      "question": "1",
+      "sub": "a",
+      "points": 0.5,
+      "points_source": "heading",
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "**a) Compute the positional embeddings.**",
+      "answer_md": "- a) Positional embeddings: (**0.5 point**, 025 for each)\n   cat (position 0): PE(0) = [0.1, 0, 0, 0]\n  - cat (position 0): PE(0) = [0.1, 0, 0, 0] - sat (position 1): PE(1) = [0, 0.1, 0, 0]",
+      "unverified_figures_md": "",
+      "pages": [
+        3,
+        7
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex2/part1/q1/b",
+      "item_id": "ex2/part1/q1/b",
+      "level": "subquestion",
+      "label": "Exercise 2 › Part 1 › Question 1 › (b)",
+      "exercise": "2",
+      "part": "1",
+      "question": "1",
+      "sub": "b",
+      "points": 0.5,
+      "points_source": "heading",
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "**b) Compute the final input embeddings matrix X and provide its shape.**",
+      "answer_md": "b) Final input embeddings: (0.5 point, 025 for each)\n\n- cat: [1,0,0,0] + [0.1,0,0,0] = [1.1,0,0,0] - sat: [0,0,1,0] + [0,0.1,0,0] = [0,0.1,1,0]\n\n- sat: [0,0,1,0] + [0,0.1,0,0] = [0,0.1,1,0]\n\nInput matrix shape: X = [[1.1,0,0,0],[0,0.1,1,0]] shape = 2x4",
+      "unverified_figures_md": "",
+      "pages": [
+        3,
+        7
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex2/part1/q2",
+      "item_id": "ex2/part1/q2",
+      "level": "question",
+      "label": "Exercise 2 › Part 1 › Question 2",
+      "exercise": "2",
+      "part": "1",
+      "question": "2",
+      "sub": null,
+      "points": null,
+      "points_source": null,
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "**2.** Assume that we have a single-head self-attention. Using the input matrix X from Question 1 which represents the sentence \"cat sat\" and the projection matrices  $W^Q$ ,  $W^K$ ,  $W^V$  and  $W^O$  provided below:\n\nwhere I  $(4\\times4)$  is a  $4\\times4$  identity matrix.\n\n $W^{Q} = W^{K} = I \\quad (4 \\times 4), \\quad W^{V} = W^{O} = 0.5 \\cdot I \\quad (4 \\times 4)$",
+      "answer_md": "2. Self-Attention Projections (1.5 points)\n\nProjection matrices: W O = W K = I 4x4, W V = W O = 0.5\\*I 4x4",
+      "unverified_figures_md": "",
+      "pages": [
+        3,
+        7
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex2/part1/q2/a",
+      "item_id": "ex2/part1/q2/a",
+      "level": "subquestion",
+      "label": "Exercise 2 › Part 1 › Question 2 › (a)",
+      "exercise": "2",
+      "part": "1",
+      "question": "2",
+      "sub": "a",
+      "points": 0.5,
+      "points_source": "rubric_sum",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "(0.5 point)",
+          "points": 0.5
+        }
+      ],
+      "question_md": "**a) Write the scaled dot-product self-attention formula.**",
+      "answer_md": "a) Scaled dot-product self-attention formula:\n\nIf student mention: Output of single attention head = softmax(QK^T / sqrt(d)) V \\* Wo it is also fine.\n\nAttention(O,K,V) =  $softmax(OK^T / sqrt(d)) V (0.5 point)$",
+      "unverified_figures_md": "",
+      "pages": [
+        3,
+        7
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex2/part1/q2/b",
+      "item_id": "ex2/part1/q2/b",
+      "level": "subquestion",
+      "label": "Exercise 2 › Part 1 › Question 2 › (b)",
+      "exercise": "2",
+      "part": "1",
+      "question": "2",
+      "sub": "b",
+      "points": 0.25,
+      "points_source": "heading",
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "**b) What are the initial values of Q, K, and V.**",
+      "answer_md": "b) Initial values of Q,K,V: (0.25 point)\nQ\\_init = K\\_init = V\\_init = X = [[1.1,0,0,0],[0,0.1,1,0]]",
+      "unverified_figures_md": "",
+      "pages": [
+        3,
+        7
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex2/part1/q2/c",
+      "item_id": "ex2/part1/q2/c",
+      "level": "subquestion",
+      "label": "Exercise 2 › Part 1 › Question 2 › (c)",
+      "exercise": "2",
+      "part": "1",
+      "question": "2",
+      "sub": "c",
+      "points": 0.75,
+      "points_source": "heading",
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "c) What are the values of the projected Q, K, and V after the projection phase.",
+      "answer_md": "c) Projected Q,K,V: (0.75 point)\n\n $Q = X*W_Q = X, K = X*W_K = X, V = X*W_V = 0.5*X = [[0.55,0,0,0],[0,0.05,0.5,0]]$",
+      "unverified_figures_md": "",
+      "pages": [
+        3,
+        8
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex2/part1/q3",
+      "item_id": "ex2/part1/q3",
+      "level": "question",
+      "label": "Exercise 2 › Part 1 › Question 3",
+      "exercise": "2",
+      "part": "1",
+      "question": "3",
+      "sub": null,
+      "points": null,
+      "points_source": null,
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "**3. For the same input matrix X representing the sentence \"cat sat\":**",
+      "answer_md": "**3. Attention Scores and Weights (3 points)**",
+      "unverified_figures_md": "",
+      "pages": [
+        3,
+        8
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex2/part1/q3/a",
+      "item_id": "ex2/part1/q3/a",
+      "level": "subquestion",
+      "label": "Exercise 2 › Part 1 › Question 3 › (a)",
+      "exercise": "2",
+      "part": "1",
+      "question": "3",
+      "sub": "a",
+      "points": 1.0,
+      "points_source": "heading",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "(1 point, 0.5 for doing QK^T and 0.5 for dividing by sqrt(d))",
+          "points": null
+        }
+      ],
+      "question_md": "**a) Compute the attention score matrix (the scaled attention matrix before Softmax is applied).**",
+      "answer_md": "a) Attention score matrix: (1 point, 0.5 for doing QK^T and 0.5 for dividing by sqrt(d))\n\n $S = QK^T / sqrt(d) = 1/2 * [[1.21,0],[0,1.01]] = [[0.605,0],[0,0.505]]$",
+      "unverified_figures_md": "",
+      "pages": [
+        3,
+        8
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex2/part1/q3/b",
+      "item_id": "ex2/part1/q3/b",
+      "level": "subquestion",
+      "label": "Exercise 2 › Part 1 › Question 3 › (b)",
+      "exercise": "2",
+      "part": "1",
+      "question": "3",
+      "sub": "b",
+      "points": 0.5,
+      "points_source": "heading",
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "**b) Compute the attention weight matrix (the scaled attention matrix after applying Softmax).**",
+      "answer_md": "b) Attention weight matrix (row-wise softmax): (**0.5 points**)\n\nA = [[0.647,0.353],[0.376,0.624]]",
+      "unverified_figures_md": "",
+      "pages": [
+        3,
+        8
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex2/part1/q3/c",
+      "item_id": "ex2/part1/q3/c",
+      "level": "subquestion",
+      "label": "Exercise 2 › Part 1 › Question 3 › (c)",
+      "exercise": "2",
+      "part": "1",
+      "question": "3",
+      "sub": "c",
+      "points": 1.0,
+      "points_source": "heading",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "(1 point, 0.5 for doing Z = A*V and 0.5 for fifinding the fifinal output)",
+          "points": null
+        }
+      ],
+      "question_md": "c) Compute the output of the self-attention head (the final output matrix of the self-attention head).",
+      "answer_md": "c) Self-attention head output: (1 point, 0.5 for doing Z = A\\*V and 0.5 for finding the final output)\n\n $Z = A*V \\approx [[0.356, 0.018, 0.177, 0], [0.207, 0.031, 0.312, 0]]$ \n\nAfter output projection W O = 0.5\\*I: Z out  $\\approx [[0.178, 0.009, 0.089, 0], [0.104, 0.016, 0.156, 0]]$",
+      "unverified_figures_md": "",
+      "pages": [
+        3,
+        8
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex2/part1/q3/d",
+      "item_id": "ex2/part1/q3/d",
+      "level": "subquestion",
+      "label": "Exercise 2 › Part 1 › Question 3 › (d)",
+      "exercise": "2",
+      "part": "1",
+      "question": "3",
+      "sub": "d",
+      "points": 0.5,
+      "points_source": "heading",
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "d) Explain what the first row in the attention weight matrix (obtained in question b) represents.",
+      "answer_md": "d) Meaning of the first raw of the attention weights: (0.5 point)\n\nThe first row of the attention weight matrix shows how much the contextualized representation of\n\nthe word 'cat' takes from itself and how much it takes from 'sat'.",
+      "unverified_figures_md": "",
+      "pages": [
+        3,
+        8
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex2/part2",
+      "item_id": "ex2/part2",
+      "level": "part",
+      "label": "Exercise 2 › Part 2",
+      "exercise": "2",
+      "part": "2",
+      "question": null,
+      "sub": null,
+      "points": null,
+      "points_source": null,
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "**Part 2:**\n\nConsider an encoder-only classification model applied to the sentence \"cat sat\", using the same embeddings and self-attention mechanism as in Part 1.\n\n**Model Architecture:** The model consists of the following components, applied in order:",
+      "answer_md": "**Part 2: Model Architecture and Parameter Counting (2) points)**\n\nModel Architecture:",
+      "unverified_figures_md": "",
+      "pages": [
+        3,
+        8
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex2/part2/q1",
+      "item_id": "ex2/part2/q1",
+      "level": "question",
+      "label": "Exercise 2 › Part 2 › Question 1",
+      "exercise": "2",
+      "part": "2",
+      "question": "1",
+      "sub": null,
+      "points": null,
+      "points_source": null,
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "**1. **Token embedding layer** (given in Part 1, no bias)**",
+      "answer_md": "**1. Token embedding layer (no bias)**",
+      "unverified_figures_md": "",
+      "pages": [
+        3,
+        8
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex2/part2/q2",
+      "item_id": "ex2/part2/q2",
+      "level": "question",
+      "label": "Exercise 2 › Part 2 › Question 2",
+      "exercise": "2",
+      "part": "2",
+      "question": "2",
+      "sub": null,
+      "points": null,
+      "points_source": null,
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "**2. **Positional encoding** (fixed, non-trainable)**",
+      "answer_md": "**2. Positional encoding (fixed)**",
+      "unverified_figures_md": "",
+      "pages": [
+        3,
+        8
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex2/part2/q3",
+      "item_id": "ex2/part2/q3",
+      "level": "question",
+      "label": "Exercise 2 › Part 2 › Question 3",
+      "exercise": "2",
+      "part": "2",
+      "question": "3",
+      "sub": null,
+      "points": null,
+      "points_source": null,
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "3. Single-head self-attention layer with projection matrices  $W^Q$ ,  $W^K$ ,  $W^V$  and  $W^O$",
+      "answer_md": "3. Single-head self-attention layer with W\\_Q, W\\_K, W\\_V, W\\_O",
+      "unverified_figures_md": "",
+      "pages": [
+        3,
+        8
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex2/part2/q4",
+      "item_id": "ex2/part2/q4",
+      "level": "question",
+      "label": "Exercise 2 › Part 2 › Question 4",
+      "exercise": "2",
+      "part": "2",
+      "question": "4",
+      "sub": null,
+      "points": null,
+      "points_source": null,
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "**4. **Flatten layer** over the output of the self-attention layer.**",
+      "answer_md": "**4. Flatten layer over self-attention output**",
+      "unverified_figures_md": "",
+      "pages": [
+        3,
+        8
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex2/part2/q5",
+      "item_id": "ex2/part2/q5",
+      "level": "question",
+      "label": "Exercise 2 › Part 2 › Question 5",
+      "exercise": "2",
+      "part": "2",
+      "question": "5",
+      "sub": null,
+      "points": null,
+      "points_source": null,
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "**5. **Dense classification layer** (with bias) followed by softmax. Assume 2 output classes.**\n\n**Making your calculations explicit, compute the following:**",
+      "answer_md": "Trainable parameters:\n\n5. Dense classification layer (with bias) followed by softmax (2 output classes)",
+      "unverified_figures_md": "",
+      "pages": [
+        3,
+        4,
+        8
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex2/part2/q5/a",
+      "item_id": "ex2/part2/q5/a",
+      "level": "subquestion",
+      "label": "Exercise 2 › Part 2 › Question 5 › (a)",
+      "exercise": "2",
+      "part": "2",
+      "question": "5",
+      "sub": "a",
+      "points": 0.5,
+      "points_source": "heading",
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "**a) The number of trainable parameters in the token embedding layer**",
+      "answer_md": "a) Token embedding layer: |V|\\*d = 4\\*4 = 16 (0.5 points)",
+      "unverified_figures_md": "",
+      "pages": [
+        4,
+        8
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex2/part2/q5/b",
+      "item_id": "ex2/part2/q5/b",
+      "level": "subquestion",
+      "label": "Exercise 2 › Part 2 › Question 5 › (b)",
+      "exercise": "2",
+      "part": "2",
+      "question": "5",
+      "sub": "b",
+      "points": 0.5,
+      "points_source": "heading",
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "**b) The number of trainable parameters in the single head self-attention layer.**",
+      "answer_md": "b) Single-head self-attention: 4 matrices 4x4 = 16\\*4 = 64 (0.5 points)",
+      "unverified_figures_md": "",
+      "pages": [
+        4,
+        8
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex2/part2/q5/c",
+      "item_id": "ex2/part2/q5/c",
+      "level": "subquestion",
+      "label": "Exercise 2 › Part 2 › Question 5 › (c)",
+      "exercise": "2",
+      "part": "2",
+      "question": "5",
+      "sub": "c",
+      "points": 0.5,
+      "points_source": "heading",
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "**c) The number of trainable parameters in the dense classification layer (including bias)**",
+      "answer_md": "c) Dense classification layer: Flattened input 2\\*4=8, weights 8\\*2=16, bias= $2 \\rightarrow 18$  (0.5 points)",
+      "unverified_figures_md": "",
+      "pages": [
+        4,
+        8
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex2/part2/q5/d",
+      "item_id": "ex2/part2/q5/d",
+      "level": "subquestion",
+      "label": "Exercise 2 › Part 2 › Question 5 › (d)",
+      "exercise": "2",
+      "part": "2",
+      "question": "5",
+      "sub": "d",
+      "points": 0.5,
+      "points_source": "heading",
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "**d) Total number of trainable parameters in the model**",
+      "answer_md": "d) Total trainable parameters: 16 + 64 + 18 = 98 (0.5 points)",
+      "unverified_figures_md": "",
+      "pages": [
+        4,
+        8
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex3",
+      "item_id": "ex3",
+      "level": "exercise",
+      "label": "Exercise 3",
+      "exercise": "3",
+      "part": null,
+      "question": null,
+      "sub": null,
+      "points": 8.5,
+      "points_source": "heading",
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "**Exercise 3: 8.5 points**\n\n<s> the law is bill </s> <s> the law bill passed </s>\n\nThe members of a parliament IT committee are trying to train a model to handle their documents, law and amendment proposal texts, etc. At some point, they have the following:\n\n```\nThe Training Corpus:\n       <s> the bill is passed </s>\n```",
+      "answer_md": "**Exercise 3: 8.5 points**",
+      "unverified_figures_md": "",
+      "pages": [
+        4,
+        8
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex3/q1.1",
+      "item_id": "ex3/q1.1",
+      "level": "question",
+      "label": "Exercise 3 › Question 1.1",
+      "exercise": "3",
+      "part": null,
+      "question": "1.1",
+      "sub": null,
+      "points": null,
+      "points_source": null,
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "Question 1.1: The committee is comparing two proposed amendments.\n\nAmendment A: <s> the law is passed </s>\n\n<s> the bill passed </s>\n\nAmendment B:",
+      "answer_md": "Question 1.1",
+      "unverified_figures_md": "",
+      "pages": [
+        4,
+        8
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex3/q1.1/1",
+      "item_id": "ex3/q1.1/1",
+      "level": "subquestion",
+      "label": "Exercise 3 › Question 1.1 › (1)",
+      "exercise": "3",
+      "part": null,
+      "question": "1.1",
+      "sub": "1",
+      "points": 1.25,
+      "points_source": "rubric_sum",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "1.25 points for the correct table.",
+          "points": 1.25
+        },
+        {
+          "text": "0.25 if any of the following pairs of rows, numbered here just for marking purposes, is correct; if one row",
+          "points": null
+        },
+        {
+          "text": "in a pair is not totally correct, assign 0 to the pair. The pairs of rows are (1,10),(2,3),(4,5),(6,7),(8,9)",
+          "points": null
+        }
+      ],
+      "question_md": "| 1. | Calculate the Bigram probabilities $P(w_i w_{i-1})$ using the corpus (no smoothing). To do so, fill in |\n|----|--------------------------------------------------------------------------------------------------------|\n|    | the following table and <b>neatly</b> add as many rows as needed.                                      |\n\n| the following table and neatly add as many rows as needed. |              |       |                   |                  |  |  |\n|------------------------------------------------------------|--------------|-------|-------------------|------------------|--|--|\n| $w_{i-1}$                                                  | $C(w_{i-1})$ | $w_i$ | $C(w_{i-1}, w_i)$ | $P(w_i w_{i-1})$ |  |  |",
+      "answer_md": "**1. Bigram Counts from Corpus**\n\n**Counts from the corpus:**\n\n<s> the bill is passed </s> <s> the law is bill </s>\n\n**<s> the law bill passed </s>**\n\nBigram Counts  $C(w_{i-1}, w_i)$  and Probabilities: 1.25 points for the correct table.\n\n|    | $w_{i-1}$        | $C(w_{i-1})$ | $(w_i)$ | $C(w_{i-1}, w_i)$ | $P(w_i \\  w_{i-1})$ |\n|----|------------------|--------------|---------|-------------------|---------------------|\n| 1  | < <sub>S</sub> > | 3            | the     | 3                 | 3/3 = 1.0           |\n| 2  | the              | 3            | bill    | 1                 | 1/3<br>≈ 0.333      |\n| 3  |                  | 3            | law     | 2                 | 2/3 ≈ 0.667         |\n| 4  | bill             | 3            | is      | 1                 | 1/3 = 0.33          |\n| 5  |                  | 3            | passed  | 1                 | 1/3 = 0.33          |\n| 6  |                  | 3            |         | 1                 | 1/3 = 0.33          |\n| 7  | 1aw              | 2            | is      | 1                 | 1/2 = 0.5           |\n| 8  |                  | 2            | bill    | 1                 | 1/2 = 0.5           |\n| 9  | is               | 2            | passed  | 1                 | 1/2 = 0.5           |\n| 10 |                  | 2            | bill    | 1                 | 1/2 = 0.5           |\n| 11 | passed           | 2            |         | 2                 | 2/2 = 1.0           |",
+      "unverified_figures_md": "",
+      "pages": [
+        4,
+        8,
+        9
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex3/q1.1/2",
+      "item_id": "ex3/q1.1/2",
+      "level": "subquestion",
+      "label": "Exercise 3 › Question 1.1 › (2)",
+      "exercise": "3",
+      "part": null,
+      "question": "1.1",
+      "sub": "2",
+      "points": 0.5,
+      "points_source": "rubric_sum",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "0.25 points",
+          "points": 0.25
+        },
+        {
+          "text": "0.25 points",
+          "points": 0.25
+        }
+      ],
+      "question_md": "2. Compute the *Perplexity (PP)* for the two amendments (where N is the number of tokens including </s> but excluding <s>).",
+      "answer_md": "**2. Perplexity Calculations**\n\n$$PP(W) = \\sqrt[N]{\\prod_{i=1}^{N} \\frac{1}{P(w_i|w_{i-1})}}$$\n\n```\n• P(\\text{lawlthe}) = 2/3\n   • P(isllaw) = 1/2\n   • P(\\text{passedlis}) = 1/2\n   • P(</s > | passed) = 1.0\n   Total Probability: P(A) = 1.0 \\times 2/3 \\times 1/2 \\times 1/2 \\times 1.0 = 2/12 = 0.1667\n                  PP(A) = (2/12)^{-1/5} = \\sqrt[5]{6} \\approx 1.431 0.25 points\n   Perplexity:\nAmendment B: <s> the bill passed </s>\n                                                       (N = 4)\n   • P(\\text{thel} < s >) = 1.0\n   • P(\\text{bill|the}) = 1/3\n   • P(passed|bill) = 1/3\n   • P(</s > | passed) = 1.0\n```\n\n $PP(B) = (1/9)^{-1/4} = \\sqrt[4]{9} \\approx 1.732$  0.25 points\n\nTotal Probability:  $P(B) = 1.0 \\times 1/3 \\times 1/3 \\times 1.0 = 1/9 \\approx 0.111$ \n\nAmendment A:  $\\langle s \\rangle$  the law is passed  $\\langle s \\rangle$  (N = 5)\n\n• P(thel < s >) = 1.0\n\nPerplexity:",
+      "unverified_figures_md": "",
+      "pages": [
+        4,
+        9
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex3/q1.1/3",
+      "item_id": "ex3/q1.1/3",
+      "level": "subquestion",
+      "label": "Exercise 3 › Question 1.1 › (3)",
+      "exercise": "3",
+      "part": null,
+      "question": "1.1",
+      "sub": "3",
+      "points": 0.25,
+      "points_source": "heading",
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "**3. Which sequence does the model \"prefer\"? Briefly explain.**",
+      "answer_md": "**3. Comparison and Interpretation 0.25 points• $PP(A) \\approx 1.431$**\n\n•  $PP(B) \\approx 1.732$\n\n**The model <u>prefers Amendment A</u> because it has lower perplexity.**",
+      "unverified_figures_md": "",
+      "pages": [
+        4,
+        9,
+        10
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex3/q1.2",
+      "item_id": "ex3/q1.2",
+      "level": "question",
+      "label": "Exercise 3 › Question 1.2",
+      "exercise": "3",
+      "part": null,
+      "question": "1.2",
+      "sub": null,
+      "points": 0.5,
+      "points_source": "heading",
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "Question 1.2: One smoothing approach is known as Kneser-Ney Smoothing. Its goal is to balance the actual observed frequency of a bigram with the likelihood that a word is \"versatile\" enough to appear in new contexts. It uses the formula\n\n$$P_{KN}(w_i|w_{i-1}) = \\frac{\\max(C(w_{i-1}, w_i) - d, 0)}{C(w_{i-1})} + \\lambda(w_{i-1})P_{continuation}(w_i)$$\n\nwhere:\n\n- d, the Discount, is a small value subtracted from observed counts to \"free up\" probability mass for unseen words.\n- how much of that freed-up probability is assigned to the backup model  $P_{continuation}(w_i)$ . It is higher if the word  $w_{i-1}$  is followed by many different types of words. •  $P_{continuation}(w_i)$ , the Versatility, measures not how frequent  $w_i$  is, but how many different unique\n- words precede it. A word that appears in many contexts (like \"bill\") has a higher versality than a word that only appears after one specific word (like \"York\" after \"New\").\n\n•  $\\lambda(w_{i-1})$ , the Weight, is the amount of probability mass \"freed up\" by the discount d. It Controls",
+      "answer_md": "****Answer 1.2 (Kneser-Ney Explanation)** 0.5 points**\n\n $P_{KN}(bill|amendment) > P_{KN}(York|amendment)$ \n\n$$P_{KN}(w_i|w_{i-1}) = \\frac{\\max(C(w_{i-1}, w_i) - d, 0)}{C(w_{i-1})} + \\lambda(w_{i-1})P_{continuation}(w_i)$$\n\nIn the case of an unseen bigram, the first term of the formula is 0. The model relies on P<sub>continuation</sub>.\n\n- **York:** Appears in only 1 unique context type (*New*). Its versatility is very low.\n- Bill: Appears in 50 unique context types. Its versatility is very high. Conclusion: Kneser-Ney assumes that a word seen in many different contexts is more likely to appear in a brand-new, unseen context than a word that is \"glued\" to a single neighbor. Therefore,",
+      "unverified_figures_md": "",
+      "pages": [
+        4,
+        10
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex3/q1.2/4",
+      "item_id": "ex3/q1.2/4",
+      "level": "subquestion",
+      "label": "Exercise 3 › Question 1.2 › (4)",
+      "exercise": "3",
+      "part": null,
+      "question": "1.2",
+      "sub": "4",
+      "points": null,
+      "points_source": null,
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "4. In a large legal dataset, the word \"York\" occurs 500 times, but only in the bigram (New, York). The word \"bill\" occurs 500 times, but in 50 different bigrams (e.g., (the, bill), (passed, bill), (new, bill)). If the model encounters an unseen bigram, explain why Kneser-Ney will assign a higher probability\n\nto \"bill\" than to \"York\".",
+      "answer_md": "",
+      "unverified_figures_md": "",
+      "pages": [
+        4
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex3/q2.1",
+      "item_id": "ex3/q2.1",
+      "level": "question",
+      "label": "Exercise 3 › Question 2.1",
+      "exercise": "3",
+      "part": null,
+      "question": "2.1",
+      "sub": null,
+      "points": null,
+      "points_source": null,
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "Question 2.1: When classifying a 1,000-word parliamentary speech into \"Supportive\" or \"Opposed\":",
+      "answer_md": "**Answer 2.1 (Naive Bayes)**",
+      "unverified_figures_md": "",
+      "pages": [
+        5,
+        10
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex3/q2.1/1",
+      "item_id": "ex3/q2.1/1",
+      "level": "subquestion",
+      "label": "Exercise 3 › Question 2.1 › (1)",
+      "exercise": "3",
+      "part": null,
+      "question": "2.1",
+      "sub": "1",
+      "points": 0.5,
+      "points_source": "rubric_sum",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "0.5 points",
+          "points": 0.5
+        }
+      ],
+      "question_md": "1. Why does the standard product  $\\prod P(w|c)$  lead to numerical underflow?",
+      "answer_md": "**Underflow:** Multiplying 1,000 probabilities (each <=1.0) leads to a product so small that it exceeds the precision of floating-point numbers, resulting in it being rounded to zero. 0.5 points",
+      "unverified_figures_md": "",
+      "pages": [
+        5,
+        10
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex3/q2.1/2",
+      "item_id": "ex3/q2.1/2",
+      "level": "subquestion",
+      "label": "Exercise 3 › Question 2.1 › (2)",
+      "exercise": "3",
+      "part": null,
+      "question": "2.1",
+      "sub": "2",
+      "points": 0.5,
+      "points_source": "heading",
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "**2. Rewrite the Naive Bayes decision rule so as to prevent this.**",
+      "answer_md": "- 2. Log-Sum Rule:\n  - **Rule:**  $c_{NB} = \\operatorname{argmax}_{c \\in C} [\\log P(c) + \\sum_{i=1}^{n} \\log P(w_i|c)]$",
+      "unverified_figures_md": "",
+      "pages": [
+        5,
+        10
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex3/q2.1/3",
+      "item_id": "ex3/q2.1/3",
+      "level": "subquestion",
+      "label": "Exercise 3 › Question 2.1 › (3)",
+      "exercise": "3",
+      "part": null,
+      "question": "2.1",
+      "sub": "3",
+      "points": 0.5,
+      "points_source": "rubric_sum",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "0.5 points",
+          "points": 0.5
+        }
+      ],
+      "question_md": "3. Assuming all three sentences given in the training corpus are \"Supportive\", calculate the prior P(Supportive) and the likelihood P(Iaw|Supportive) using the corpus and smoothing.",
+      "answer_md": "- Calculations: P(S) = 1.0 (Since all 3 sentences in the training set are Supportive).\n- $P_{smoothed}(\\text{law}|S) = \\frac{count(\\text{law}) + 1}{total\\_tokens + |V|} = \\frac{3}{15 + 5} = 0.15 \\quad \\text{(Total\\_tokens: } 5 + 5 + 5 = 15\\text{)}.$",
+      "unverified_figures_md": "",
+      "pages": [
+        5,
+        10
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex3/q2.2",
+      "item_id": "ex3/q2.2",
+      "level": "question",
+      "label": "Exercise 3 › Question 2.2",
+      "exercise": "3",
+      "part": null,
+      "question": "2.2",
+      "sub": null,
+      "points": null,
+      "points_source": null,
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "Question 2.2:",
+      "answer_md": "**Answer 2.2 (Word2vec & Negative Sampling)**",
+      "unverified_figures_md": "",
+      "pages": [
+        5,
+        10
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex3/q2.2/1",
+      "item_id": "ex3/q2.2/1",
+      "level": "subquestion",
+      "label": "Exercise 3 › Question 2.2 › (1)",
+      "exercise": "3",
+      "part": null,
+      "question": "2.2",
+      "sub": "1",
+      "points": 0.75,
+      "points_source": "rubric_sum",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "0.5 points for a correct explanation of SGNS",
+          "points": 0.5
+        },
+        {
+          "text": "0.25 points for the correct formula",
+          "points": 0.25
+        }
+      ],
+      "question_md": "**1. Very briefly explain the principle of Skip-gram with Negative Sampling (SGNS).**",
+      "answer_md": "- Given the set of +ve and -ve training instances, and an initial set of embedding vectors, the goal of learning is to adjust those word vectors such that we:\n- **Maximize** the similarity of the target word, context word pairs (w,  $c_{pos}$ ) drawn from the positive data\n\nIn SGNS, for each positive example we'll take k negative examples, sampling by frequency.\n\n**Minimize** the similarity of the  $(w, c_{neg})$  pairs drawn from the negative data. .",
+      "unverified_figures_md": "",
+      "pages": [
+        5,
+        10
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex3/q2.2/2",
+      "item_id": "ex3/q2.2/2",
+      "level": "subquestion",
+      "label": "Exercise 3 › Question 2.2 › (2)",
+      "exercise": "3",
+      "part": null,
+      "question": "2.2",
+      "sub": "2",
+      "points": null,
+      "points_source": null,
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "**2. Precisely state the objective function of SGNS.**",
+      "answer_md": "",
+      "unverified_figures_md": "",
+      "pages": [
+        5
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex3/q3.1",
+      "item_id": "ex3/q3.1",
+      "level": "question",
+      "label": "Exercise 3 › Question 3.1",
+      "exercise": "3",
+      "part": null,
+      "question": "3.1",
+      "sub": null,
+      "points": null,
+      "points_source": null,
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "Question 3.1: Consider the sentence: \"The bill, which several lobbyists from the capital and various teachers' unions passed around, is flawed.\"",
+      "answer_md": "",
+      "unverified_figures_md": "",
+      "pages": [
+        5
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex3/q3.1/1",
+      "item_id": "ex3/q3.1/1",
+      "level": "subquestion",
+      "label": "Exercise 3 › Question 3.1 › (1)",
+      "exercise": "3",
+      "part": null,
+      "question": "3.1",
+      "sub": "1",
+      "points": null,
+      "points_source": null,
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "1. Provide the equation for the Forget Gate  $f_t$ , give a brief explanation of its components, and say what is the range of the values of its output.",
+      "answer_md": "",
+      "unverified_figures_md": "",
+      "pages": [
+        5
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex3/q3.1/2",
+      "item_id": "ex3/q3.1/2",
+      "level": "subquestion",
+      "label": "Exercise 3 › Question 3.1 › (2)",
+      "exercise": "3",
+      "part": null,
+      "question": "3.1",
+      "sub": "2",
+      "points": null,
+      "points_source": null,
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "2. Explain how the LSTM's Cell State  $(c_t)$  allows the model to remember that \"bill\" is singular by the time it reaches the verb \"is,\" whereas a standard RNN would struggle with this.",
+      "answer_md": "",
+      "unverified_figures_md": "",
+      "pages": [
+        5
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex3/q4.1",
+      "item_id": "ex3/q4.1",
+      "level": "question",
+      "label": "Exercise 3 › Question 4.1",
+      "exercise": "3",
+      "part": null,
+      "question": "4.1",
+      "sub": null,
+      "points": 0.75,
+      "points_source": "rubric_sum",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "0.25 points",
+          "points": 0.25
+        },
+        {
+          "text": "0.25 points",
+          "points": 0.25
+        },
+        {
+          "text": "0.25 points for stating the entire grammar correctly (with nothing missed nor added)",
+          "points": 0.25
+        }
+      ],
+      "question_md": "Question 4.1: To use the CKY algorithm, convert the following \"Legislative Grammar\" into Chomsky Normal Form (CNF). Show your steps for any transformations you apply and clearly give the resulting grammar.\n\ngrammar.\n\nRule 1: \n$$S \\rightarrow NP VP$$\n\nRule 2:  $NP \\rightarrow \\text{the } N$ \n\nRule 3:  $VP \\rightarrow V NP$ \n\nRule 4:\n\n $VP \\rightarrow V$",
+      "answer_md": "**Answer 4.1**\n\nAll the rules are fine except the following two:\n\n**Mixed Terminals and non-terminals (Rule 2):** \n\n$$NP \\rightarrow the \\ N$$\n is replaced by  $NP \\rightarrow T \\ N$  and  $T \\rightarrow the$  **0.25 points**\n\n**Unit Production (Rule 4):** \n\n$$VP \\rightarrow V$$\n is illegal.\n\nSince  $V \\rightarrow passed$  is in the lexicon, we replace the illegal rule by  $VP \\rightarrow passed$ \n\n**0.25 points**\n\n**Final Grammar:** \n\n$$S \\rightarrow NP \\quad VP$$\n $NP \\rightarrow T \\quad N$ \n $VP \\rightarrow V \\quad NP \\mid passed$ \n $NP \\rightarrow Adj \\quad NP$ \n $T \\rightarrow the$ \n $N \\rightarrow chair \\mid bill$ \n $V \\rightarrow passed$ \n $Det \\rightarrow the$ \n $Adj \\rightarrow passed$",
+      "unverified_figures_md": "",
+      "pages": [
+        5,
+        11
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex3/q4.2",
+      "item_id": "ex3/q4.2",
+      "level": "question",
+      "label": "Exercise 3 › Question 4.2",
+      "exercise": "3",
+      "part": null,
+      "question": "4.2",
+      "sub": null,
+      "points": 1.5,
+      "points_source": "heading",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "1.5 points if all cells are filled in correctly; otherwise, assign a proportional mark based on",
+          "points": null
+        },
+        {
+          "text": "the number of non-terminals correctly filled in the right cells",
+          "points": null
+        },
+        {
+          "text": "0.5 points if all arrows are correct; if a reasonable number of",
+          "points": 0.5
+        },
+        {
+          "text": "correct arrows is found, then 0.25; otherwise 0",
+          "points": null
+        }
+      ],
+      "question_md": "Question 4.2: The lexicon is expanded to allow \"passed\" as both a Verb (V) and an Adjective (Adj). Lexicon:\n\n```\nDet \\rightarrow the\n```\n\n$$V \\rightarrow passed$$\n  \n $Adj \\rightarrow passed$ \n\n $N \\rightarrow chair \\mid bill$ \n\nNew Rule:  $NP \\rightarrow Adi NP$",
+      "answer_md": "**Answer 4.2 1.5 points if all cells are filled in correctly; otherwise, assign a proportional mark based on**\n\nthe number of non-terminals correctly filled in the right cells\n\nInput: [0] The [1] chair [2] passed [3] the [4] bill [5]\n\n*[figure — no text layer]*\n\n- The parse tree is shown in Blue. 0.5 points if all arrows are correct; if a reasonable number of correct arrows is found, then 0.25; otherwise 0\n- There is no second correct analysis and the students who suggest more than one analysis should be penalized (even if one of them is the correct one.) Note that the S produced after parsing \"the chair\n\npassed\" is not a correct parse tree since the string has not been completely processed.",
+      "unverified_figures_md": "",
+      "pages": [
+        5,
+        11,
+        12
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex3/q4.2/1",
+      "item_id": "ex3/q4.2/1",
+      "level": "subquestion",
+      "label": "Exercise 3 › Question 4.2 › (1)",
+      "exercise": "3",
+      "part": null,
+      "question": "4.2",
+      "sub": "1",
+      "points": null,
+      "points_source": null,
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "1. Fill the CKY table for: \"The chair passed the bill\". Note that if a cell generates the same non-terminal (e.g., NP) from a different split point, label the second instance NP'.",
+      "answer_md": "",
+      "unverified_figures_md": "",
+      "pages": [
+        5
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex3/q4.2/2",
+      "item_id": "ex3/q4.2/2",
+      "level": "subquestion",
+      "label": "Exercise 3 › Question 4.2 › (2)",
+      "exercise": "3",
+      "part": null,
+      "question": "4.2",
+      "sub": "2",
+      "points": null,
+      "points_source": null,
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "Answers to the exam questions",
+          "points": null
+        }
+      ],
+      "question_md": "2. On the same table, draw backpointer arrows for the two resulting parses. Use Blue arrows for one and Green or black arrows (but not both in the same tree) for the other. (Do not use red).",
+      "answer_md": "",
+      "unverified_figures_md": "",
+      "pages": [
+        5,
+        6
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex3/part3",
+      "item_id": "ex3/part3",
+      "level": "part",
+      "label": "Exercise 3 › Part 3",
+      "exercise": "3",
+      "part": "3",
+      "question": null,
+      "sub": null,
+      "points": null,
+      "points_source": null,
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "",
+      "answer_md": "**Part 3: Sequence Modeling**",
+      "unverified_figures_md": "",
+      "pages": [
+        10
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex3/part3/1",
+      "item_id": "ex3/part3/1",
+      "level": "subquestion",
+      "label": "Exercise 3 › Part 3 › (1)",
+      "exercise": "3",
+      "part": "3",
+      "question": null,
+      "sub": "1",
+      "points": 0.25,
+      "points_source": "heading",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "0.25 points",
+          "points": 0.25
+        }
+      ],
+      "question_md": "",
+      "answer_md": "1. The Sigmoid-based gate formula:\n\n$$V_f \\cdot |$$\n\n$$[h_{t-}]$$\n\n$$0.25 \\text{ points}$$\n\n$$f_t = \\sigma(W_f \\cdot [h_{t-1}, x_t] + b_f)$$\n\nWhere:  $\\sigma$  is the Sigmoid,  $h_{t-1}$  is the hidden state at time step t-11,  $x_t$  is the input at time step t,  $W_t$  the weight matrix for the gate. The output values of the Sigmoid function are between 0 and 1 0.25 points",
+      "unverified_figures_md": "",
+      "pages": [
+        10,
+        11
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP Final Exam with answers 2025-2026::ex3/part3/2",
+      "item_id": "ex3/part3/2",
+      "level": "subquestion",
+      "label": "Exercise 3 › Part 3 › (2)",
+      "exercise": "3",
+      "part": "3",
+      "question": null,
+      "sub": "2",
+      "points": 0.5,
+      "points_source": "heading",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "0.5 points (0.25 points for each of the 2 bullets below)",
+          "points": null
+        }
+      ],
+      "question_md": "",
+      "answer_md": "**2. Explanation: 0.5 points (0.25 points for each of the 2 bullets below)**\n\n- The Problem: In a standard RNN, the hidden state  $h_t$  is updated via repeated matrix multiplications and non-linear activations (tanh). Over many time steps (like the long clause in the example), the gradient of the initial word (\"bill\") effectively vanishes, meaning the model \"forgets\" the subject by the time it reaches the verb.\n- gradient of the initial word (\"bill\") effectively <u>vanishes</u>, meaning the model \"forgets\" the subject by the time it reaches the verb.\n  The LSTM Solution: The Cell State (c<sub>t</sub>) acts as an internal memory. Because the update is additive rather than purely multiplicative (c<sub>t</sub> = f<sub>t</sub> ⊕ c<sub>t-1</sub> + i<sub>t</sub> ⊕ c̃<sub>t</sub>), the information about the\n\nadditive rather than purely multiplicative  $(c_t = f_t \\odot c_{t-1} + i_t \\odot \\widetilde{c}_t)$ , the information about the singular noun \"bill\" can be carried forward through many time steps without being suppressed. The Forget Gate's Role: In this specific sentence, the Forget Gate would remain close to 1 for the \"singular\" feature, allowing that information to pass through the intervening tokens until it is needed to predict the verb \"is.\"",
+      "unverified_figures_md": "",
+      "pages": [
+        11
+      ],
+      "exam_type": "Final",
+      "academic_year": "2025-2026",
+      "source_file": "NLP Final Exam with answers 2025-2026.pdf"
+    }
+  ]
+}

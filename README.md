@@ -120,6 +120,15 @@ npm install
 cd ..
 ```
 
+### 3. Build the RAG Knowledge Base
+Chunks the extracted course material in `data/processed/markdown/` and indexes it into ChromaDB
+(`nlp_course_kb`, `reference_kb`, `instructor_eval_kb`). Run once, and again whenever the markdown changes:
+```bash
+python -m src.rag.index_knowledge_base
+python -m src.rag.query "Why do we divide by sqrt(d_k) in attention?"   # check retrieval
+```
+See [docs/RAG_SYSTEM.md](docs/RAG_SYSTEM.md) for the design, configuration and evaluation.
+
 ---
 
 ## Running the Application
@@ -149,6 +158,11 @@ Run the automated test suite:
 python -m pytest tests/ -q
 ```
 
+Evaluate retrieval quality (Hit@k, MRR, abstention, failure examples → `reports/rag_evaluation.md`):
+```bash
+python -m src.rag.evaluate
+```
+
 Validate the SFT dataset integrity:
 ```bash
 python src/data_processing/validate_sft_dataset.py
@@ -158,6 +172,7 @@ python src/data_processing/validate_sft_dataset.py
 
 ## Documentation
 
+- **RAG System (retrieval & tutor):** [docs/RAG_SYSTEM.md](docs/RAG_SYSTEM.md)
 - **Team Task & Data Guide:** [docs/TEAM_DATA_HANDOFF_AND_TASKS_GUIDE.md](docs/TEAM_DATA_HANDOFF_AND_TASKS_GUIDE.md)
 - **Data Architecture & Usage Guide:** [docs/DATA_ARCHITECTURE_AND_USAGE_GUIDE.md](docs/DATA_ARCHITECTURE_AND_USAGE_GUIDE.md)
 - **Technical Specification & Deliverables:** [docs/PROJECT_DELIVERABLES_AND_SPECIFICATION.md](docs/PROJECT_DELIVERABLES_AND_SPECIFICATION.md)
