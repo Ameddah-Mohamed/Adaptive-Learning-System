@@ -1,0 +1,176 @@
+export type Route =
+  | 'tutor'
+  | 'library'
+  | 'quiz'
+  | 'sandbox'
+  | 'grader'
+  | 'analytics'
+  | 'knowledge'
+  | 'bookmarks'
+  | 'settings';
+
+/** @deprecated kept for compatibility with earlier view wiring */
+export type ActiveTab = Route;
+
+export interface CitationItem {
+  citation: string;
+  document: string;
+  slide_num: number | null;
+  relevance_score: number;
+  excerpt: string;
+}
+
+export type MessageStatus = 'streaming' | 'done' | 'error';
+
+export interface ChatMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  citations?: CitationItem[];
+  timestamp: string;
+  status?: MessageStatus;
+}
+
+export interface QuizQuestion {
+  topic: string;
+  difficulty: 'beginner' | 'intermediate' | 'advanced';
+  question: string;
+  options?: Record<string, string> | null;
+  solution: string;
+  marking_rubric?: Array<{ criterion: string; points: number }>;
+  total_points?: number;
+  explanation: string;
+}
+
+export interface QuizResponse {
+  topic: string;
+  difficulty: string;
+  question_type: string;
+  exercise: QuizQuestion;
+  grounding_sources?: string[];
+}
+
+export interface RubricCriterion {
+  criterion: string;
+  points_awarded: number;
+  max_points: number;
+  status: 'passed' | 'partial' | 'failed';
+  comment: string;
+}
+
+export interface EvaluationResult {
+  earned_score: number;
+  total_score: number;
+  criteria_breakdown: RubricCriterion[];
+  strengths: string[];
+  weaknesses: string[];
+  actionable_feedback: string;
+}
+
+export interface CodingTask {
+  id: string;
+  title: string;
+  chapter: string;
+  difficulty: string;
+  starter_code: string;
+  description: string;
+}
+
+export interface ExecutionResult {
+  success: boolean;
+  passed: number;
+  total: number;
+  returncode: number;
+  elapsed_seconds: number;
+  output: string;
+  has_error: boolean;
+}
+
+export interface SandboxResponse {
+  execution: ExecutionResult;
+  ai_diagnosis?: string | null;
+}
+
+export interface KnowledgeChunk {
+  id: string;
+  document: string;
+  chapter: number | null;
+  slide_num: number | null;
+  category: string;
+  text: string;
+  similarity_score: number;
+  citation: string;
+}
+
+export interface KnowledgeStats {
+  total_chunks: number;
+  embed_model: string;
+  vector_dimension: number;
+  metric?: string;
+}
+
+export type ActivityKind = 'tutor' | 'quiz' | 'code' | 'grade' | 'search' | 'library' | 'bookmark';
+
+export interface LearningEvent {
+  id: string;
+  kind: ActivityKind;
+  title: string;
+  detail?: string;
+  timestamp: number;
+  chapter?: number | null;
+}
+
+export interface QuizAttempt {
+  id: string;
+  topic: string;
+  difficulty: string;
+  format: string;
+  correct: boolean;
+  /** Fractional credit, used for self-assessed non-MCQ answers. */
+  score?: number;
+  /** Self-reported outcome for non-MCQ formats. */
+  selfReported?: boolean;
+  timestamp: number;
+}
+
+export interface CodeAttempt {
+  id: string;
+  taskId: string;
+  taskTitle: string;
+  passed: number;
+  total: number;
+  success: boolean;
+  timestamp: number;
+}
+
+export interface GradeAttempt {
+  id: string;
+  title: string;
+  earned: number;
+  total: number;
+  timestamp: number;
+}
+
+export type BookmarkType = 'chapter' | 'slide';
+
+export interface LearningBookmark {
+  id: string;
+  type: BookmarkType;
+  title: string;
+  subtitle?: string;
+  chapter?: number | null;
+  content?: string;
+  citation?: string;
+  timestamp: number;
+}
+
+export interface LearningSnapshot {
+  events: LearningEvent[];
+  quizAttempts: QuizAttempt[];
+  codeAttempts: CodeAttempt[];
+  gradeAttempts: GradeAttempt[];
+  bookmarks: LearningBookmark[];
+  exploredChapters: number[];
+  lastChapter: number | null;
+  lastVisit: number | null;
+}
