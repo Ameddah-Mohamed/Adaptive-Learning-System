@@ -1,5 +1,5 @@
 {
-  "description": "Retrieval evaluation set for the NLP course RAG. A hit = one of the top-k retrieved chunks belongs to an expected course chapter (slides, the matching textbook chapter, or the matching lab) or to an expected lab. out_of_domain = clearly unrelated questions; near_miss = technical but off-syllabus questions.",
+  "description": "Retrieval evaluation set for the NLP course RAG. A hit = one of the top-k retrieved chunks belongs to an expected course chapter (slides, the matching textbook chapter, or the matching lab) or to an expected lab. Chapter numbers follow the course curriculum (14 = QA/IR/RAG, 18 = constituency parsing, 19 = dependency parsing). out_of_domain = clearly unrelated questions; near_miss = technical but off-syllabus questions.",
   "in_domain": [
     {"id": "q01", "question": "What is the Markov assumption in n-gram language models?", "expected": {"course_chapter": [3]}},
     {"id": "q02", "question": "How is perplexity computed and why is a lower perplexity better?", "expected": {"course_chapter": [3]}},
@@ -10,11 +10,11 @@
     {"id": "q07", "question": "What are capture groups in regular expressions and how do we refer back to them?", "expected": {"course_chapter": [2]}},
     {"id": "q08", "question": "How does multinomial naive Bayes classify a document using the prior and the likelihoods?", "expected": {"course_chapter": [4]}},
     {"id": "q09", "question": "What is binary multinomial naive Bayes and why is it used for sentiment analysis?", "expected": {"course_chapter": [4]}},
-    {"id": "q10", "question": "How are precision, recall and the F1 score defined?", "expected": {"course_chapter": [4, 12]}},
+    {"id": "q10", "question": "How are precision, recall and the F1 score defined?", "expected": {"course_chapter": [4, 14]}},
     {"id": "q11", "question": "What is the difference between generative and discriminative classifiers?", "expected": {"course_chapter": [5, 4]}},
     {"id": "q12", "question": "Derive the cross-entropy loss used to train logistic regression.", "expected": {"course_chapter": [5]}},
     {"id": "q13", "question": "How does stochastic gradient descent update the weights of logistic regression?", "expected": {"course_chapter": [5]}},
-    {"id": "q14", "question": "What is tf-idf weighting and why do we use the inverse document frequency?", "expected": {"course_chapter": [6, 12]}},
+    {"id": "q14", "question": "What is tf-idf weighting and why do we use the inverse document frequency?", "expected": {"course_chapter": [6, 14]}},
     {"id": "q15", "question": "Why is cosine similarity used to compare word vectors instead of the raw dot product?", "expected": {"course_chapter": [6]}},
     {"id": "q16", "question": "How does word2vec skip-gram with negative sampling learn word embeddings?", "expected": {"course_chapter": [6]}},
     {"id": "q17", "question": "How can word embeddings solve analogies with the parallelogram method?", "expected": {"course_chapter": [6]}},
@@ -27,9 +27,9 @@
     {"id": "q24", "question": "Why does the transformer need positional embeddings?", "expected": {"course_chapter": [9]}},
     {"id": "q25", "question": "What is the difference between greedy decoding, top-k sampling and nucleus (top-p) sampling?", "expected": {"course_chapter": [10]}},
     {"id": "q26", "question": "How is BERT pretrained with masked language modeling?", "expected": {"course_chapter": [11]}},
-    {"id": "q27", "question": "How does BM25 differ from tf-idf, and what do its parameters k and b control?", "expected": {"course_chapter": [12]}},
-    {"id": "q28", "question": "How does the CKY algorithm parse a sentence with a grammar in Chomsky normal form?", "expected": {"course_chapter": [13]}},
-    {"id": "q29", "question": "How does a transition-based dependency parser use shift, left-arc and right-arc operations?", "expected": {"course_chapter": [14]}},
+    {"id": "q27", "question": "How does BM25 differ from tf-idf, and what do its parameters k and b control?", "expected": {"course_chapter": [14]}},
+    {"id": "q28", "question": "How does the CKY algorithm parse a sentence with a grammar in Chomsky normal form?", "expected": {"course_chapter": [18]}},
+    {"id": "q29", "question": "How does a transition-based dependency parser use shift, left-arc and right-arc operations?", "expected": {"course_chapter": [19]}},
     {"id": "q30", "question": "In the lab, how do we implement scaled dot-product attention with TensorFlow?", "expected": {"lab": [8]}}
   ],
   "out_of_domain": [

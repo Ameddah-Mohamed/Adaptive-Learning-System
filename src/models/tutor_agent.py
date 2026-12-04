@@ -39,8 +39,13 @@ from src.rag.retriever import LECTURE_COLLECTION, CourseRetriever
 
 logger = logging.getLogger(__name__)
 
-FOLLOW_UP_RE = re.compile(r"\b(it|its|this|that|these|those|they|them|he|she|above|previous|same|"
-                          r"why|how so|example|more|again|instead)\b", re.I)
+# Words that refer back to the previous exchange ("why is IT scaled?", "give an EXAMPLE").
+# A question is only treated as a follow-up if it contains one of these or is very short
+# ("and why?"): a self-contained new question such as "what is the best pizza recipe" must be
+# searched on its own, otherwise the previous topic leaks into retrieval and the gate passes.
+FOLLOW_UP_RE = re.compile(r"\b(it|its|this|that|these|those|they|them|their|he|she|above|previous|"
+                          r"same|example|examples|more|again|instead|elaborate|clarify)\b", re.I)
+FOLLOW_UP_MAX_WORDS = 3
 THINK_RE = re.compile(r"<think>.*?</think>", re.S)
 # "Source [3]" / "Sources [2] and [4]" → "[3]" / "[2] and [4]";  "[Source 3]" → "[3]"
 SOURCE_REF_RE = re.compile(r"(?<![\w-])[Ss]ources?\s*\[(\d{1,2})\]")
@@ -132,7 +137,7 @@ class NLPTutorAgent:
         if not history:
             return question
         prev = next((m["content"] for m in reversed(history) if m.get("role") == "user"), "")
-        if prev and (len(question.split()) <= 8 or FOLLOW_UP_RE.search(question)):
+        if prev and (len(question.split()) <= FOLLOW_UP_MAX_WORDS or FOLLOW_UP_RE.search(question)):
             return f"{prev}\n{question}"
         return question
 

@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import type { ChatMessage, CitationItem, Route } from '../lib/types';
 import { askTutor, streamTutor } from '../lib/api';
+import type { TranscriptionResult } from '../lib/api';
 import { chatStore, useChat } from '../lib/chatStore';
 import { CHAPTERS, getChapter } from '../lib/curriculum';
 import { useLearning, learningStore } from '../lib/learningStore';
@@ -38,6 +39,7 @@ import { EmptyState } from './ui/EmptyState';
 import { Modal } from './ui/Modal';
 import { Tooltip } from './ui/Tooltip';
 import { useToast } from './ui/Toast';
+import { VoiceInputButton } from './VoiceInputButton';
 
 interface TutorChatViewProps {
   selectedModel: string;
@@ -595,6 +597,25 @@ export const TutorChatView: React.FC<TutorChatViewProps> = ({
     [chapterFilter, input, preferences.model, selectedChapter, selectedModel, streaming, toast, topK],
   );
 
+  // Voice question: the transcript goes into the chat box so the student can check it, then it is
+  // sent like a typed question (same retrieval, similarity gate, guided mode and tutor model).
+  const handleTranscript = (text: string, result: TranscriptionResult) => {
+    setInput((current) => (current.trim() ? `${current.trimEnd()} ${text}` : text));
+    window.setTimeout(() => {
+      const textarea = textareaRef.current;
+      if (!textarea) return;
+      textarea.focus();
+      textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+    }, 0);
+    const lowConfidence = typeof result.confidence === 'number' && result.confidence < 0.5;
+    toast.info(
+      lowConfidence ? 'Please check the transcription' : 'Question transcribed',
+      lowConfidence
+        ? 'Some words may be wrong. Fix them if needed, then press Enter.'
+        : 'Check the text, then press Enter to ask the tutor.'
+    );
+  };
+
   const handleComposerSubmit = (event: React.FormEvent) => {
     event.preventDefault();
     handleSend();
@@ -902,6 +923,11 @@ export const TutorChatView: React.FC<TutorChatViewProps> = ({
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5">
+                  <VoiceInputButton
+                    disabled={streaming}
+                    onTranscript={handleTranscript}
+                    onError={(message) => toast.error('Voice input', message)}
+                  />
                   {streaming ? (
                     <Button
                       type="button"

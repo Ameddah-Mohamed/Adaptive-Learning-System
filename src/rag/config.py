@@ -27,14 +27,35 @@ EVAL_COLLECTION = "instructor_eval_kb"      # exam solutions/marking + lab solut
 
 STUDENT_COLLECTIONS = (LECTURE_COLLECTION, REFERENCE_COLLECTION)
 
-# Course chapter (slide deck number) <-> textbook chapter (SLP3, Jan 2026 draft)
+# Course chapter numbers follow the team curriculum (frontend/src/lib/curriculum.ts and the
+# learner model): 1-11, then 14 (QA, IR & RAG), 18 (constituency parsing), 19 (dependency
+# parsing), like the original lecture files. The extracted slide files of those last three decks
+# are named "Chapter 12/13/14_...", so slide decks are mapped to the course number by topic
+# (works with either file naming). A chat filter on "Chapter 14" must hit the RAG slides.
+SLIDE_TOPIC_TO_COURSE_CHAPTER = (
+    ("question answering", 14),
+    ("context-free grammar", 18),
+    ("dependency parsing", 19),
+)
+
+
+def course_chapter_for_slides(number: int, topic: str) -> int:
+    """Course chapter of a slide deck from its file number and topic."""
+    low = topic.lower()
+    for key, chapter in SLIDE_TOPIC_TO_COURSE_CHAPTER:
+        if key in low:
+            return chapter
+    return number
+
+
+# Course chapter <-> textbook chapter (SLP3, Jan 2026 draft)
 COURSE_TO_TEXTBOOK_CHAPTER = {
-    1: 1, 2: 2, 3: 3, 5: 4, 6: 5, 7: 6, 8: 13, 9: 8, 10: 7, 11: 9, 12: 11, 13: 18, 14: 19,
+    1: 1, 2: 2, 3: 3, 5: 4, 6: 5, 7: 6, 8: 13, 9: 8, 10: 7, 11: 9, 14: 11, 18: 18, 19: 19,
 }
 TEXTBOOK_TO_COURSE_CHAPTER = {v: k for k, v in COURSE_TO_TEXTBOOK_CHAPTER.items()}
 
 # Lab number -> course chapter it practises
-LAB_TO_COURSE_CHAPTER = {1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 8, 8: 9, 9: 10, 10: 12}
+LAB_TO_COURSE_CHAPTER = {1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 8, 8: 9, 9: 10, 10: 14}
 
 
 def _env_bool(name: str, default: bool) -> bool:
