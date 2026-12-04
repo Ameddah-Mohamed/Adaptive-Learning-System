@@ -1,0 +1,58 @@
+{
+  "model": "Qwen/Qwen2.5-3B-Instruct",
+  "revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+  "gpu": "Tesla T4",
+  "config": {
+    "train_file": "/kaggle/working/adaptive-dec3/data/sft/milestone_dec3_train_32.jsonl",
+    "validation_file": "/kaggle/working/adaptive-dec3/data/sft/milestone_dec3_val_8.jsonl",
+    "output_dir": "/kaggle/working/dec3-qlora",
+    "model": "Qwen/Qwen2.5-3B-Instruct",
+    "revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+    "max_length": 1024,
+    "rank": 8,
+    "alpha": 16,
+    "dropout": 0.05,
+    "learning_rate": 0.0002,
+    "batch_size": 1,
+    "gradient_accumulation": 4,
+    "epochs": 1,
+    "seed": 42,
+    "check_data_only": false
+  },
+  "data": {
+    "train": {
+      "examples": 32,
+      "min_tokens": 210,
+      "max_tokens": 941,
+      "longest_id": "MATH-SGNS-GRAD-01",
+      "supervised_tokens": 5945,
+      "sha256": "2fd635cdce14abe5220a42ab106d812671927ae42e20cf9c578a1c790ea730e7"
+    },
+    "validation": {
+      "examples": 8,
+      "min_tokens": 194,
+      "max_tokens": 956,
+      "longest_id": "RUBRIC-MIDTERM24-NB-BIGRAM",
+      "supervised_tokens": 1191,
+      "sha256": "3d40407fd8b7c7948ac811440a8976108a64e46b0d0a9001170e2ac7f8e555e1"
+    }
+  },
+  "versions": {
+    "torch": "2.7.1+cu126",
+    "transformers": "4.56.2",
+    "trl": "0.23.1",
+    "peft": "0.17.1",
+    "accelerate": "1.10.1",
+    "bitsandbytes": "0.47.0",
+    "datasets": "4.1.1"
+  },
+  "trainable_parameters": 3686400,
+  "training_loss": 1.0899582654237747,
+  "validation_loss": 1.1907691955566406,
+  "optimizer_steps": 8,
+  "attempted_optimizer_steps": 8,
+  "training_seconds": 24.713369897000007,
+  "elapsed_seconds": 65.72815129599996,
+  "peak_allocated_mib": 5132.07568359375,
+  "peak_reserved_mib": 7078.0
+}

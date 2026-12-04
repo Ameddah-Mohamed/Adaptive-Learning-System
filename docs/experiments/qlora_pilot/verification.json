@@ -1,0 +1,4 @@
+{
+  "prompt": "A language model assigns probability 1/64 to a sequence of three tokens. What is its perplexity? Show the calculation.",
+  "answer": "Perplexity is a measure of how well a probability distribution or model predicts over a corpus. It is calculated as the inverse of the average exponentiated log-likelihood per word.\n\nGiven that the probability \\( P(w) \\) of a sequence of three tokens is \\( \\frac{1}{64} \\), we can calculate the perplexity \\( P \\) using the following formula:\n\n\\[ P = \\left( \\frac{1}{P(w_1)} \\times \\frac{1}{P(w_2)} \\times \\frac{1}{P(w_3)} \\right)^{\\frac{1}{3}} \\]\n\nWhere:\n- \\( P(w_i) \\) is the probability of token \\( w_i \\).\n- The perplexity \\( P \\) is the average exponentiated log-likelihood per word.\n\nSince each token has the same probability \\( P(w_i) = \\frac{1}{64} \\"
+}

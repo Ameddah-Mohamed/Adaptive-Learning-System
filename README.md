@@ -95,9 +95,7 @@ ollama pull qwen3.5:latest
 
 ### 2. Fine-Tuning Base Model
 
-For local LoRA fine-tuning (`src/models/train_lora.py`):
-- **Base model:** `Qwen/Qwen2.5-3B-Instruct`
-- Downloaded automatically via the Hugging Face `transformers` library during training execution.
+The training script downloads the pinned `Qwen/Qwen2.5-3B-Instruct` base model from Hugging Face and trains a QLoRA adapter on one CUDA GPU. See the [Kaggle guide](docs/QLORA_KAGGLE_GUIDE.md) to run the pilot and the [pilot report](docs/QLORA_PILOT_REPORT.md) for the recorded results.
 
 ---
 
