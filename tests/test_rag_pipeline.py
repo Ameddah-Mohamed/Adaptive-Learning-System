@@ -379,3 +379,25 @@ def test_concept_question_stays_in_normal_mode(retriever):
     out = agent.answer_question("Why does the transformer need positional embeddings?")
     assert out["guided"] is False
     assert "graded exercise" not in llm.calls[-1][-1]["content"]
+
+
+def test_slide_decks_use_the_curriculum_chapter_numbers():
+    """The chat page's chapter filter uses 14/18/19 for the last three decks (curriculum.ts)."""
+    from src.rag.config import course_chapter_for_slides
+    assert course_chapter_for_slides(12, "Question Answering, Information Retrievak and RAG") == 14
+    assert course_chapter_for_slides(13, "Context-Free Grammars and Constituency Parsing") == 18
+    assert course_chapter_for_slides(14, "Dependency Parsing") == 19
+    assert course_chapter_for_slides(14, "Question Answering, Information Retrieval and RAG") == 14
+    assert course_chapter_for_slides(9, "The Transformer") == 9
+
+
+def test_new_off_topic_question_is_not_merged_with_the_previous_one(retriever):
+    """Regression: "what is the best pizza recipe" right after a Laplace question was searched
+    together with it, passed the gate and got a Laplace answer instead of an abstention."""
+    from src.models.tutor_agent import NLPTutorAgent
+    history = [{"role": "user", "content": "What is Laplace smoothing?"},
+               {"role": "assistant", "content": "It adds one to every count."}]
+    q = "what is the best pizza recipe"
+    assert NLPTutorAgent.build_retrieval_query(q, history) == q
+    assert "Laplace" in NLPTutorAgent.build_retrieval_query("and why?", history)
+    assert "Laplace" in NLPTutorAgent.build_retrieval_query("can you give an example?", history)

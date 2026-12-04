@@ -1,4 +1,4 @@
-# RAG retrieval evaluation (2026-11-29T21:15:15)
+# RAG retrieval evaluation (2026-12-04T11:27:32)
 
 - Embeddings: `ollama:qwen3-embedding:4b` (dim 2560)
 - Index: {'nlp_course_kb': 1382, 'reference_kb': 1400, 'instructor_eval_kb': 735}
@@ -6,8 +6,8 @@
 
 | Retrieval | Hit@1 | Hit@3 | Hit@5 | MRR | Answer rate (in-syllabus) | Abstention (off-syllabus) | Abstention (near-miss) | Latency |
 |---|---|---|---|---|---|---|---|---|
-| dense | 90% | 97% | 100% | 0.934 | 100% | 100% | 100% | 611 ms |
-| hybrid | 90% | 97% | 100% | 0.936 | 100% | 100% | 100% | 276 ms |
+| dense | 90% | 97% | 100% | 0.934 | 100% | 100% | 100% | 477 ms |
+| hybrid | 90% | 97% | 100% | 0.936 | 100% | 100% | 100% | 75 ms |
 
 ## Threshold calibration
 - In-syllabus top similarity: min 0.698, median 0.805

@@ -3,6 +3,7 @@ torch>=2.0.0
 chromadb>=0.5.0
 ollama>=0.4.0                  # LLM + default embeddings (qwen3-embedding:4b)
 sentence-transformers>=3.0.0   # optional: in-process embeddings (BAAI/bge-m3) and cross-encoder re-ranker
+faster-whisper>=1.0.0          # voice questions: local speech-to-text for the tutor (src/speech/)
 pypdf>=5.0.0
 numpy>=1.24.0
 

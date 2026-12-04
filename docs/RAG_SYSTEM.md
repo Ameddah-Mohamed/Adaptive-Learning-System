@@ -2,6 +2,8 @@
 
 Owner: Malak. Code: `src/rag/` and `src/models/tutor_agent.py`. Wired into `backend/app/api/tutor.py` and `backend/app/api/knowledge.py`.
 
+Evaluation results and discussion: `docs/RAG_REPORT.md`.
+
 ## 1. What it does
 
 A student asks a question. The tutor finds the most relevant passages in our own course material (slides first, then labs, then the Jurafsky & Martin textbook and the papers). It then asks the LLM to answer **only from those passages**, citing them, e.g. `[Chapter 09 – The Transformer, Slide 29]`. If nothing in the course is similar enough, it says the topic isn't covered instead of guessing. Exam and lab solutions are kept in a separate collection that the tutor can never search.
@@ -38,8 +40,33 @@ There are three layers of protection against leaking solutions:
 | **Hybrid retrieval: dense + BM25, fused with RRF** | Dense vectors capture meaning. BM25 catches exact terms that embeddings blur ("Kneser-Ney", "CKY", `d_k`, function names in lab code). Reciprocal Rank Fusion (k = 60) combines the two rankings without needing to calibrate their scores against each other. |
 | **Source priority** | Slides weigh 1.0, labs 0.9 (1.15 when the question is about code), exam questions 0.7, textbook 1.0, papers 0.85. This implements "slides first". |
 | **Similarity gate (0.55)** | A chunk is used only if its cosine similarity is ≥ the threshold. Off-syllabus questions get no context, so the tutor abstains **deterministically**, without calling the LLM. The plan started at 0.50; the evaluation showed two technical off-syllabus questions (k-means, GANs) scoring 0.52–0.53 against the textbook's speech chapters, while every in-syllabus question scored ≥ 0.70, so the default was raised to 0.55. |
+| **Guided mode for exam questions** | Before answering, the tutor compares the question with the exam questions in `nlp_course_kb` (questions only). If it is close to one (≥ 0.78) and asks for a solution, or is a near-copy (≥ 0.84), the model is told to explain the method and let the student work instead of solving it. Thresholds: `TUTOR_EXAM_MATCH`, `TUTOR_EXAM_MATCH_STRONG`. |
+| **Course chapter numbers** | Slide decks use the curriculum numbers of the rest of the app (`frontend/src/lib/curriculum.ts`): 1–11, 14 (QA, IR & RAG), 18 (constituency parsing), 19 (dependency parsing). The extracted files of the last three decks are named 12/13/14, so `course_chapter_for_slides()` maps them by topic. |
 | **Optional cross-encoder re-ranking** | `RAG_USE_RERANKER=1` re-scores the candidates with `BAAI/bge-reranker-base`. It's off by default for latency on a laptop CPU, and the evaluation shows whether it helps. |
 | **Embedding cache + manifest** | Embeddings are cached per model, so an interrupted indexing run resumes where it stopped. `rag_manifest.json` records the model the index was built with, and the retriever always embeds queries with that same model. Mixing models silently breaks retrieval. |
+
+## Voice questions (speech-to-text)
+
+Students can ask the tutor by voice. The mic button in the chat box records the question in the browser (up to 60 s; Esc cancels) and sends the raw audio to `POST /api/tutor/transcribe`. The backend transcribes it locally with **faster-whisper** (`src/speech/transcriber.py`):
+
+- The course vocabulary (BPE, perplexity, Kneser-Ney, CKY, word2vec…) is given to Whisper as an initial prompt, so technical terms are spelled the way the slides spell them. That matters for retrieval, especially for the BM25 keyword search.
+- Silence is trimmed (VAD), segments that are not speech are dropped, and an empty or echoed transcript returns a clear "I couldn't hear a question" error.
+- The language is detected automatically (English or French), and the multilingual embeddings handle both.
+
+The text is put in the chat box for the student to check, then sent like a typed question. It goes through the same follow-up handling, retrieval, similarity gate, guided mode and tutor model (`settings.DEFAULT_LLM`, or the model chosen in the app). `GET /api/tutor/voice/status` tells the frontend whether voice input is set up.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `WHISPER_MODEL` | `small` | `tiny`, `base`, `small`, `medium`, `large-v3`, `distil-large-v3` |
+| `WHISPER_DEVICE` | `cpu` | `cpu` or `cuda` |
+| `WHISPER_COMPUTE` | `int8` | `int8` on CPU, `float16` on a GPU |
+| `WHISPER_LANGUAGE` | auto | force a language, e.g. `en` or `fr` |
+
+```bash
+pip install faster-whisper
+python -m src.speech.transcriber --download     # download the model once (~460 MB for "small")
+python -m src.speech.transcriber question.wav   # transcribe a file from the terminal
+```
 
 ## 4. How to run it
 

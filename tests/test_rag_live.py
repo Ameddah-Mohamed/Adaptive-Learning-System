@@ -35,7 +35,7 @@ def test_collections_are_populated(retriever):
     ("Why is the dot product divided by the square root of d_k in attention?", 9),
     ("Explain add-one (Laplace) smoothing for bigram probabilities.", 3),
     ("How does the BPE token learner build its vocabulary?", 2),
-    ("How does the CKY algorithm parse a sentence?", 13),
+    ("How does the CKY algorithm parse a sentence?", 18),
 ])
 def test_in_syllabus_questions_hit_the_right_chapter(retriever, question, chapter):
     h = retriever.retrieve_hierarchical(question, lecture_top_k=3, reference_top_k=2)

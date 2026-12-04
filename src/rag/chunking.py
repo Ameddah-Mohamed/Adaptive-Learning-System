@@ -30,7 +30,7 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 from src.rag.config import (
     EVAL_COLLECTION, LECTURE_COLLECTION, REFERENCE_COLLECTION,
-    LAB_TO_COURSE_CHAPTER, TEXTBOOK_TO_COURSE_CHAPTER, RAGConfig, get_config,
+    LAB_TO_COURSE_CHAPTER, TEXTBOOK_TO_COURSE_CHAPTER, RAGConfig, course_chapter_for_slides, get_config,
 )
 
 # ---------------------------------------------------------------------------
@@ -227,8 +227,8 @@ def chunk_slides(path: Path, cfg: Optional[RAGConfig] = None) -> List[Chunk]:
     raw = path.read_text(encoding="utf-8")
     fm, body = read_front_matter(raw)
     m = re.search(r"Chapter\s*(\d+)", path.name)
-    chapter = int(fm.get("Chapter") or (m.group(1) if m else 0))
     topic = re.sub(r"^Chapter\s*\d+[_\s]*", "", path.stem.replace("_extracted", "")).strip()
+    chapter = course_chapter_for_slides(int(fm.get("Chapter") or (m.group(1) if m else 0)), topic)
     pdf = fm.get("Linked_File", path.name)
 
     parts = PAGE_RE.split(body)                    # ["", "1", text1, "2", text2, ...]
