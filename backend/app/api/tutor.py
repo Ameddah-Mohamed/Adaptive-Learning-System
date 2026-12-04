@@ -7,17 +7,47 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from typing import Optional, List, Dict, Any
 import json
-import ollama
+import logging
 
-from src.rag.retriever import CourseRetriever
-from src.models.prompts import TUTOR_SYSTEM_PROMPT, TUTOR_USER_PROMPT
+from src.models.tutor_agent import NLPTutorAgent, clean_answer
 from backend.app.core.config import settings
 from src.learner.db import LearningDatabase
 
 router = APIRouter(prefix="/tutor", tags=["Tutor"])
 
-retriever = CourseRetriever()
+logger = logging.getLogger(__name__)
+
+# The agent owns retrieval (hybrid, slides first, similarity gate from src/rag/config.py,
+# no access to instructor_eval_kb), prompt building and the Ollama call.
+agent = NLPTutorAgent(model_name=settings.DEFAULT_LLM)
+retriever = agent.retriever
 db = LearningDatabase()
+
+
+def _recent_history(session_id: str, n: int = 6) -> List[Dict[str, Any]]:
+    """Last n messages of the session, oldest first (used to resolve follow-up questions).
+
+    LearningDatabase.get_chat_history returns the OLDEST rows first, so read a wider window
+    and keep the tail. A database problem never blocks the tutor: it just answers without history.
+    """
+    try:
+        return db.get_chat_history(session_id=session_id, limit=200)[-n:]
+    except Exception as e:
+        logger.warning("Could not read chat history for %s: %s", session_id, e)
+        return []
+
+
+def _save_turn(session_id: str, student_id: str, question: str, answer: str,
+               chapter: Optional[int], n_citations: int) -> None:
+    """Persist one question/answer pair + a learning event, using the src/learner/db.py API."""
+    try:
+        db.ensure_chat_session(session_id, student_id)
+        db.add_chat_message(session_id, student_id, "user", question)
+        db.add_chat_message(session_id, student_id, "assistant", answer)
+        db.record_learning_event(student_id, "tutor", {
+            "question": question[:120], "chapter": chapter, "citations_count": n_citations})
+    except Exception as e:
+        logger.warning("Could not save tutor turn for %s: %s", session_id, e)
 
 
 class ChatRequest(BaseModel):
@@ -31,11 +61,15 @@ class ChatRequest(BaseModel):
 
 
 class CitationItem(BaseModel):
+    index: Optional[int] = None        # the [n] used in the answer text
     citation: str
     document: str
-    slide_num: Optional[int]
+    slide_num: Optional[int] = None
     relevance_score: float
     excerpt: str
+    source_type: Optional[str] = None
+    page: Optional[int] = None
+    collection: Optional[str] = None
 
 
 class ChatResponse(BaseModel):
@@ -43,6 +77,7 @@ class ChatResponse(BaseModel):
     answer: str
     citations: List[CitationItem]
     session_id: Optional[str] = None
+    abstained: bool = False
 
 
 @router.post("/chat", response_model=ChatResponse)
@@ -52,71 +87,26 @@ async def ask_tutor(req: ChatRequest):
         session_id = req.session_id or "default_session"
         student_id = req.student_id or "default_student"
 
-        # 1. Retrieve course context
-        retrieved = retriever.retrieve(
-            query=req.question,
-            top_k=req.top_k,
-            chapter=req.chapter_filter,
-            category=req.category_filter
-        )
-        context_str = retriever.format_context_for_prompt(retrieved)
+        # 1. Recent conversation for multi-turn awareness (also used to resolve follow-ups)
+        history = _recent_history(session_id)
 
-        # 2. Fetch recent conversation history from SQLite for multi-turn awareness
-        history = db.get_chat_history(session_id=session_id, limit=6)
-
-        user_message = TUTOR_USER_PROMPT.format(
-            context=context_str if context_str else "*(No specific slides retrieved, rely on core NLP curriculum)*",
-            question=req.question
-        )
-
-        messages = [{"role": "system", "content": TUTOR_SYSTEM_PROMPT}]
-        for past_msg in history:
-            messages.append({"role": past_msg["role"], "content": past_msg["content"]})
-        messages.append({"role": "user", "content": user_message})
-
-        # 3. Query LLM
-        res = ollama.chat(
-            model=model_name,
-            messages=messages,
-            options={"temperature": 0.2, "top_p": 0.9}
-        )
-
-        answer_content = res["message"]["content"]
-
-        citations = [
-            CitationItem(
-                citation=c["citation"],
-                document=c["document"],
-                slide_num=c["slide_num"],
-                relevance_score=c["similarity_score"],
-                excerpt=c["text"][:300]
-            )
-            for c in retrieved
-        ]
-
+        # 2. Retrieve (slides → labs → textbook) and generate a grounded answer
+        result = agent.answer_question(req.question, history=history, chapter=req.chapter_filter,
+                                       model=model_name, top_k=req.top_k)
+        answer_content = result["answer"]
+        citations = [CitationItem(**c) for c in result["citations"]]
         citations_dicts = [c.dict() for c in citations]
 
-        # 4. Persist multi-turn conversation in SQLite
-        db.add_chat_message(session_id, "user", req.question, student_id=student_id)
-        db.add_chat_message(session_id, "assistant", answer_content, citations=citations_dicts, student_id=student_id)
-
-        # 5. Record learning activity event
-        db.record_learning_event(
-            student_id=student_id,
-            kind="tutor",
-            chapter=req.chapter_filter,
-            topic=None,
-            score=None,
-            max_score=None,
-            passed=True,
-            details={"question": req.question[:120], "citations_count": len(citations)}
-        )
+        # 3. Persist the turn (multi-turn memory) and a learning event in SQLite
+        _save_turn(session_id, student_id, req.question, answer_content,
+                   req.chapter_filter, len(citations))
 
         return ChatResponse(
             question=req.question,
             answer=answer_content,
             citations=citations,
-            session_id=session_id
+            session_id=session_id,
+            abstained=result["abstained"]
         )
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
@@ -132,74 +122,26 @@ async def ask_tutor_stream(req: ChatRequest):
         session_id = req.session_id or "default_session"
         student_id = req.student_id or "default_student"
 
-        retrieved = retriever.retrieve(
-            query=req.question,
-            top_k=req.top_k,
-            chapter=req.chapter_filter,
-            category=req.category_filter
-        )
-        context_str = retriever.format_context_for_prompt(retrieved)
-
-        history = db.get_chat_history(session_id=session_id, limit=6)
-
-        user_message = TUTOR_USER_PROMPT.format(
-            context=context_str if context_str else "*(No specific slides retrieved, rely on core NLP curriculum)*",
-            question=req.question
-        )
-
-        messages = [{"role": "system", "content": TUTOR_SYSTEM_PROMPT}]
-        for past_msg in history:
-            messages.append({"role": past_msg["role"], "content": past_msg["content"]})
-        messages.append({"role": "user", "content": user_message})
-
-        citations_data = [
-            {
-                "citation": c["citation"],
-                "document": c["document"],
-                "slide_num": c["slide_num"],
-                "relevance_score": c["similarity_score"],
-                "excerpt": c["text"][:300]
-            }
-            for c in retrieved
-        ]
+        history = _recent_history(session_id)
+        ctx = agent.prepare(req.question, history=history, chapter=req.chapter_filter, top_k=req.top_k)
+        citations_data = ctx.citations
 
         def event_stream():
-            # Send citations first
-            yield f"event: citations\ndata: {json.dumps(citations_data)}\n\n"
-
             accumulated_tokens = []
-            stream = ollama.chat(
-                model=model_name,
-                messages=messages,
-                stream=True,
-                options={"temperature": 0.2, "top_p": 0.9}
-            )
-            for chunk in stream:
-                content = chunk.get("message", {}).get("content", "")
-                if content:
-                    accumulated_tokens.append(content)
-                    yield f"event: token\ndata: {json.dumps({'token': content})}\n\n"
-
+            for ev in agent.stream_answer(req.question, model=model_name, ctx=ctx):
+                if ev["type"] == "citations":
+                    # citations first (empty list + abstained flag when the topic is off-syllabus)
+                    yield f"event: citations\ndata: {json.dumps(ev['citations'])}\n\n"
+                elif ev["type"] == "token":
+                    accumulated_tokens.append(ev["token"])
+                    yield f"event: token\ndata: {json.dumps({'token': ev['token']})}\n\n"
             yield "event: done\ndata: {}\n\n"
 
             # Persist dialogue on stream completion
-            full_response = "".join(accumulated_tokens)
+            full_response = clean_answer("".join(accumulated_tokens))
             if full_response:
-                try:
-                    db.add_chat_message(session_id, "user", req.question, student_id=student_id)
-                    db.add_chat_message(session_id, "assistant", full_response, citations=citations_data, student_id=student_id)
-                    db.record_learning_event(
-                        student_id=student_id,
-                        kind="tutor",
-                        chapter=req.chapter_filter,
-                        topic=None,
-                        score=None,
-                        max_score=None,
-                        passed=True,
-                        details={"question": req.question[:120]}
-                    )
-                except Exception:
-                    pass
+                _save_turn(session_id, student_id, req.question, full_response,
+                           req.chapter_filter, len(citations_data))
 
         return StreamingResponse(event_stream(), media_type="text/event-stream")
     except Exception as e:

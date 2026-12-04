@@ -76,9 +76,13 @@ const PROMPTS = [
 ];
 
 function citationLabel(citation: CitationItem): string {
-  const chapter = citation.citation.match(/Chapter\s+(\d+)/i)?.[1];
+  const chapter = citation.citation.match(/^Chapter\s+(\d+)/i)?.[1];
   if (chapter) return `Chapter ${chapter.padStart(2, '0')}`;
-  return citation.document.replace(/_/g, ' ').slice(0, 22);
+  const book = citation.citation.match(/^Jurafsky & Martin.*?Ch\.\s*(\d+).*?p\.\s*(\d+)/);
+  if (book) return `Textbook Ch. ${book[1]} · p. ${book[2]}`;
+  const lab = citation.citation.match(/^Lab\s+(\d+)/);
+  if (lab) return `Lab ${lab[1]}`;
+  return citation.citation.split(',')[0].slice(0, 32);
 }
 
 function sourceKey(citation: CitationItem): string {
@@ -261,7 +265,7 @@ const ContextPanel: React.FC<{
                         {String(index + 1).padStart(2, '0')}
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[10.5px] font-medium text-muted">{citationLabel(source)} · Slide {source.slide_num ?? '—'}</span>
+                        <span className="block truncate text-[10.5px] font-medium text-muted">{citationLabel(source)}{source.slide_num ? ` · Slide ${source.slide_num}` : ''}</span>
                         <span className="mt-0.5 block truncate text-[9.5px] text-subtle">{source.document.replace(/_/g, ' ')}</span>
                       </span>
                     </button>
@@ -817,11 +821,14 @@ export const TutorChatView: React.FC<TutorChatViewProps> = ({
                                         ? 'border-accent/30 bg-accent/[0.07] text-accent-soft'
                                         : 'border-line bg-surface2/60 text-muted hover:border-line-strong hover:text-ink',
                                     )}
-                                    title={citation.document}
+                                    title={citation.citation}
                                   >
+                                    <span className="shrink-0 font-mono text-[9.5px] text-accent-soft">[{citationIndex + 1}]</span>
                                     <BookOpen className="h-3 w-3 shrink-0 text-subtle" />
                                     <span className="truncate font-medium">{citationLabel(citation)}</span>
-                                    <span className="shrink-0 font-mono text-[9px] text-subtle">· {citation.slide_num ? `Slide ${citation.slide_num}` : 'Source'}</span>
+                                    {citation.slide_num ? (
+                                      <span className="shrink-0 font-mono text-[9px] text-subtle">· Slide {citation.slide_num}</span>
+                                    ) : null}
                                     <span className="hidden shrink-0 font-mono text-[9px] text-cyan sm:inline">{Math.round(citation.relevance_score * 100)}%</span>
                                   </button>
                                 ))}

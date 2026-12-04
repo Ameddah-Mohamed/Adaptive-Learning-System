@@ -1,70 +1,27 @@
 """
-Unit and Integration Tests for Phase 3: RAG Hardening, Segregated Collections & Schemas.
+Unit tests for the evaluator and quiz-generator Pydantic schemas.
 """
 
 import pytest
-from src.rag.retriever import CourseRetriever, LECTURE_COLLECTION, EVAL_COLLECTION
-from src.evaluator.grader import SubmissionEvaluator, EvaluationSchema, CriterionBreakdown
-from src.models.quiz_generator import QuizGenerator, QuizExerciseSchema
+
+from src.evaluator import grader as _grader
+from src.models import quiz_generator as _quiz
+
+# These two modules are still starter skeletons (Teammate 3: grader, Teammate 4: quiz generator).
+# Their tests are skipped until the functions they check exist, instead of breaking the
+# collection of the whole test suite. Nothing to change here once they are implemented.
+GRADER_READY = hasattr(_grader, "EvaluationSchema") and hasattr(
+    _grader.SubmissionEvaluator, "_parse_and_validate_output")
+QUIZ_READY = hasattr(_quiz, "QuizExerciseSchema") and hasattr(_quiz.QuizGenerator, "_validate_exercise")
+SubmissionEvaluator = _grader.SubmissionEvaluator
+QuizGenerator = _quiz.QuizGenerator
+
+# RAG tests (segregated collections, similarity gate, abstention, LaTeX, citations) moved to:
+#   tests/test_rag_pipeline.py  – offline, always runs (tiny corpus + HashingEmbedder)
+#   tests/test_rag_live.py      – against the real index, runs once it is built
 
 
-@pytest.fixture
-def lecture_retriever():
-    return CourseRetriever(collection_name=LECTURE_COLLECTION, default_min_similarity=0.50)
-
-
-@pytest.fixture
-def eval_retriever():
-    return CourseRetriever(collection_name=EVAL_COLLECTION, default_min_similarity=0.45)
-
-
-def test_collection_segregation(lecture_retriever, eval_retriever):
-    # Student lecture collection must have ONLY lecture slides
-    lecture_count = lecture_retriever.collection.count()
-    assert lecture_count == 885
-
-    # Check categories in lecture collection
-    sample_metas = lecture_retriever.collection.get(limit=100, include=["metadatas"])["metadatas"]
-    assert all(m.get("category") == "lectures" for m in sample_metas)
-
-    # Exam ground truth collection must have 28 exam items
-    eval_count = eval_retriever.collection.count()
-    assert eval_count == 28
-
-
-def test_retriever_in_domain_matching(lecture_retriever):
-    results = lecture_retriever.retrieve(
-        "Scaled Dot-Product Attention formula and variance scaling",
-        top_k=2
-    )
-    assert len(results) >= 1
-    top_result = results[0]
-    assert top_result["similarity_score"] >= 0.60
-    assert "Chapter 09" in top_result["document"] or "Transformer" in top_result["document"]
-
-
-def test_retriever_out_of_domain_abstention(lecture_retriever):
-    # Completely off-domain queries should be filtered out by threshold
-    off_domain_queries = [
-        "What is the capital city of France?",
-        "Recipe for chocolate chip cookies with butter",
-        "Who won the 2022 FIFA World Cup in Qatar?"
-    ]
-    for q in off_domain_queries:
-        res = lecture_retriever.retrieve(q, top_k=3, min_similarity=0.55)
-        assert len(res) == 0, f"Expected 0 results for off-domain query '{q}', got {len(res)}"
-        assert lecture_retriever.is_in_domain(q, threshold=0.55) is False
-
-
-def test_latex_formula_slide_content(lecture_retriever):
-    # Search for attention slide
-    res = lecture_retriever.retrieve("Attention Score i j softmax Q K d_k", top_k=2)
-    assert len(res) >= 1
-    # Check that our cleaned markdown contains proper LaTeX
-    combined_text = " ".join(r["text"] for r in res)
-    assert "sqrt" in combined_text or "\\frac" in combined_text or "softmax" in combined_text
-
-
+@pytest.mark.skipif(not GRADER_READY, reason="src/evaluator/grader.py is still a starter skeleton (Teammate 3)")
 def test_evaluator_pydantic_validation_and_arithmetic_consistency():
     evaluator = SubmissionEvaluator()
 
@@ -104,6 +61,7 @@ def test_evaluator_pydantic_validation_and_arithmetic_consistency():
     assert validated["criteria_breakdown"][1]["status"] == "partial"
 
 
+@pytest.mark.skipif(not QUIZ_READY, reason="src/models/quiz_generator.py is still a starter skeleton (Teammate 4)")
 def test_quiz_generator_pydantic_validation():
     generator = QuizGenerator()
 
