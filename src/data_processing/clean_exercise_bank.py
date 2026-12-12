@@ -1,0 +1,260 @@
+"""
+Exercise bank cleaner (data/sft/exercise_bank.jsonl).
+
+Fixes found in the December data-quality review:
+
+1. Final exam 2024-25 MCQs (EX-FIN24-*): the original extraction copied the
+   first option into all four slots and dropped the shared data some questions
+   refer to ("for this data"). They are rebuilt from the structured exam
+   extraction: real options, the official answer letter (checked against the
+   bank), the answer text as explanation, and the Part I training data as
+   context. Questions whose options cannot be recovered are flagged
+   needs_review instead of guessed.
+2. Generated calculation items always had the correct value in slot A
+   (225/225). Their options are shuffled with a seed derived from the item id,
+   so letters are balanced and the result is reproducible. Official exam and
+   quiz MCQs keep their original order: they must match the real paper.
+3. Quiz 1 questions ending in a stray "s" left by the PDF extraction.
+
+The script is idempotent: running it again on its own output changes nothing.
+
+    python -m src.data_processing.clean_exercise_bank          # clean in place
+    python -m src.data_processing.clean_exercise_bank --check  # report only
+"""
+
+import argparse
+import hashlib
+import json
+import random
+import re
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+BANK_PATH = PROJECT_ROOT / "data" / "sft" / "exercise_bank.jsonl"
+FINAL_2024_PATH = (PROJECT_ROOT / "data" / "processed" / "markdown" / "Data_Extracted_Exams"
+                   / "NLP final exam with answers 2024-2025_structured.json")
+
+# Option markers "A. " / "B) ". An uppercase letter right before the marker
+# means it is part of a word ("PhD. "), not a marker; a lowercase one does not
+# ("princessC. king" is two options run together by the PDF extraction).
+_OPTION_MARK = re.compile(r"(?<![A-Z])([A-D])[.)]\s+")
+
+# Options the extraction mangled beyond automatic repair, transcribed from the
+# structured exam's question_md (the text is there, only the markers are lost).
+MANUAL_OPTIONS: Dict[str, Dict[str, str]] = {
+    # "B." marker lost and "words" pushed to the end of the question block.
+    "EX-FIN24-Q11": {
+        "A": "Replacing the rare words with a zero vector to reduce noise",
+        "B": "Using random word pairs from the corpus to speed up training",
+        "C": "Using the most frequent words in the corpus as negative examples to reduce the impact of rare words",
+        "D": "Using a set of randomly selected words as negative examples to improve training efficiency",
+    },
+}
+
+# Items that cannot be repaired from the data we have. They stay in the file
+# (so nobody re-adds them) but the quiz generator and the SFT builder skip them.
+NEEDS_REVIEW: Dict[str, str] = {
+    "EX-FIN24-Q07": "Regex options A and B were garbled by the PDF extraction; "
+                    "check them against the original exam PDF.",
+}
+
+
+# --------------------------------------------------------------------------- helpers
+
+def _flatten(md: str) -> str:
+    """Markdown block -> one line: drop code fences and list bullets, squeeze spaces."""
+    text = md.replace("```", " ")
+    text = re.sub(r"(^|\n)\s*-\s+", r"\1", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def parse_mcq(question_md: str) -> Tuple[Optional[str], Optional[Dict[str, str]]]:
+    """
+    Split an extracted exam question into (stem, {letter: option}).
+    Uses the first occurrence of each letter, so options printed out of
+    order (D before A) are still found. Returns (None, None) unless the
+    letters are exactly A-C or A-D.
+    """
+    text = _flatten(question_md)
+    first: Dict[str, Tuple[int, int]] = {}
+    for m in _OPTION_MARK.finditer(text):
+        first.setdefault(m.group(1), (m.start(), m.end()))
+    if sorted(first) not in (list("ABC"), list("ABCD")):
+        return None, None
+    marks = sorted((pos, letter) for letter, pos in first.items())
+    stem = text[:marks[0][0][0]].strip()
+    stem = re.sub(r"^\(\d+\)\s*", "", stem)
+    options = {}
+    for i, ((_, end), letter) in enumerate(marks):
+        stop = marks[i + 1][0][0] if i + 1 < len(marks) else len(text)
+        options[letter] = text[end:stop].strip()
+    return stem, dict(sorted(options.items()))
+
+
+def parse_answer_letter(answer_md: str) -> Optional[str]:
+    m = re.search(r"Answer:\s*\**\s*([A-D])\b", answer_md)
+    return m.group(1) if m else None
+
+
+def clean_answer_text(answer_md: str) -> str:
+    """Official answer block -> explanation: no bold, no 'Answer: X', no point counts."""
+    # Only the bold markers around "Answer: ..." go: "**" inside formulas is
+    # Python's power operator (1**2) and must stay.
+    text = re.sub(r"^\*\*|\*\*$", "", _flatten(answer_md).strip())
+    text = re.sub(r"\s*\*\*\s*$", "", text)
+    text = re.sub(r"^\s*Answer:\s*[A-D]\s*[.,)]?\s*", "", text)
+    text = re.sub(r"\s*points\*\*", " points", text)
+    text = re.sub(r"\b\d+(\.\d+)?\s*points?\b", "", text)
+    text = re.sub(r"\s+", " ", text).strip(" ,.")
+    return text
+
+
+def _seed(item_id: str) -> int:
+    return int(hashlib.sha256(item_id.encode("utf-8")).hexdigest()[:16], 16)
+
+
+def _value_key(v: str) -> Tuple[int, float, str]:
+    """Canonical sort key for option values: numbers by value, then text."""
+    try:
+        return (0, float(v), v)
+    except ValueError:
+        return (1, 0.0, v)
+
+
+# --------------------------------------------------------------------------- fixes
+
+def rebuild_final_2024(rows: List[Dict[str, Any]], exam_path: Path = FINAL_2024_PATH) -> List[str]:
+    """Rebuild EX-FIN24-Qnn from the structured exam. Returns a log of changes."""
+    items = json.loads(exam_path.read_text(encoding="utf-8"))["items"]
+    questions = {it["question"]: it for it in items
+                 if it["level"] == "question" and it["exercise"] == "1"}
+    # Keep the part intro's line breaks: it lists one training sentence per line.
+    part_context = {it["part"]: re.sub(r"\n\s*\n+", "\n", it["question_md"]).strip()
+                    for it in items if it["level"] == "part" and it["exercise"] == "1"}
+    log = []
+    for row in rows:
+        m = re.fullmatch(r"EX-FIN24-Q(\d+)", row["id"])
+        if not m:
+            continue
+        src = questions.get(str(int(m.group(1))))
+        if src is None:
+            log.append(f"{row['id']}: not found in the exam extraction, left unchanged")
+            continue
+        stem, options = parse_mcq(src["question_md"])
+        options = MANUAL_OPTIONS.get(row["id"], options)
+        if stem is None:
+            stem = _flatten(src["question_md"].split("A.")[0])
+            stem = re.sub(r"^\(\d+\)\s*", "", stem)
+        letter = parse_answer_letter(src["answer_md"])
+        if letter and letter != row["correct_answer"]:
+            log.append(f"{row['id']}: exam answer {letter} differs from bank {row['correct_answer']}, using exam")
+        # Part I questions all use the training data given once for the part;
+        # Part II questions are self-contained.
+        context = part_context.get(src["part"], "") if src["part"] == "I" else ""
+        context = re.sub(r"^Part I\.\s*", "", context)
+        question = f"{context}\n\n{stem}" if context else stem
+
+        if options and len(set(options.values())) == len(options):
+            row["options"] = options
+        row["question"] = question
+        row["correct_answer"] = letter or row["correct_answer"]
+        row["explanation"] = clean_answer_text(src["answer_md"])
+        row["source"] = f"{src['source_file']} :: {src['item_id']}"
+        log.append(f"{row['id']}: rebuilt from {src['item_id']}")
+    return log
+
+
+def strip_stray_s(rows: List[Dict[str, Any]]) -> List[str]:
+    log = []
+    for row in rows:
+        fixed = re.sub(r"\s+s\s*$", "", row["question"])
+        if fixed != row["question"]:
+            row["question"] = fixed
+            log.append(f"{row['id']}: removed stray trailing 's'")
+    return log
+
+
+def balance_calculation_options(rows: List[Dict[str, Any]]) -> List[str]:
+    """
+    Shuffle generated calculation items' options with a per-id seed.
+    Options are first put in a canonical order, so the result depends only on
+    the id and the set of values: running it twice gives the same file.
+    """
+    log = []
+    for row in rows:
+        if row.get("type") != "calculation" or not isinstance(row.get("options"), dict):
+            continue
+        correct_value = row["options"][row["correct_answer"]]
+        values = sorted(row["options"].values(), key=_value_key)
+        random.Random(_seed(row["id"])).shuffle(values)
+        letters = sorted(row["options"])
+        new_options = dict(zip(letters, values))
+        new_letter = next(k for k, v in new_options.items() if v == correct_value)
+        if new_options != row["options"]:
+            log.append(f"{row['id']}: answer {row['correct_answer']} -> {new_letter}")
+        row["options"], row["correct_answer"] = new_options, new_letter
+    return log
+
+
+DUPLICATE_OPTIONS_REASON = ("Two or more options have the same value, so the question is "
+                            "ambiguous; replace the duplicated distractors.")
+
+
+def flag_needs_review(rows: List[Dict[str, Any]]) -> List[str]:
+    """Flag the known-unrepairable items, plus any item whose options repeat a value."""
+    log = []
+    for row in rows:
+        reason = NEEDS_REVIEW.get(row["id"])
+        options = row.get("options")
+        if not reason and isinstance(options, dict) and len(set(map(str, options.values()))) < len(options):
+            reason = DUPLICATE_OPTIONS_REASON
+        if reason and row.get("needs_review") != reason:
+            row["needs_review"] = reason
+            log.append(f"{row['id']}: flagged needs_review")
+    return log
+
+
+def clean_bank(rows: List[Dict[str, Any]], exam_path: Path = FINAL_2024_PATH) -> Dict[str, List[str]]:
+    """Apply every fix in place; returns the change log per fix."""
+    return {
+        "final_2024_rebuilt": rebuild_final_2024(rows, exam_path),
+        "stray_s_removed": strip_stray_s(rows),
+        "calculation_options_shuffled": balance_calculation_options(rows),
+        "needs_review": flag_needs_review(rows),
+    }
+
+
+def load_bank(path: Path = BANK_PATH) -> List[Dict[str, Any]]:
+    with open(path, encoding="utf-8") as f:
+        return [json.loads(line) for line in f if line.strip()]
+
+
+def write_bank(rows: List[Dict[str, Any]], path: Path = BANK_PATH) -> None:
+    with open(path, "w", encoding="utf-8") as f:
+        for row in rows:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("--check", action="store_true", help="report changes without writing")
+    args = parser.parse_args()
+
+    rows = load_bank()
+    log = clean_bank(rows)
+    for fix, entries in log.items():
+        print(f"{fix}: {len(entries)}")
+        for e in entries[:5]:
+            print("   ", e)
+        if len(entries) > 5:
+            print(f"    ... {len(entries) - 5} more")
+    if args.check:
+        print("\n--check: nothing written.")
+    else:
+        write_bank(rows)
+        print(f"\nWrote {len(rows)} items to {BANK_PATH.relative_to(PROJECT_ROOT)}")
+
+
+if __name__ == "__main__":
+    main()
