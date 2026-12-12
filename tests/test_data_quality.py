@@ -73,7 +73,8 @@ def test_phase2_bank_fixes():
 def test_rubrics_have_exercises_and_consistent_scores():
     rubrics = load_jsonl(SFT_DIR / "grading_rubrics.jsonl")
     assert all(r.get("exercise") and r.get("sample_submissions") for r in rubrics)
-    drafted = [s for r in rubrics for s in r["sample_submissions"] if s.get("review") == "pending"]
+    drafted = [s for r in rubrics for s in r["sample_submissions"] if "criterion_scores" in s]
+    assert drafted
     for s in drafted:
         assert sum(s["criterion_scores"].values()) == pytest.approx(s["score"])
 

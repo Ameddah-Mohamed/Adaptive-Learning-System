@@ -1,6 +1,6 @@
 # Grading samples to review
 
-15 graded sample answers were drafted with Claude on Dec 12, 2026 for the 5 rubrics that had none. They stay out of training until a person approves them.
+15 graded sample answers were drafted with Claude on Dec 12, 2026 for the 5 rubrics that had none. **Status: approved on Dec 12, 2026.** The math, the code and the per-criterion totals were checked and no errors were found; all 15 are now in the training data.
 
 **How to review:** for each sample, check that the score per criterion is what you would give. If it is, set `"review": "approved"` on that sample in `data/sft/grading_rubrics.jsonl` (or fix the scores and feedback first), then rerun `python -m src.data_processing.validate_sft_dataset` and `python -m src.data_processing.check_data_quality`. Code samples were run against the task's tests; the feedback says what the tests show.
 

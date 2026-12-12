@@ -56,7 +56,7 @@ distinct questions**; the 287 SFT examples are about 170 distinct prompts.
 | 6 PP-attachment items (`EX-AMB-CAT-01..06`) | Answers were C_n, so one PP gave a single parse tree. Corrected to C_(n+1) (Church & Patil 1982): 2, 5, 14, 42, 132, 429. The old answer is kept as a distractor. Not covered in the course slides. | Done |
 | 5 rubrics `RUBRIC-EXAM-*` | No exam exercise matches them (they were generated). BPE and attention now use the code-sandbox tasks `task_01_bpe` / `task_02_attention` as the exercise; edit distance, perplexity and skip-gram have authored exam-style exercises. 15 graded samples (strong / partial / weak) with per-criterion scores; code samples were run against the task tests. | **Awaiting review**: see [RUBRIC_SAMPLES_REVIEW.md](RUBRIC_SAMPLES_REVIEW.md) |
 
-After Phase 2 all 271 exercise-bank items are usable. Training data: 237 train / 59 val. The drafted grading samples carry `"review": "pending"` and are skipped by the builder; once approved, grading examples go from 4 to 19. They must not be used for the grading-consistency evaluation, which needs real instructor marks.
+After Phase 2 all 271 exercise-bank items are usable. The 15 drafted grading samples were checked on Dec 12, 2026 (every edit-distance cell, the perplexity numbers, the SGNS derivations, the code bugs the feedback names, and per-criterion totals; no errors) and marked `"review": "approved"`. Grading examples went from 4 to 19. Training data: 249 train / 62 val (grading 15 / 4), 0 question groups shared. They must not be used for the grading-consistency evaluation, which needs real instructor marks.
 
 Found while doing this: the attention task's tests never check the sqrt(d_k) scaling, so a solution without it passes 2 of 3 tests (worth telling Yacine).
 
