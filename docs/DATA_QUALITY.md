@@ -16,7 +16,7 @@ scripts and adds checks that fail if a problem comes back.
 | Validation items whose question is also in train (up to numbers / quoted strings) | 34 / 60 | 0 / 57 |
 | Code-debugging split (train / val) | 3 / 7 | 8 / 2 |
 | Grading split (train / val) | 6 / 2 (5 placeholders) | 3 / 1 (all real) |
-| Train / val examples | 240 / 60 | 230 / 57 |
+| Train / val examples | 240 / 60 | 230 / 57 (phase 1), 237 / 59 (phase 2) |
 
 The dataset is smaller than "300" suggests: most exercise-bank items are
 number-swapped copies of a few questions. The 262 usable bank items are **90
@@ -47,13 +47,18 @@ distinct questions**; the 287 SFT examples are about 170 distinct prompts.
 - `python -m src.data_processing.check_data_quality` prints every check and
   the numbers above. The tests run the same checks on the committed files.
 
-## Needs a person (phase 2)
+## Phase 2 (Dec 12)
 
-| Item | What is needed | Suggested owner |
+| Item | What was done | Status |
 |---|---|---|
-| 5 rubrics `RUBRIC-EXAM-*` (edit distance, perplexity, MHA code, BPE, SGNS) | The exercise text from the exams and 2-3 graded sample answers each (strong / partial / weak). The builder picks them up automatically. | Yacine, with Malak |
-| `EX-FIN24-Q07` | Regex options garbled by the PDF; copy them from the original exam PDF. | anyone with the PDF |
-| 8 calculation items with repeated options (`EX-MET-03/05`, `EX-CKY-CELLS-02`, `EX-PPMI-06`, `EX-PE-01`, `EX-AMB-CAT-01/02/03`) | Replace the duplicated distractors with distinct wrong values, then delete `needs_review`. | anyone |
+| `EX-FIN24-Q07` | Regex options copied from the original PDF's text layer. The official key (A, `\w+\|\'\w+`) is debatable: it splits "don't" into "don" + "'t". Kept because the bank must match the paper. | Done |
+| 5 calculation items with repeated options (`EX-MET-03/05`, `EX-CKY-CELLS-02`, `EX-PPMI-06`, `EX-PE-01`) | Correct answers checked by hand; the repeated distractor replaced by a realistic mistake (e.g. mean of precision and recall, PMI without the max). | Done |
+| 6 PP-attachment items (`EX-AMB-CAT-01..06`) | Answers were C_n, so one PP gave a single parse tree. Corrected to C_(n+1) (Church & Patil 1982): 2, 5, 14, 42, 132, 429. The old answer is kept as a distractor. Not covered in the course slides. | Done |
+| 5 rubrics `RUBRIC-EXAM-*` | No exam exercise matches them (they were generated). BPE and attention now use the code-sandbox tasks `task_01_bpe` / `task_02_attention` as the exercise; edit distance, perplexity and skip-gram have authored exam-style exercises. 15 graded samples (strong / partial / weak) with per-criterion scores; code samples were run against the task tests. | **Awaiting review**: see [RUBRIC_SAMPLES_REVIEW.md](RUBRIC_SAMPLES_REVIEW.md) |
+
+After Phase 2 all 271 exercise-bank items are usable. Training data: 237 train / 59 val. The drafted grading samples carry `"review": "pending"` and are skipped by the builder; once approved, grading examples go from 4 to 19. They must not be used for the grading-consistency evaluation, which needs real instructor marks.
+
+Found while doing this: the attention task's tests never check the sqrt(d_k) scaling, so a solution without it passes 2 of 3 tests (worth telling Yacine).
 
 After any edit to `data/sft/*.jsonl` sources:
 

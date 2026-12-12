@@ -7,6 +7,8 @@ the pytest suite (tests/test_data_quality.py) and a readable report:
     python -m src.data_processing.check_data_quality
 
 Checks:
+  rubrics         every rubric has an exercise and graded samples; each
+                  sample's per-criterion scores add up to its score
   exercise bank   repeated option values, answer letter missing from the
                   options, one letter holding too large a share of answers,
                   extraction leftovers (stray trailing "s")
@@ -76,6 +78,37 @@ def check_exercise_bank(rows: List[Dict[str, Any]]) -> Dict[str, List[str]]:
     }
 
 
+# --------------------------------------------------------------------- rubrics
+
+def _criteria_points(r: Dict[str, Any]) -> Dict[str, float]:
+    if r.get("marking_grid"):
+        return {g.get("item", ""): g.get("points", 0) for g in r["marking_grid"]}
+    return {c.get("name", ""): c.get("points", 0) for c in r.get("criteria", [])}
+
+
+def check_grading_rubrics(rows: List[Dict[str, Any]]) -> Dict[str, List[str]]:
+    inconsistent = []
+    for r in rows:
+        total = r.get("total_points", r.get("max_score"))
+        points = _criteria_points(r)
+        for s in r.get("sample_submissions", []):
+            sid = f"{r['id']}/{s.get('student_id')}"
+            if total is not None and not 0 <= s.get("score", 0) <= total:
+                inconsistent.append(f"{sid}: score {s.get('score')} outside 0-{total}")
+            scores = s.get("criterion_scores")
+            if scores:
+                if abs(sum(scores.values()) - s.get("score", 0)) > 1e-6:
+                    inconsistent.append(f"{sid}: criterion scores add up to {sum(scores.values())}, not {s.get('score')}")
+                for name, v in scores.items():
+                    if name not in points or not 0 <= v <= points[name]:
+                        inconsistent.append(f"{sid}: '{name}' = {v} is not a criterion within its points")
+    return {
+        "rubric_without_exercise": [r["id"] for r in rows if not (r.get("exercise") or "").strip()],
+        "rubric_without_samples": [r["id"] for r in rows if not r.get("sample_submissions")],
+        "sample_scores_inconsistent": inconsistent,
+    }
+
+
 # ------------------------------------------------------------------------ SFT splits
 
 def check_sft_splits(train: List[Dict[str, Any]], val: List[Dict[str, Any]],
@@ -126,6 +159,7 @@ def run_all(sft_dir: Path = SFT_DIR) -> Dict[str, Dict[str, List[str]]]:
     review_ids = [r["id"] for r in bank if r.get("needs_review")]
     return {
         "exercise_bank": check_exercise_bank(bank),
+        "grading_rubrics": check_grading_rubrics(load_jsonl(sft_dir / "grading_rubrics.jsonl")),
         "sft_splits": check_sft_splits(load_jsonl(sft_dir / "nlp_sft_train.jsonl"),
                                        load_jsonl(sft_dir / "nlp_sft_val.jsonl"), review_ids),
     }
@@ -137,7 +171,11 @@ def summary_numbers(sft_dir: Path = SFT_DIR) -> Dict[str, Any]:
     train = load_jsonl(sft_dir / "nlp_sft_train.jsonl")
     val = load_jsonl(sft_dir / "nlp_sft_val.jsonl")
     usable = [r for r in bank if not r.get("needs_review")]
+    rubrics = load_jsonl(sft_dir / "grading_rubrics.jsonl")
+    samples = [s for r in rubrics for s in r.get("sample_submissions", [])]
     return {
+        "rubric_samples": len(samples),
+        "rubric_samples_awaiting_review": sum(s.get("review") == "pending" for s in samples),
         "bank_items": len(bank),
         "bank_needs_review": len(bank) - len(usable),
         "bank_answer_letters": dict(sorted(Counter(r["correct_answer"] for r in usable).items())),

@@ -11,6 +11,7 @@ import pytest
 
 from src.data_processing.check_data_quality import (
     check_exercise_bank,
+    check_grading_rubrics,
     check_sft_splits,
     load_jsonl,
     run_all,
@@ -19,6 +20,7 @@ from src.data_processing.clean_exercise_bank import (
     balance_calculation_options,
     clean_bank,
     clean_answer_text,
+    fix_pp_attachment_catalan,
     flag_needs_review,
     load_bank,
     parse_mcq,
@@ -52,6 +54,28 @@ def test_official_exam_answers_keep_their_letters():
     assert fin["options"] == {"A": "1/3", "B": "1/2", "C": "2/3", "D": "1"}
     assert fin["correct_answer"] == "C"
     assert "I liked the movie [LABEL=+]" in fin["question"]
+
+
+def test_phase2_bank_fixes():
+    bank = {r["id"]: r for r in load_jsonl(SFT_DIR / "exercise_bank.jsonl")}
+    q7 = bank["EX-FIN24-Q07"]
+    assert q7["options"]["A"] == r"\w+|\'\w+" and q7["correct_answer"] == "A"
+    assert not any(r.get("needs_review") for r in bank.values())
+    # n PPs after "V NP" give C_(n+1) parse trees: 2, 5, 14, 42, 132, 429.
+    for n, trees in enumerate([2, 5, 14, 42, 132, 429], start=1):
+        item = bank[f"EX-AMB-CAT-{n:02d}"]
+        assert item["options"][item["correct_answer"]] == str(trees)
+    for item_id in ("EX-MET-03", "EX-MET-05", "EX-CKY-CELLS-02", "EX-PPMI-06", "EX-PE-01"):
+        options = bank[item_id]["options"]
+        assert len(set(options.values())) == 4, item_id
+
+
+def test_rubrics_have_exercises_and_consistent_scores():
+    rubrics = load_jsonl(SFT_DIR / "grading_rubrics.jsonl")
+    assert all(r.get("exercise") and r.get("sample_submissions") for r in rubrics)
+    drafted = [s for r in rubrics for s in r["sample_submissions"] if s.get("review") == "pending"]
+    for s in drafted:
+        assert sum(s["criterion_scores"].values()) == pytest.approx(s["score"])
 
 
 # ------------------------------------------------------------------ cleaner
@@ -90,10 +114,25 @@ def test_calculation_shuffle_keeps_the_correct_value_and_is_stable():
     assert again == rows
 
 
-def test_repeated_option_values_are_flagged():
+def test_repeated_option_values_are_flagged_and_cleared_once_fixed():
     rows = [_calc("EX-DUP", ["2", "2", "4", "4"])]
     flag_needs_review(rows)
     assert "same value" in rows[0]["needs_review"]
+    rows[0]["options"] = dict(zip("ABCD", ["2", "3", "4", "5"]))
+    flag_needs_review(rows)
+    assert "needs_review" not in rows[0]
+
+
+def test_catalan_fix_is_correct_and_stable():
+    rows = [_calc(f"EX-AMB-CAT-{n:02d}", [str(n), "x", "y", "z"]) for n in (1, 3)]
+    fix_pp_attachment_catalan(rows)
+    balance_calculation_options(rows)
+    assert [r["options"][r["correct_answer"]] for r in rows] == ["2", "14"]
+    assert all(len(set(r["options"].values())) == 4 for r in rows)
+    again = copy.deepcopy(rows)
+    fix_pp_attachment_catalan(again)
+    balance_calculation_options(again)
+    assert again == rows
 
 
 # ------------------------------------------------------------------ builder
@@ -114,6 +153,25 @@ def test_rubric_uses_every_sample_and_either_format():
     assert reason is None and len(examples) == 2
     assert {e["group"] for e in examples} == {"rubric:R2"}
     assert "- Step: right formula (2 pts)" in examples[0]["messages"][1]["content"]
+
+
+def test_pending_samples_wait_for_review():
+    rubric = {"id": "R3", "topic": "t", "exercise": "Compute X.", "max_score": 2,
+              "criteria": [{"name": "Step", "points": 2, "description": "d"}],
+              "sample_submissions": [{"text": "a", "score": 2, "feedback": "ok", "review": "pending"},
+                                     {"text": "b", "score": 0, "feedback": "no", "review": "approved"}]}
+    examples, _ = format_records("grading_rubrics", rubric)
+    assert [e["messages"][1]["content"].endswith("b") for e in examples] == [True]
+    rubric["sample_submissions"][1]["review"] = "pending"
+    assert format_records("grading_rubrics", rubric) == ([], "2 graded samples awaiting human review")
+
+
+def test_rubric_check_catches_scores_that_do_not_add_up():
+    rubric = {"id": "R4", "max_score": 3, "exercise": "e",
+              "criteria": [{"name": "A", "points": 1}, {"name": "B", "points": 2}],
+              "sample_submissions": [{"student_id": "s", "score": 3, "criterion_scores": {"A": 1, "B": 1}}]}
+    problems = check_grading_rubrics([rubric])["sample_scores_inconsistent"]
+    assert problems and "add up to 2" in problems[0]
 
 
 def test_exercise_answer_names_the_value():

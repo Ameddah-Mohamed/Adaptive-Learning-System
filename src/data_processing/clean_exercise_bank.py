@@ -15,6 +15,9 @@ Fixes found in the December data-quality review:
    so letters are balanced and the result is reproducible. Official exam and
    quiz MCQs keep their original order: they must match the real paper.
 3. Quiz 1 questions ending in a stray "s" left by the PDF extraction.
+4. Phase 2: Q7's regex options copied from the original PDF; distinct
+   distractors for 5 calculation items whose options repeated a value; the
+   6 PP-attachment items corrected from C_n to C_(n+1) parse trees.
 
 The script is idempotent: running it again on its own output changes nothing.
 
@@ -25,6 +28,7 @@ The script is idempotent: running it again on its own output changes nothing.
 import argparse
 import hashlib
 import json
+import math
 import random
 import re
 from pathlib import Path
@@ -50,14 +54,43 @@ MANUAL_OPTIONS: Dict[str, Dict[str, str]] = {
         "C": "Using the most frequent words in the corpus as negative examples to reduce the impact of rare words",
         "D": "Using a set of randomly selected words as negative examples to improve training efficiency",
     },
+    # The OCR turned the regexes into LaTeX; copied from the PDF's text layer
+    # (data/raw/exams_and_quizzes/NLP  final exam - with answers - 22Jan2024.pdf, p. 3).
+    "EX-FIN24-Q07": {
+        "A": r"\w+|\'\w+",
+        "B": r"\w+|\S+",
+        "C": r"[a-zA-Z]+(-[a-zA-Z]+)?",
+        "D": r"\w+|\S+|\'\w+",
+    },
+}
+
+# Explanations the extraction garbled, from the same PDF text layer.
+MANUAL_EXPLANATIONS: Dict[str, str] = {
+    # Official key. Note: \w+|\'\w+ splits "don't" into "don" + "'t", so the
+    # key is debatable; it is kept because the bank must match the paper.
+    "EX-FIN24-Q07": r"\w+|\'\w+ (official answer key)",
+}
+
+# Generated calculation items whose distractor generator repeated a value.
+# Full option set per item: the correct value (checked by hand) plus distinct
+# wrong values that model a real mistake. Letters are assigned by the shuffle.
+MANUAL_OPTION_VALUES: Dict[str, Dict[str, Any]] = {
+    # F1 = 2PR/(P+R) = 0.8182. Wrong: recall, precision, arithmetic mean of
+    # P and R (accuracy is 0.9000 here too, so it cannot be a distinct option).
+    "EX-MET-03": {"correct": "0.8182", "values": ["0.8182", "0.7500", "0.9000", "0.8250"]},
+    "EX-MET-05": {"correct": "0.8182", "values": ["0.8182", "0.7500", "0.9000", "0.8250"]},
+    # n(n+1)/2 = 10 cells. Wrong: n^2, n(n-1)/2, n(n+1) (forgot to halve).
+    "EX-CKY-CELLS-02": {"correct": "10", "values": ["10", "16", "6", "20"]},
+    # PMI = log2(0.005) = -7.6439, PPMI = 0. Wrong: PMI without the max,
+    # sign error, natural log.
+    "EX-PPMI-06": {"correct": "0.0000", "values": ["0.0000", "-7.6439", "7.6439", "-5.2983"]},
+    # sin(0) = 0. Wrong: cos(0) (odd dimension), sin(1) and cos(1) (pos = 1).
+    "EX-PE-01": {"correct": "0.000000", "values": ["0.000000", "1.000000", "0.841471", "0.540302"]},
 }
 
 # Items that cannot be repaired from the data we have. They stay in the file
 # (so nobody re-adds them) but the quiz generator and the SFT builder skip them.
-NEEDS_REVIEW: Dict[str, str] = {
-    "EX-FIN24-Q07": "Regex options A and B were garbled by the PDF extraction; "
-                    "check them against the original exam PDF.",
-}
+NEEDS_REVIEW: Dict[str, str] = {}
 
 
 # --------------------------------------------------------------------------- helpers
@@ -159,7 +192,7 @@ def rebuild_final_2024(rows: List[Dict[str, Any]], exam_path: Path = FINAL_2024_
             row["options"] = options
         row["question"] = question
         row["correct_answer"] = letter or row["correct_answer"]
-        row["explanation"] = clean_answer_text(src["answer_md"])
+        row["explanation"] = MANUAL_EXPLANATIONS.get(row["id"]) or clean_answer_text(src["answer_md"])
         row["source"] = f"{src['source_file']} :: {src['item_id']}"
         log.append(f"{row['id']}: rebuilt from {src['item_id']}")
     return log
@@ -172,6 +205,64 @@ def strip_stray_s(rows: List[Dict[str, Any]]) -> List[str]:
         if fixed != row["question"]:
             row["question"] = fixed
             log.append(f"{row['id']}: removed stray trailing 's'")
+    return log
+
+
+def apply_manual_option_values(rows: List[Dict[str, Any]]) -> List[str]:
+    log = []
+    for row in rows:
+        fix = MANUAL_OPTION_VALUES.get(row["id"])
+        if not fix:
+            continue
+        if sorted(row["options"].values()) != sorted(fix["values"]):
+            row["options"] = dict(zip("ABCD", fix["values"]))
+            row["correct_answer"] = "ABCD"[fix["values"].index(fix["correct"])]
+            log.append(f"{row['id']}: distinct distractors")
+    return log
+
+
+def _catalan(n: int) -> int:
+    return math.comb(2 * n, n) // (n + 1)
+
+
+def fix_pp_attachment_catalan(rows: List[Dict[str, Any]]) -> List[str]:
+    """
+    EX-AMB-CAT-0n claimed n PPs give C_n parse trees, so one PP gave a single
+    tree. A verb phrase "V NP" followed by n PPs has C_(n+1) trees (Church &
+    Patil 1982): "saw the man with the telescope" has 2 (the PP attaches to
+    "man" or to "saw"). Question, answer, explanation and distractors are
+    regenerated from n; the old answer C_n is kept as a distractor.
+    """
+    log = []
+    for row in rows:
+        m = re.fullmatch(r"EX-AMB-CAT-(\d+)", row["id"])
+        if not m:
+            continue
+        n = int(m.group(1))
+        correct = _catalan(n + 1)
+        wrong = []
+        for v in (_catalan(n), 2 ** n, n + 1, math.factorial(n + 1), _catalan(n + 2), 2 ** (n + 1), 3 ** n):
+            if v != correct and v not in wrong:
+                wrong.append(v)
+        values = [str(correct)] + [str(v) for v in wrong[:3]]
+        question = (
+            f"Consider a verb phrase of the form V NP followed by n = {n} prepositional phrase"
+            f"{'s (PPs)' if n > 1 else ' (PP)'}, e.g. \"saw the man with the telescope\" for n = 1. "
+            f"Each PP may attach to the verb or to any noun phrase before it, without crossing. "
+            f"How many distinct parse trees are possible due to this attachment ambiguity "
+            f"(Catalan number C_{n + 1})?")
+        explanation = (
+            "The number of non-crossing attachments of n PPs after V NP is the Catalan number "
+            "C_{n+1} (Church & Patil, 1982):\n"
+            f"$$C_{{{n + 1}}} = \\frac{{1}}{{{n + 2}}} \\binom{{{2 * n + 2}}}{{{n + 1}}} = {correct}$$\n"
+            "For n = 1, \"saw the man with the telescope\" has 2 trees: the PP modifies \"man\" "
+            "or \"saw\".")
+        if row["question"] != question or row["explanation"] != explanation \
+                or sorted(row["options"].values()) != sorted(values):
+            row["question"], row["explanation"] = question, explanation
+            row["options"] = dict(zip("ABCD", values))
+            row["correct_answer"] = "A"
+            log.append(f"{row['id']}: answer corrected to C_{n + 1} = {correct}")
     return log
 
 
@@ -202,7 +293,11 @@ DUPLICATE_OPTIONS_REASON = ("Two or more options have the same value, so the que
 
 
 def flag_needs_review(rows: List[Dict[str, Any]]) -> List[str]:
-    """Flag the known-unrepairable items, plus any item whose options repeat a value."""
+    """
+    Set needs_review on the items in NEEDS_REVIEW and on any item whose options
+    repeat a value; clear it everywhere else. This function owns the flag: to
+    flag an item by hand, add it to NEEDS_REVIEW rather than editing the JSONL.
+    """
     log = []
     for row in rows:
         reason = NEEDS_REVIEW.get(row["id"])
@@ -212,6 +307,9 @@ def flag_needs_review(rows: List[Dict[str, Any]]) -> List[str]:
         if reason and row.get("needs_review") != reason:
             row["needs_review"] = reason
             log.append(f"{row['id']}: flagged needs_review")
+        elif not reason and "needs_review" in row:
+            del row["needs_review"]
+            log.append(f"{row['id']}: needs_review cleared")
     return log
 
 
@@ -220,6 +318,8 @@ def clean_bank(rows: List[Dict[str, Any]], exam_path: Path = FINAL_2024_PATH) ->
     return {
         "final_2024_rebuilt": rebuild_final_2024(rows, exam_path),
         "stray_s_removed": strip_stray_s(rows),
+        "distinct_distractors": apply_manual_option_values(rows),
+        "pp_attachment_corrected": fix_pp_attachment_catalan(rows),
         "calculation_options_shuffled": balance_calculation_options(rows),
         "needs_review": flag_needs_review(rows),
     }

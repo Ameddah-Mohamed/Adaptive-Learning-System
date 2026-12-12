@@ -10,7 +10,8 @@ into industry-standard Chat/Alpaca formats with train/val splits and strict vali
 Data-quality rules (December review):
 - No invented content: a rubric without an exercise and a graded sample
   submission is skipped, never filled with a placeholder.
-- Every graded sample submission of a rubric becomes its own example.
+- Every graded sample submission of a rubric becomes its own example, except
+  drafted samples marked "review": "pending", which wait for a person.
 - Exercise-bank items flagged needs_review are skipped.
 - Exercise answers give the letter and the option text ("C (2/3)"), so the
   model learns the value, not a letter.
@@ -150,6 +151,11 @@ def format_records(category: str, raw: Dict[str, Any]) -> Tuple[List[Dict[str, A
     if category == "grading_rubrics":
         exercise = (raw.get("exercise") or "").strip()
         samples = [s for s in raw.get("sample_submissions", []) if (s.get("text") or "").strip()]
+        # Drafted samples wait for a person: "review": "pending" until checked.
+        pending = [s for s in samples if s.get("review") == "pending"]
+        samples = [s for s in samples if s.get("review") != "pending"]
+        if exercise and pending and not samples:
+            return [], f"{len(pending)} graded samples awaiting human review"
         if not exercise or not samples:
             missing = " and ".join(m for m, ok in (("exercise", exercise), ("graded sample submission", samples)) if not ok)
             return [], f"no {missing}"
