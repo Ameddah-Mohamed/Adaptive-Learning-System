@@ -118,7 +118,8 @@ async def run_code(req: RunCodeRequest):
                 task_id=req.task_id,
                 passed_tests=run_res.get("passed", 0),
                 total_tests=run_res.get("total", 0),
-                is_success=run_res.get("success", False)
+                is_success=run_res.get("success", False),
+                error_type=run_res.get("error_type")
             )
         except Exception:
             pass
