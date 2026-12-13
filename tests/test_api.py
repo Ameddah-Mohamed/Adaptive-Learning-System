@@ -68,3 +68,28 @@ def test_sandbox_run_security_violation_api(client):
     payload = res.json()
     assert payload["execution"]["success"] is False
     assert "Security" in payload["execution"]["output"]
+
+
+def test_quiz_submit_self_assessed_partial_credit(client, tmp_path, monkeypatch):
+    from backend.app.api import learner as learner_api, quiz as quiz_api
+    from src.learner.mastery import LearnerEngine
+
+    engine = LearnerEngine(str(tmp_path / "quiz_api.db"))
+    monkeypatch.setattr(learner_api, "engine", engine)
+    monkeypatch.setattr(quiz_api, "engine", engine)
+
+    res = client.post("/api/quiz/submit", json={
+        "topic": "Self-Attention and Multi-Head Attention",
+        "difficulty": "intermediate",
+        "selected_answer": "PARTIAL",
+        "correct_answer": "SELF_ASSESSED",
+        "points": 2.0,
+        "awarded_points": 1.0,
+        "student_id": "P01",
+    })
+    assert res.status_code == 200
+    body = res.json()
+    assert body["awarded_points"] == 1.0
+    assert body["mastery_update"]["tracked"] is True
+    assert body["mastery_update"]["chapter"] == 9
+    assert body["mastery_update"]["credit"] == 0.5
