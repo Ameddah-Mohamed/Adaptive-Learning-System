@@ -10,6 +10,8 @@ import {
   SandboxResponse,
   KnowledgeChunk,
   KnowledgeStats,
+  InstructorOverview,
+  UploadQuestionPayload,
 } from './types';
 import { preferencesStore } from './preferences';
 
@@ -368,6 +370,82 @@ export async function transcribeAudio(
     const fallback = res.status >= 500 ? 'Internal Server Error' : 'Transcription failed';
     const err = await res.json().catch(() => ({ detail: fallback }));
     throw new Error(err.detail || fallback);
+  }
+  return res.json();
+}
+
+// ---------------------------------------------------------------------------
+// Instructor Dashboard & Quiz Upload
+// ---------------------------------------------------------------------------
+
+export async function instructorLogin(
+  accessCode: string,
+  instructorName?: string,
+): Promise<{ authenticated: boolean; token: string; instructor_name: string }> {
+  const res = await fetch(`${API_BASE}/instructor/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      access_code: accessCode,
+      instructor_name: instructorName || undefined,
+    }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: 'Invalid instructor access code' }));
+    throw new Error(err.detail || 'Instructor login failed');
+  }
+  return res.json();
+}
+
+export async function verifyInstructorToken(
+  token: string,
+): Promise<{ authenticated: boolean; instructor_name: string }> {
+  const res = await fetch(`${API_BASE}/instructor/verify`, {
+    headers: { 'X-Instructor-Token': token },
+  });
+  if (!res.ok) throw new Error('Instructor session invalid');
+  return res.json();
+}
+
+export async function getInstructorOverview(token: string): Promise<InstructorOverview> {
+  const res = await fetch(`${API_BASE}/instructor/overview`, {
+    headers: { 'X-Instructor-Token': token },
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: 'Failed to load instructor overview' }));
+    throw new Error(err.detail || 'Failed to load instructor overview');
+  }
+  return res.json();
+}
+
+export async function listInstructorQuestions(
+  token: string,
+): Promise<{ questions: Array<Record<string, any>>; exercise_bank_total: number; rubrics_total: number }> {
+  const res = await fetch(`${API_BASE}/instructor/questions`, {
+    headers: { 'X-Instructor-Token': token },
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: 'Failed to fetch uploaded questions' }));
+    throw new Error(err.detail || 'Failed to fetch uploaded questions');
+  }
+  return res.json();
+}
+
+export async function uploadInstructorQuestion(
+  token: string,
+  payload: UploadQuestionPayload,
+): Promise<{ status: string; id: string; chapter: number | null; target_file: string; question: Record<string, any> }> {
+  const res = await fetch(`${API_BASE}/instructor/questions`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Instructor-Token': token,
+    },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: 'Question upload failed' }));
+    throw new Error(err.detail || 'Question upload failed');
   }
   return res.json();
 }

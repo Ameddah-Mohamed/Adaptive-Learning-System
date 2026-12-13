@@ -13,6 +13,7 @@ import {
   MessageSquareText,
   Search,
   Settings,
+  ShieldCheck,
   Sparkles,
 } from 'lucide-react';
 import type { Route } from '../../lib/types';
@@ -38,6 +39,7 @@ const ROUTE_ICONS: Record<Route, React.ReactNode> = {
   knowledge: <Database className="h-3.5 w-3.5" />,
   bookmarks: <Bookmark className="h-3.5 w-3.5" />,
   settings: <Settings className="h-3.5 w-3.5" />,
+  instructor: <ShieldCheck className="h-3.5 w-3.5" />,
 };
 
 const ROUTE_HINTS: Partial<Record<Route, string>> = {
@@ -48,6 +50,7 @@ const ROUTE_HINTS: Partial<Record<Route, string>> = {
   grader: 'Evaluate an answer against a rubric',
   analytics: 'Review local learning history',
   knowledge: 'Search 913 indexed slide chunks',
+  instructor: 'Class mastery, safety alerts & quiz bank upload',
   bookmarks: 'Saved modules and slides',
   settings: 'Model, retrieval, appearance and data',
 };
