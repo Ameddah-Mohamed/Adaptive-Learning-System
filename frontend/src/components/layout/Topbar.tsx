@@ -95,7 +95,7 @@ export const Topbar: React.FC<TopbarProps> = ({
               onBlur={commitStudentId}
               autoFocus
               placeholder="e.g. P01"
-              className="w-24 bg-transparent font-mono text-[11px] text-ink outline-none placeholder:text-subtle"
+              className="w-32 bg-transparent font-mono text-[11px] text-ink outline-none placeholder:text-subtle"
               aria-label="Student ID"
             />
             <button type="submit" className="text-accent-soft hover:text-ink" aria-label="Save student ID">

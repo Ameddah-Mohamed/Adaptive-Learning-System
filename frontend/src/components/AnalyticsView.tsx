@@ -239,12 +239,19 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onNavigate, onPrac
     setSyncLoading(true);
     setSyncError(null);
     try {
-      const [prof, evts] = await Promise.all([
+      const [profRes, evtsRes] = await Promise.allSettled([
         getLearnerProfile(preferences.studentId),
         getLearnerEvents(preferences.studentId, 100),
       ]);
-      setProfile(prof);
-      setBackendEvents(evts);
+      if (profRes.status === 'fulfilled') {
+        setProfile(profRes.value);
+      }
+      if (evtsRes.status === 'fulfilled') {
+        setBackendEvents(evtsRes.value);
+      }
+      if (profRes.status === 'rejected' && evtsRes.status === 'rejected') {
+        throw profRes.reason || evtsRes.reason;
+      }
     } catch (err: any) {
       setSyncError(err?.message || 'Backend learner service offline');
     } finally {

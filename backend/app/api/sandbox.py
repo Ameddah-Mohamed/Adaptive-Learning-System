@@ -3,6 +3,7 @@ Code Execution Sandbox & Coding Lab API Endpoints.
 """
 
 from fastapi import APIRouter, HTTPException
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
 from typing import Optional, List, Dict, Any
 import ollama
@@ -72,11 +73,15 @@ async def get_task(task_id: str):
 @router.post("/run")
 async def run_code(req: RunCodeRequest):
     try:
-        run_res = runner.run_submission(req.task_id, req.code)
-        
-        # If code failed and AI diagnosis is requested, call local coder model
+        run_res = await run_in_threadpool(runner.run_submission, req.task_id, req.code)
+
+        # If code failed (non-security) and AI diagnosis is requested, call local coder model off the event loop
         ai_diagnosis = None
-        if run_res.get("has_error") and req.request_ai_diagnosis:
+        if (
+            run_res.get("has_error")
+            and req.request_ai_diagnosis
+            and run_res.get("error_type") != "SecurityViolation"
+        ):
             model_name = req.model or settings.CODER_LLM or settings.DEFAULT_LLM
             task_info = TASK_METADATA.get(req.task_id, {})
             diag_prompt = f"""### Assignment:
@@ -97,8 +102,9 @@ async def run_code(req: RunCodeRequest):
 2. Provide a concrete hint or the fixed snippet.
 3. Be constructive and pedagogically sound.
 """
-            try:
-                ai_resp = ollama.chat(
+            def _diagnose() -> str:
+                client = ollama.Client(timeout=20.0)
+                ai_resp = client.chat(
                     model=model_name,
                     messages=[
                         {"role": "system", "content": CODE_DEBUGGER_SYSTEM_PROMPT},
@@ -106,7 +112,10 @@ async def run_code(req: RunCodeRequest):
                     ],
                     options={"temperature": 0.2}
                 )
-                ai_diagnosis = ai_resp.get("message", {}).get("content", "")
+                return ai_resp.get("message", {}).get("content", "")
+
+            try:
+                ai_diagnosis = await run_in_threadpool(_diagnose)
             except Exception as ex:
                 ai_diagnosis = f"Could not generate AI diagnostic hint: {str(ex)}"
                 

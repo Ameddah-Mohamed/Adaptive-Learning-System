@@ -285,7 +285,7 @@ export const CodeSandboxView: React.FC<CodeSandboxViewProps> = ({
     setConsoleTab('console');
     try {
       const result = await runCodeSubmission(currentTask.id, code, selectedModel, {
-        request_ai_diagnosis: true,
+        request_ai_diagnosis: false,
         student_id: preferences.studentId,
       });
       setExecResult(result);
@@ -441,7 +441,7 @@ export const CodeSandboxView: React.FC<CodeSandboxViewProps> = ({
   const testPct = execution && execution.total > 0 ? (execution.passed / execution.total) * 100 : 0;
 
   return (
-    <div className="mx-auto flex h-[calc(100vh-52px)] w-full max-w-[1600px] flex-col p-3 sm:p-4 lg:p-5">
+    <div className="mx-auto flex min-h-[calc(100vh-52px)] w-full max-w-[1600px] flex-col p-3 sm:p-4 md:h-[calc(100vh-52px)] lg:p-5">
       {/* Top Header */}
       <div className="mb-3 flex shrink-0 flex-col justify-between gap-2 sm:flex-row sm:items-center">
         <div>
@@ -469,9 +469,9 @@ export const CodeSandboxView: React.FC<CodeSandboxViewProps> = ({
       )}
 
       {/* 2-Column Split: Left AI Tutor Chatbot + Spec (5 cols), Right Monaco Editor + Submit + Tests (7 cols) */}
-      <div className="grid min-h-0 flex-1 grid-cols-1 gap-3.5 lg:grid-cols-12">
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-3.5 md:grid-cols-12">
         {/* Left Column: Assignment Switcher + Coding Chatbot / Specification */}
-        <section className="flex min-h-0 flex-col gap-3 lg:col-span-5">
+        <section className="flex min-h-[380px] flex-col gap-3 md:col-span-5 md:min-h-0">
           {/* Compact Assignment Switcher */}
           <div className="surface-card shrink-0 p-2.5">
             <div className="mb-1.5 flex items-center justify-between px-1">
@@ -729,7 +729,7 @@ export const CodeSandboxView: React.FC<CodeSandboxViewProps> = ({
         </section>
 
         {/* Right Column: Monaco Editor + Submit + Test Output Checklist (7 cols) */}
-        <section className="flex min-h-0 flex-col gap-3 lg:col-span-7">
+        <section className="flex min-h-[520px] flex-col gap-3 md:col-span-7 md:min-h-0">
           <div className="surface-card flex min-h-0 flex-1 flex-col overflow-hidden">
             {/* Editor Toolbar */}
             <div className="flex h-10 shrink-0 items-center justify-between border-b border-line bg-[#101015] px-3.5">
@@ -765,7 +765,7 @@ export const CodeSandboxView: React.FC<CodeSandboxViewProps> = ({
             </div>
 
             {/* Monaco Editor */}
-            <div className="min-h-0 flex-1 bg-[#0b0b0f]">
+            <div className="min-h-[280px] flex-1 bg-[#0b0b0f]">
               <Editor
                 height="100%"
                 language="python"
@@ -846,7 +846,7 @@ export const CodeSandboxView: React.FC<CodeSandboxViewProps> = ({
             </div>
 
             {/* Workbench Console Drawer with Tabs */}
-            <div className="flex h-[245px] shrink-0 flex-col border-t border-line bg-[#0c0c10]">
+            <div className="flex h-[210px] shrink-0 flex-col border-t border-line bg-[#0c0c10]">
               <div className="flex h-9 shrink-0 items-center justify-between border-b border-line bg-[#101015] px-3">
                 <div className="flex items-center gap-1">
                   <button
