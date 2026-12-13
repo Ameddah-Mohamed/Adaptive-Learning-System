@@ -11,6 +11,7 @@ const ROUTES: Route[] = [
   'knowledge',
   'bookmarks',
   'settings',
+  'instructor',
 ];
 
 export const ROUTE_META: Record<Route, { label: string; group: string }> = {
@@ -23,6 +24,7 @@ export const ROUTE_META: Record<Route, { label: string; group: string }> = {
   knowledge: { label: 'Knowledge Base', group: 'Reference' },
   bookmarks: { label: 'Bookmarks', group: 'Workspace' },
   settings: { label: 'Settings', group: 'Workspace' },
+  instructor: { label: 'Instructor', group: 'Workspace' },
 };
 
 function parseHash(): Route {

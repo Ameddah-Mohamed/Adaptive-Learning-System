@@ -7,7 +7,8 @@ export type Route =
   | 'analytics'
   | 'knowledge'
   | 'bookmarks'
-  | 'settings';
+  | 'settings'
+  | 'instructor';
 
 /** @deprecated kept for compatibility with earlier view wiring */
 export type ActiveTab = Route;
@@ -281,4 +282,95 @@ export interface LearningSnapshot {
   exploredChapters: number[];
   lastChapter: number | null;
   lastVisit: number | null;
+}
+
+export interface InstructorChapterMastery {
+  chapter: number;
+  topic: string;
+  avg_mastery: number;
+  avg_mastery_pct: number;
+  students_practised: number;
+  total_attempts: number;
+  accuracy_pct: number | null;
+  struggling_students: number;
+}
+
+export interface InstructorStudentSummary {
+  student_id: string;
+  display_name: string;
+  overall_mastery_pct: number;
+  chapters_mastered: number;
+  chapters_practised: number;
+  total_attempts: number;
+  quizzes_taken: number;
+  code_runs: number;
+  gradings: number;
+  last_active: number | null;
+}
+
+export interface InstructorSubmission {
+  id: string;
+  student_id: string;
+  kind: 'quiz' | 'code' | 'grade' | string;
+  chapter: number | null;
+  topic: string;
+  score: number | null;
+  max_score: number | null;
+  is_success: boolean;
+  error_type?: string | null;
+  timestamp: number;
+  details: Record<string, any>;
+}
+
+export interface IntrusionAlert {
+  id: string;
+  student_id: string;
+  task_id: string;
+  error_type: string;
+  violation: string;
+  rate_limited: boolean;
+  timestamp: number;
+  source: string;
+}
+
+export interface PlagiarismFlag {
+  id: string;
+  student_id: string;
+  matched_student_id: string;
+  task_or_problem: string;
+  similarity_score: number;
+  timestamp: number;
+  source: string;
+}
+
+export interface InstructorOverview {
+  summary: {
+    total_students: number;
+    average_mastery_pct: number;
+    total_submissions: number;
+    intrusion_alerts_count: number;
+    plagiarism_flags_count: number;
+    exercise_bank_count: number;
+    rubrics_count: number;
+    instructor_questions_count: number;
+  };
+  chapter_mastery: InstructorChapterMastery[];
+  students: InstructorStudentSummary[];
+  submissions: InstructorSubmission[];
+  intrusion_alerts: IntrusionAlert[];
+  plagiarism_flags: PlagiarismFlag[];
+}
+
+export interface UploadQuestionPayload {
+  question_type: 'mcq' | 'calculation' | 'derivation' | 'coding';
+  topic: string;
+  chapter?: number | null;
+  difficulty: 'beginner' | 'intermediate' | 'advanced';
+  question: string;
+  options?: Record<string, string>;
+  correct_answer?: string;
+  points?: number;
+  explanation?: string;
+  criteria?: Array<{ name: string; points: number; description?: string }>;
+  reference_answer?: string;
 }

@@ -23,6 +23,10 @@ class Settings(BaseSettings):
     CHROMA_DIR: Path = PROJECT_ROOT / "data" / "chroma_db"
     CHUNKS_FILE: Path = PROJECT_ROOT / "data" / "processed" / "chunks" / "course_chunks.json"
     SFT_DIR: Path = PROJECT_ROOT / "data" / "sft"
+
+    # Instructor access (override via INSTRUCTOR_ACCESS_CODE env var)
+    INSTRUCTOR_ACCESS_CODE: str = "ensia-nlp-instructor"
+    INSTRUCTOR_NAME: str = "Course Instructor"
     
     # CORS
     CORS_ORIGINS: list[str] = [
