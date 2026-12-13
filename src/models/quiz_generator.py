@@ -141,6 +141,15 @@ def _rubric_exercises(path: str) -> tuple:
     return tuple(out)
 
 
+@lru_cache(maxsize=4)
+def _holdout(path: str) -> frozenset:
+    if not path:
+        return frozenset()
+    ids = json.loads(Path(path).read_text(encoding="utf-8"))     # a missing file is an error, not silence
+    logger.info("Holding out %d exercise ids listed in %s", len(ids), path)
+    return frozenset(ids)
+
+
 # Process-wide memory of what each student has seen (the backend builds a new
 # QuizGenerator per request, so this cannot live on the instance).
 _RECENT: Dict[str, Deque[str]] = defaultdict(lambda: deque(maxlen=RECENT_PER_STUDENT))
@@ -162,7 +171,8 @@ class QuizGenerator:
 
     def __init__(self, model_name: str = "qwen3.5:latest", use_llm: Optional[bool] = None,
                  bank_path: Path = EXERCISE_BANK_PATH, rubrics_path: Path = RUBRICS_PATH,
-                 seed: Optional[int] = None, ollama_host: Optional[str] = None):
+                 seed: Optional[int] = None, ollama_host: Optional[str] = None,
+                 holdout_path: Optional[Path] = None):
         self.model_name = model_name
         self.use_llm = (os.environ.get("QUIZ_USE_LLM", "1") != "0") if use_llm is None else use_llm
         self.bank = list(_bank(str(bank_path)))
@@ -170,6 +180,8 @@ class QuizGenerator:
         self.rng = random.Random(seed)
         self._host = ollama_host or os.environ.get("OLLAMA_HOST")
         self._llm = None
+        # Item ids never served (e.g. the pilot study's quiz forms): QUIZ_HOLDOUT_FILE is a JSON list.
+        self.holdout = _holdout(str(holdout_path or os.environ.get("QUIZ_HOLDOUT_FILE") or ""))
 
     # -------------------------------------------------------------- public API
     def generate_exercise(self, topic: Optional[str] = None, difficulty: str = "intermediate",
@@ -179,7 +191,7 @@ class QuizGenerator:
         difficulty = difficulty if difficulty in LEVELS else "intermediate"
         question_type = question_type if question_type in FORMATS else "mcq"
         ch = resolve_chapter(topic or "", chapter)
-        exclude = set(exclude_ids or [])
+        exclude = set(exclude_ids or []) | self.holdout
         seen = self._seen(student_id)
 
         if question_type in ("derivation", "coding"):
