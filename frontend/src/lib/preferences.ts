@@ -3,6 +3,7 @@ import { useSyncExternalStore } from 'react';
 export type Density = 'comfortable' | 'compact';
 
 export interface Preferences {
+  studentId: string;
   model: string;
   retrievalDepth: number;
   defaultChapter: number | null;
@@ -17,7 +18,10 @@ export const MODEL_OPTIONS = [
   { id: 'gemma3:latest', label: 'Gemma 3', note: 'Alternative general model' },
 ];
 
+export const DEFAULT_STUDENT_ID = 'default_student';
+
 const DEFAULT_PREFERENCES: Preferences = {
+  studentId: DEFAULT_STUDENT_ID,
   model: 'qwen3.5:latest',
   retrievalDepth: 3,
   defaultChapter: null,
@@ -25,6 +29,11 @@ const DEFAULT_PREFERENCES: Preferences = {
   density: 'comfortable',
   streaming: true,
 };
+
+export function normalizeStudentId(value: string | null | undefined): string {
+  const cleaned = (value || '').trim();
+  return cleaned || DEFAULT_STUDENT_ID;
+}
 
 const STORAGE_KEY = 'ensia-nlp-preferences-v1';
 
@@ -64,7 +73,11 @@ export const preferencesStore = {
     return state;
   },
   update(patch: Partial<Preferences>) {
-    state = { ...state, ...patch };
+    const next = { ...state, ...patch };
+    if (patch.studentId !== undefined) {
+      next.studentId = normalizeStudentId(patch.studentId);
+    }
+    state = next;
     persist();
     emit();
   },

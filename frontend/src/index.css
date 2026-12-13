@@ -314,6 +314,20 @@ body {
   box-shadow: none !important;
 }
 
+.monaco-error-line {
+  background-color: rgba(239, 68, 68, 0.16) !important;
+  border-left: 3px solid #ef4444;
+}
+
+.monaco-error-glyph {
+  background-color: #ef4444;
+  border-radius: 9999px;
+  width: 8px !important;
+  height: 8px !important;
+  margin-left: 5px;
+  margin-top: 6px;
+}
+
 ::placeholder {
   color: #5f5f6c;
   opacity: 1;
