@@ -1,0 +1,1523 @@
+From ebf21632a668273c39d4a2f5ce84463df6359aaa Mon Sep 17 00:00:00 2001
+From: many <amani.haichour@ensia.edu.dz>
+Date: Sat, 12 Dec 2026 17:41:00 +0100
+Subject: [PATCH 04/15] feat(learner): Bayesian Knowledge Tracing, prerequisite
+ graph and recommendations
+
+Tasks 1-2 of the learner module (due Dec 4 and Dec 9).
+
+- bkt.py: BKT update with difficulty-dependent slip/guess and partial credit
+- curriculum.py: 14 course chapters (frontend numbering), prerequisite graph,
+  topic/coding-task -> chapter mapping (all exercise-bank topics resolve)
+- mastery.py: updates from quiz answers, code runs and rubric grades;
+  next-practice recommendation over unlocked chapters with a reason;
+  diagnostic profile (per-chapter status, strengths, focus areas, activity)
+- db.py: knowledge_state and learning_events tables; ":memory:" support;
+  get_chat_history now returns the latest messages (oldest first)
+- sandbox.py: pass error_type so blocked/syntax/timeout runs do not lower
+  mastery (they report 0 passed out of the full total)
+- test_learner.py rewritten for this implementation (54 tests)
+- .gitignore: SQLite WAL side files
+---
+ .gitignore                 |   4 +
+ backend/app/api/sandbox.py |   3 +-
+ src/learner/bkt.py         |  92 +++++++
+ src/learner/curriculum.py  | 150 ++++++++++++
+ src/learner/db.py          | 273 +++++++++++++++------
+ src/learner/mastery.py     | 317 ++++++++++++++++++++----
+ tests/test_learner.py      | 488 ++++++++++++++++++++++++++-----------
+ 7 files changed, 1064 insertions(+), 263 deletions(-)
+ create mode 100644 src/learner/bkt.py
+ create mode 100644 src/learner/curriculum.py
+
+diff --git a/.gitignore b/.gitignore
+index 07e4fe1..80376ed 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -74,3 +74,7 @@ merges.txt
+ *.gguf
+ adapter_model.bin
+ pytorch_model*.bin
++
++# SQLite WAL side files
++data/*.db-shm
++data/*.db-wal
+diff --git a/backend/app/api/sandbox.py b/backend/app/api/sandbox.py
+index ab3d799..5889f8d 100644
+--- a/backend/app/api/sandbox.py
++++ b/backend/app/api/sandbox.py
+@@ -118,7 +118,8 @@ async def run_code(req: RunCodeRequest):
+                 task_id=req.task_id,
+                 passed_tests=run_res.get("passed", 0),
+                 total_tests=run_res.get("total", 0),
+-                is_success=run_res.get("success", False)
++                is_success=run_res.get("success", False),
++                error_type=run_res.get("error_type")
+             )
+         except Exception:
+             pass
+diff --git a/src/learner/bkt.py b/src/learner/bkt.py
+new file mode 100644
+index 0000000..d51c80a
+--- /dev/null
++++ b/src/learner/bkt.py
+@@ -0,0 +1,92 @@
++"""
++Bayesian Knowledge Tracing (Corbett & Anderson, 1995).
++
++Each chapter has a hidden binary state: the student knows it or not.
++P(L) is the probability they know it. After each observed answer:
++
++    correct:  P(L | obs) = P(L)(1 - S) / [ P(L)(1 - S) + (1 - P(L)) G ]
++    wrong:    P(L | obs) = P(L) S       / [ P(L) S       + (1 - P(L)) (1 - G) ]
++    learning: P(L_next)  = P(L | obs) + (1 - P(L | obs)) T
++
++    P(L0)  prior: chance the student already knows the chapter
++    T      transit: chance of learning it from one practice opportunity
++    S      slip: chance of a wrong answer although the chapter is known
++    G      guess: chance of a right answer although it is not known
++
++Slip and guess depend on item difficulty: an easy item is easier to guess,
++and a hard item is easier to get wrong by a slip. So a correct answer to a
++hard item is stronger evidence of knowledge than a correct answer to an easy
++one, and a wrong answer to an easy item is stronger evidence against it.
++
++Partial credit (code tests passed, rubric percentage) is treated as soft
++evidence: the posterior is the credit-weighted mix of the "correct" and
++"wrong" posteriors, so credit 1.0 and 0.0 reduce to the two rules above.
++"""
++
++from dataclasses import dataclass
++from typing import Dict
++
++P_INIT = 0.25       # P(L0)
++P_TRANSIT = 0.10    # T
++
++# Difficulty -> (slip, guess)
++SLIP_GUESS: Dict[str, tuple] = {
++    "beginner": (0.05, 0.30),
++    "intermediate": (0.10, 0.20),
++    "advanced": (0.15, 0.10),
++}
++DEFAULT_DIFFICULTY = "intermediate"
++
++# Probabilities are kept away from 0 and 1 so one answer can always move them.
++P_MIN, P_MAX = 0.001, 0.999
++
++MASTERED = 0.95     # usual BKT threshold for "mastered"
++UNLOCK = 0.70       # every prerequisite at or above this unlocks a chapter
++
++
++@dataclass(frozen=True)
++class BKTParams:
++    slip: float
++    guess: float
++    transit: float = P_TRANSIT
++
++
++def params_for(difficulty: str = DEFAULT_DIFFICULTY) -> BKTParams:
++    slip, guess = SLIP_GUESS.get((difficulty or "").lower(), SLIP_GUESS[DEFAULT_DIFFICULTY])
++    return BKTParams(slip=slip, guess=guess)
++
++
++def _clamp(p: float) -> float:
++    return min(P_MAX, max(P_MIN, p))
++
++
++def posterior(p_known: float, correct: bool, params: BKTParams) -> float:
++    """P(L | observation), before the learning step."""
++    s, g = params.slip, params.guess
++    if correct:
++        num = p_known * (1 - s)
++        den = num + (1 - p_known) * g
++    else:
++        num = p_known * s
++        den = num + (1 - p_known) * (1 - g)
++    return num / den if den > 0 else p_known
++
++
++def update(p_known: float, credit: float, params: BKTParams) -> float:
++    """
++    One BKT step. `credit` is in [0, 1]: 1 = correct, 0 = wrong, anything in
++    between is partial credit. Returns the new P(L) after the learning step.
++    """
++    credit = min(1.0, max(0.0, float(credit)))
++    p_known = _clamp(p_known)
++    post = credit * posterior(p_known, True, params) + (1 - credit) * posterior(p_known, False, params)
++    return _clamp(post + (1 - post) * params.transit)
++
++
++def difficulty_for(p_known: float) -> str:
++    """Item difficulty that suits the current mastery level."""
++    if p_known < 0.40:
++        return "beginner"
++    if p_known < 0.75:
++        return "intermediate"
++    return "advanced"
+diff --git a/src/learner/curriculum.py b/src/learner/curriculum.py
+new file mode 100644
+index 0000000..571710c
+--- /dev/null
++++ b/src/learner/curriculum.py
+@@ -0,0 +1,150 @@
++"""
++Course structure used by the learner model: chapters, prerequisite graph,
++and the mapping from free-text topics / coding tasks to a chapter.
++
++Chapter numbers follow the team curriculum (frontend/src/lib/curriculum.ts and
++src/rag/config.py): 1-11, then 14 (QA/IR/RAG), 18 (constituency parsing) and
++19 (dependency parsing). The appendix on distributed training has no chapter
++number, so it is not tracked by the learner model.
++"""
++
++import re
++from typing import Dict, List, Optional
++
++# Course chapter number -> title (same titles as the frontend curriculum).
++CHAPTERS: Dict[int, str] = {
++    1: "Introduction to Natural Language Processing",
++    2: "Regular Expressions, Tokenization & Edit Distance",
++    3: "Language Modeling",
++    4: "Naive Bayes, Text Classification & Sentiment Analysis",
++    5: "Logistic Regression",
++    6: "Vector Semantics & Embeddings",
++    7: "Neural Networks & Neural Language Models",
++    8: "Recurrent Neural Networks & LSTMs",
++    9: "The Transformer",
++    10: "Large Language Models",
++    11: "Masked Language Models",
++    14: "Question Answering, Information Retrieval & RAG",
++    18: "Context-Free Grammars & Constituency Parsing",
++    19: "Dependency Parsing",
++}
++
++# Direct prerequisites of each chapter. Only direct edges are listed: the rest
++# follow transitively (e.g. 9 needs 8, which needs 3 and 7).
++PREREQUISITES: Dict[int, List[int]] = {
++    1: [],
++    2: [1],        # tokenization builds on what text/words are
++    3: [2],        # n-gram counts need tokenized text
++    4: [3],        # Naive Bayes reuses n-gram probabilities and smoothing
++    5: [4],        # discriminative vs generative classifier, same tasks and metrics
++    6: [5],        # word2vec is logistic regression on word/context pairs
++    7: [5, 6],     # a neuron is a logistic unit; neural LMs consume embeddings
++    8: [3, 7],     # RNN language models: language modeling + neural networks
++    9: [8],        # attention is introduced on top of encoder-decoder RNNs
++    10: [9],       # LLMs are decoder-only transformers
++    11: [9],       # BERT is an encoder-only transformer
++    14: [6, 10],   # retrieval uses vector similarity; RAG generates with an LLM
++    18: [2],       # grammars operate over tokenized sentences
++    19: [18],      # dependency structure is taught after constituency
++}
++
++# Coding tasks in src/evaluator/coding_tasks/ -> chapter they practise.
++CODING_TASK_CHAPTER: Dict[str, int] = {
++    "task_01_bpe": 2,
++    "task_02_attention": 9,
++    "task_03_perplexity": 3,
++}
++
++# Keyword rules for free-text topics (exercise bank, quiz requests, grader).
++# Checked in order, so more specific rules come first: "Edit Distance: Parsing
++# to Passing" must reach chapter 2 before the parsing rule, and
++# "BERT Token Classification" chapter 11 before the classification rule.
++# A rule that maps to None marks a topic that is deliberately not tracked.
++_TOPIC_RULES = [
++    (r"all-?reduce|distributed", None),
++    (r"edit distance|levenshtein", 2),
++    # word2vec before the LLM rule ("negative sampling" is not LLM decoding);
++    # tf-idf is introduced in chapter 6, before retrieval reuses it.
++    (r"word2vec|skip-?gram|\bcbow\b|tf-?idf", 6),
++    (r"\bbm25\b|question answering|information retrieval|\brag\b|retriev", 14),
++    (r"dependency|\buas\b|\blas\b", 19),
++    (r"\bcky\b|chomsky|\bcnf\b|constituen|context-free|\bcfg\b|attachment|parsing|grammar", 18),
++    (r"\bbert\b|masked", 11),
++    (r"seq2seq|encoder-decoder", 8),
++    (r"kv-?cache|beam search|nucleus|top-?p\b|temperature|sampling|large language model"
++     r"|\bllms?\b|pretrain|fine-?tun", 10),
++    (r"transformer|attention|positional|multi-head", 9),
++    (r"\brnns?\b|lstm|recurrent|viterbi|\bhmm\b|pos tagging", 8),
++    (r"neural", 7),
++    # Perplexity before the logistic-regression rule: perplexity questions
++    # often say "exponential of the cross-entropy".
++    (r"perplexity", 3),
++    (r"\bp?pmi\b|cosine|vector semantics|word vectors|embedding", 6),
++    (r"logistic regression|cross-entropy|sigmoid|softmax", 5),
++    (r"naive bayes|precision|recall|\bf1\b|confusion|classif|sentiment|spam|\bner\b"
++     r"|named entity|metric", 4),
++    (r"perplexity|n-?gram|bigram|trigram|unigram|smoothing|laplace|lidstone|add-|good-turing"
++     r"|kneser|interpolation|backoff|language model", 3),
++    (r"zipf|token|normali[sz]|morpholog|regular expression|regex|\bbpe\b|byte-pair|stemm|lemma", 2),
++    (r"introduction|ethic|bias", 1),
++]
++_COMPILED_RULES = [(re.compile(p, re.IGNORECASE), ch) for p, ch in _TOPIC_RULES]
++
++
++def resolve_chapter(topic: Optional[str] = None, chapter: Optional[int] = None) -> Optional[int]:
++    """
++    Course chapter for an activity, or None if it is not tracked.
++
++    An explicit chapter number wins when it is a known chapter. Otherwise the
++    topic text is matched against the chapter titles, then the keyword rules.
++    """
++    if chapter is not None:
++        try:
++            chapter = int(chapter)
++        except (TypeError, ValueError):
++            chapter = None
++        if chapter in CHAPTERS:
++            return chapter
++    if not topic:
++        return None
++    text = topic.strip()
++    for num, title in CHAPTERS.items():
++        if text.lower() == title.lower():
++            return num
++    for pattern, ch in _COMPILED_RULES:
++        if pattern.search(text):
++            return ch
++    return None
++
++
++def all_prerequisites(chapter: int) -> List[int]:
++    """Every chapter that must come before `chapter` (transitive closure), sorted."""
++    seen: set = set()
++    stack = list(PREREQUISITES.get(chapter, []))
++    while stack:
++        ch = stack.pop()
++        if ch not in seen:
++            seen.add(ch)
++            stack.extend(PREREQUISITES.get(ch, []))
++    return sorted(seen)
++
++
++def topological_order() -> List[int]:
++    """Chapters ordered so that every prerequisite comes first. Raises on a cycle."""
++    order: List[int] = []
++    state: Dict[int, int] = {}  # 1 = visiting, 2 = done
++
++    def visit(ch: int) -> None:
++        if state.get(ch) == 2:
++            return
++        if state.get(ch) == 1:
++            raise ValueError(f"Prerequisite cycle through chapter {ch}")
++        state[ch] = 1
++        for pre in PREREQUISITES[ch]:
++            visit(pre)
++        state[ch] = 2
++        order.append(ch)
++
++    for ch in sorted(CHAPTERS):
++        visit(ch)
++    return order
+diff --git a/src/learner/db.py b/src/learner/db.py
+index 1e03708..fb72260 100644
+--- a/src/learner/db.py
++++ b/src/learner/db.py
+@@ -1,119 +1,254 @@
+ """
+-Learning Database Module (Teammate 4 Task: SQLite Persistence).
++Learning state database (SQLite).
+ 
+-TODO for Teammate 4:
+-1. Initialize SQLite database with WAL mode enabled.
+-2. Maintain tables: students, topics, concept_attempts, student_mastery, chat_history.
+-3. Persist and retrieve student learning events.
++Tables:
++    student_profiles   one row per student
++    knowledge_state    BKT P(known) per student and course chapter, plus attempt counts
++    learning_events    every quiz answer, code run, grading and tutor question
++    chat_history       tutor conversation turns
+ 
+-Refer to: docs/TEAM_DATA_HANDOFF_AND_TASKS_GUIDE.md
++A file database runs in WAL mode so the API can read while it writes. Pass
++":memory:" for a throwaway database (tests): it keeps one shared connection,
++because every new connection to ":memory:" would be a new empty database.
+ """
+ 
++import json
+ import logging
+ import sqlite3
++import threading
++import time
++from contextlib import contextmanager
+ from pathlib import Path
+-from typing import Dict, Any, List, Optional
++from typing import Any, Dict, Iterator, List, Optional
++
++from src.learner.bkt import P_INIT
++from src.learner.curriculum import CHAPTERS, resolve_chapter
+ 
+ logger = logging.getLogger(__name__)
+ 
+ PROJECT_ROOT = Path(__file__).resolve().parents[2]
+ DEFAULT_DB_PATH = PROJECT_ROOT / "data" / "learning_state.db"
+ 
++_SCHEMA = """
++CREATE TABLE IF NOT EXISTS student_profiles (
++    student_id TEXT PRIMARY KEY,
++    display_name TEXT,
++    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
++);
++CREATE TABLE IF NOT EXISTS knowledge_state (
++    student_id TEXT NOT NULL,
++    chapter INTEGER NOT NULL,
++    p_known REAL NOT NULL,
++    attempts INTEGER NOT NULL DEFAULT 0,
++    correct INTEGER NOT NULL DEFAULT 0,
++    updated_at REAL,
++    PRIMARY KEY (student_id, chapter)
++);
++CREATE TABLE IF NOT EXISTS learning_events (
++    id INTEGER PRIMARY KEY AUTOINCREMENT,
++    student_id TEXT NOT NULL,
++    kind TEXT NOT NULL,
++    chapter INTEGER,
++    details TEXT,
++    created_at REAL NOT NULL
++);
++CREATE INDEX IF NOT EXISTS idx_events_student ON learning_events (student_id, id);
++CREATE TABLE IF NOT EXISTS chat_history (
++    id INTEGER PRIMARY KEY AUTOINCREMENT,
++    session_id TEXT,
++    student_id TEXT,
++    role TEXT,
++    content TEXT,
++    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
++);
++"""
++
+ 
+ class LearningDatabase:
+-    """Starter skeleton for Learning State Database."""
++    """SQLite persistence for the learner model."""
+ 
+     def __init__(self, db_path: Optional[str] = None):
+-        self.db_path = Path(db_path) if db_path else DEFAULT_DB_PATH
+-        self.db_path.parent.mkdir(parents=True, exist_ok=True)
++        self._memory = str(db_path) == ":memory:"
++        self._lock = threading.Lock()
++        if self._memory:
++            self.db_path = ":memory:"
++            self._shared = sqlite3.connect(":memory:", check_same_thread=False)
++        else:
++            self.db_path = Path(db_path) if db_path else DEFAULT_DB_PATH
++            self.db_path.parent.mkdir(parents=True, exist_ok=True)
++            self._shared = None
+         self._init_db()
+ 
++    @contextmanager
++    def _conn(self) -> Iterator[sqlite3.Connection]:
++        """A connection that commits on success and rolls back on error."""
++        if self._memory:
++            with self._lock:
++                try:
++                    yield self._shared
++                    self._shared.commit()
++                except Exception:
++                    self._shared.rollback()
++                    raise
++            return
++        conn = sqlite3.connect(self.db_path, timeout=10)
++        try:
++            yield conn
++            conn.commit()
++        except Exception:
++            conn.rollback()
++            raise
++        finally:
++            conn.close()
++
+     def _init_db(self):
+-        with sqlite3.connect(self.db_path) as conn:
+-            conn.execute("PRAGMA journal_mode=WAL;")
+-            conn.execute("""
+-                CREATE TABLE IF NOT EXISTS student_profiles (
+-                    student_id TEXT PRIMARY KEY,
+-                    display_name TEXT,
+-                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+-                );
+-            """)
+-            conn.execute("""
+-                CREATE TABLE IF NOT EXISTS topic_mastery (
+-                    student_id TEXT,
+-                    topic TEXT,
+-                    mastery_score REAL DEFAULT 0.5,
+-                    PRIMARY KEY (student_id, topic)
+-                );
+-            """)
+-            conn.execute("""
+-                CREATE TABLE IF NOT EXISTS chat_history (
+-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+-                    session_id TEXT,
+-                    student_id TEXT,
+-                    role TEXT,
+-                    content TEXT,
+-                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+-                );
+-            """)
++        with self._conn() as conn:
++            if not self._memory:
++                conn.execute("PRAGMA journal_mode=WAL;")
++            conn.executescript(_SCHEMA)
++
++    # ------------------------------------------------------------------ students
+ 
+     def ensure_student_profile(self, student_id: str, display_name: Optional[str] = None):
+-        with sqlite3.connect(self.db_path) as conn:
++        with self._conn() as conn:
+             conn.execute(
+                 "INSERT OR IGNORE INTO student_profiles (student_id, display_name) VALUES (?, ?)",
+-                (student_id, display_name or student_id)
++                (student_id, display_name or student_id),
+             )
+ 
++    # ---------------------------------------------------------------------- chat
++
+     def ensure_chat_session(self, session_id: str, student_id: str):
+         self.ensure_student_profile(student_id)
+ 
+     def add_chat_message(self, session_id: str, student_id: str, role: str, content: str):
+-        with sqlite3.connect(self.db_path) as conn:
++        with self._conn() as conn:
+             conn.execute(
+                 "INSERT INTO chat_history (session_id, student_id, role, content) VALUES (?, ?, ?, ?)",
+-                (session_id, student_id, role, content)
++                (session_id, student_id, role, content),
+             )
+ 
+     def get_chat_history(self, session_id: str, limit: int = 20) -> List[Dict[str, Any]]:
+-        with sqlite3.connect(self.db_path) as conn:
+-            cursor = conn.execute(
+-                "SELECT role, content FROM chat_history WHERE session_id = ? ORDER BY id ASC LIMIT ?",
+-                (session_id, limit)
++        """The last `limit` messages of a session, oldest first."""
++        with self._conn() as conn:
++            rows = conn.execute(
++                "SELECT role, content FROM chat_history WHERE session_id = ? ORDER BY id DESC LIMIT ?",
++                (session_id, limit),
++            ).fetchall()
++        return [{"role": r, "content": c} for r, c in reversed(rows)]
++
++    # ------------------------------------------------------------ knowledge state
++
++    def get_knowledge_states(self, student_id: str) -> Dict[int, Dict[str, Any]]:
++        """BKT state of every course chapter; chapters never practised get the prior."""
++        with self._conn() as conn:
++            rows = conn.execute(
++                "SELECT chapter, p_known, attempts, correct, updated_at FROM knowledge_state "
++                "WHERE student_id = ?",
++                (student_id,),
++            ).fetchall()
++        stored = {r[0]: r for r in rows}
++        states = {}
++        for ch in CHAPTERS:
++            if ch in stored:
++                _, p, attempts, correct, updated = stored[ch]
++                states[ch] = {"p_known": p, "attempts": attempts, "correct": correct, "updated_at": updated}
++            else:
++                states[ch] = {"p_known": P_INIT, "attempts": 0, "correct": 0, "updated_at": None}
++        return states
++
++    def get_chapter_mastery(self, student_id: str, chapter: int) -> float:
++        with self._conn() as conn:
++            row = conn.execute(
++                "SELECT p_known FROM knowledge_state WHERE student_id = ? AND chapter = ?",
++                (student_id, chapter),
++            ).fetchone()
++        return row[0] if row else P_INIT
++
++    def save_chapter_mastery(self, student_id: str, chapter: int, p_known: float,
++                             correct: Optional[bool] = None):
++        """
++        Store a new P(known). `correct` counts the observation as an attempt
++        (True/False); None stores the value without counting an attempt.
++        """
++        attempt = 0 if correct is None else 1
++        right = 1 if correct else 0
++        with self._conn() as conn:
++            conn.execute(
++                "INSERT INTO knowledge_state (student_id, chapter, p_known, attempts, correct, updated_at) "
++                "VALUES (?, ?, ?, ?, ?, ?) "
++                "ON CONFLICT(student_id, chapter) DO UPDATE SET p_known = excluded.p_known, "
++                "attempts = attempts + excluded.attempts, correct = correct + excluded.correct, "
++                "updated_at = excluded.updated_at",
++                (student_id, chapter, p_known, attempt, right, time.time()),
+             )
+-            return [{"role": r, "content": c} for r, c in cursor.fetchall()]
++
++    # Starter-contract helpers, keyed by topic text instead of chapter number.
+ 
+     def get_all_mastery(self, student_id: str) -> Dict[str, float]:
+-        with sqlite3.connect(self.db_path) as conn:
+-            cursor = conn.execute(
+-                "SELECT topic, mastery_score FROM topic_mastery WHERE student_id = ?",
+-                (student_id,)
+-            )
+-            return {topic: score for topic, score in cursor.fetchall()}
++        """Chapter title -> P(known), for every course chapter."""
++        return {CHAPTERS[ch]: s["p_known"] for ch, s in self.get_knowledge_states(student_id).items()}
+ 
+     def get_topic_mastery(self, student_id: str, topic: str) -> float:
+-        with sqlite3.connect(self.db_path) as conn:
+-            cursor = conn.execute(
+-                "SELECT mastery_score FROM topic_mastery WHERE student_id = ? AND topic = ?",
+-                (student_id, topic)
+-            )
+-            row = cursor.fetchone()
+-            return row[0] if row else 0.5
++        chapter = resolve_chapter(topic)
++        return self.get_chapter_mastery(student_id, chapter) if chapter else P_INIT
+ 
+     def update_topic_mastery(self, student_id: str, topic: str, new_score: float):
+-        with sqlite3.connect(self.db_path) as conn:
+-            conn.execute(
+-                "INSERT INTO topic_mastery (student_id, topic, mastery_score) VALUES (?, ?, ?) "
+-                "ON CONFLICT(student_id, topic) DO UPDATE SET mastery_score = ?",
+-                (student_id, topic, new_score, new_score)
+-            )
++        chapter = resolve_chapter(topic)
++        if chapter is None:
++            logger.warning("update_topic_mastery: no chapter for topic %r, not stored", topic)
++            return
++        self.save_chapter_mastery(student_id, chapter, new_score)
++
++    # -------------------------------------------------------------------- events
+ 
+     def record_learning_event(self, student_id: str, event_type: str, details: Dict[str, Any]):
+-        pass
++        details = dict(details or {})
++        chapter = details.get("chapter")
++        if chapter is not None:
++            try:
++                chapter = int(chapter)
++            except (TypeError, ValueError):
++                chapter = None
++        with self._conn() as conn:
++            conn.execute(
++                "INSERT INTO learning_events (student_id, kind, chapter, details, created_at) "
++                "VALUES (?, ?, ?, ?, ?)",
++                (student_id, event_type, chapter, json.dumps(details, default=str), time.time()),
++            )
+ 
+     def get_recent_events(self, student_id: str, limit: int = 10) -> List[Dict[str, Any]]:
+-        return []
++        """Most recent events first. `timestamp` is in milliseconds, like JavaScript's Date.now()."""
++        with self._conn() as conn:
++            rows = conn.execute(
++                "SELECT id, kind, chapter, details, created_at FROM learning_events "
++                "WHERE student_id = ? ORDER BY id DESC LIMIT ?",
++                (student_id, limit),
++            ).fetchall()
++        return [
++            {
++                "id": str(eid),
++                "kind": kind,
++                "chapter": chapter,
++                "details": json.loads(details) if details else {},
++                "timestamp": int(created * 1000),
++            }
++            for eid, kind, chapter, details, created in rows
++        ]
++
++    def count_events(self, student_id: str) -> Dict[str, int]:
++        """Number of events of each kind for a student."""
++        with self._conn() as conn:
++            rows = conn.execute(
++                "SELECT kind, COUNT(*) FROM learning_events WHERE student_id = ? GROUP BY kind",
++                (student_id,),
++            ).fetchall()
++        return dict(rows)
++
++    # --------------------------------------------------------------------- reset
+ 
+     def reset_student_data(self, student_id: str):
+-        with sqlite3.connect(self.db_path) as conn:
+-            conn.execute("DELETE FROM topic_mastery WHERE student_id = ?", (student_id,))
++        with self._conn() as conn:
++            conn.execute("DELETE FROM knowledge_state WHERE student_id = ?", (student_id,))
++            conn.execute("DELETE FROM learning_events WHERE student_id = ?", (student_id,))
+             conn.execute("DELETE FROM chat_history WHERE student_id = ?", (student_id,))
+diff --git a/src/learner/mastery.py b/src/learner/mastery.py
+index 9babb69..4450b55 100644
+--- a/src/learner/mastery.py
++++ b/src/learner/mastery.py
+@@ -1,49 +1,115 @@
+ """
+-Adaptive Learner Engine (Teammate 4 Task: Bayesian Knowledge Tracing).
++Adaptive learner engine.
+ 
+-TODO for Teammate 4:
+-1. Implement Bayesian Knowledge Tracing (BKT) probability update formula:
+-   P(L_t | Correct) and P(L_t | Incorrect) with slip and guess parameters.
+-2. Maintain prerequisite tree across the 12 NLP course topics.
+-3. Generate personalized next-practice recommendations.
++Tracks how well a student knows each course chapter with Bayesian Knowledge
++Tracing (src/learner/bkt.py), stores it in SQLite (src/learner/db.py), and
++recommends what to practise next by walking the prerequisite graph
++(src/learner/curriculum.py).
+ 
+-Refer to: docs/TEAM_DATA_HANDOFF_AND_TASKS_GUIDE.md
++Evidence comes from three places, all mapped to a course chapter:
++    quiz answers     correct / wrong, or partial points
++    code runs        fraction of the task's tests that passed
++    rubric grading   earned / total points
++
++Recommendation rule: a chapter is unlocked when every direct prerequisite
++has P(known) >= UNLOCK. Among unlocked chapters not yet mastered, the one
++with the lowest P(known) is recommended, ties going to the earlier chapter
++in course order. Difficulty follows the recommended chapter's mastery.
+ """
+ 
+ import logging
+-from typing import Dict, Any, List, Optional
++from pathlib import Path
++from typing import Any, Dict, List, Optional, Union
++
++from src.learner import bkt
++from src.learner.curriculum import (
++    CHAPTERS,
++    CODING_TASK_CHAPTER,
++    PREREQUISITES,
++    resolve_chapter,
++    topological_order,
++)
+ from src.learner.db import LearningDatabase
+ 
+ logger = logging.getLogger(__name__)
+ 
++_COURSE_ORDER = {ch: i for i, ch in enumerate(topological_order())}
++
++# Sandbox error types (src/evaluator/sandbox_runner.py) where the tests never
++# ran, so the run is no evidence about the student's knowledge of the topic.
++_NO_EVIDENCE_ERRORS = {"SyntaxError", "SecurityViolation", "Timeout"}
++
++
++def _pct(p: float) -> str:
++    return f"{p:.0%}"
++
+ 
+ class LearnerEngine:
+-    """Starter skeleton for Bayesian Knowledge Tracing Learner Engine."""
++    """Bayesian Knowledge Tracing learner model over the course chapters."""
+ 
+-    def __init__(self, db_path: Optional[str] = None):
+-        self.db = LearningDatabase(db_path) if db_path else LearningDatabase()
+-        logger.info("LearnerEngine initialized in STARTER mode. (Teammate 4 Task)")
++    def __init__(self, db_path: Optional[Union[str, Path, LearningDatabase]] = None):
++        if isinstance(db_path, LearningDatabase):
++            self.db = db_path
++        else:
++            self.db = LearningDatabase(db_path) if db_path else LearningDatabase()
+ 
+-    def get_diagnostic_profile(self, student_id: str) -> Dict[str, Any]:
+-        """
+-        TODO (Teammate 4): Return student mastery profile across 12 course topics.
+-        """
+-        return {
+-            "student_id": student_id,
+-            "overall_mastery": 0.5,
+-            "mastery_by_topic": {},
+-            "recommendation": "Language Modeling"
+-        }
++    # ------------------------------------------------------------------ updates
+ 
+-    def recommend_next_practice(self, student_id: str) -> Dict[str, Any]:
++    def _apply_evidence(
++        self,
++        student_id: str,
++        chapter: Optional[int],
++        credit: Optional[float],
++        difficulty: str,
++        kind: str,
++        details: Dict[str, Any],
++        topic: Optional[str] = None,
++    ) -> Dict[str, Any]:
+         """
+-        TODO (Teammate 4): Recommend next practice topic based on prerequisite mastery graph.
++        Run one BKT update for `chapter` and log the event. `credit` None means
++        the activity carried no evidence (logged, mastery unchanged).
+         """
++        self.db.ensure_student_profile(student_id)
++        difficulty = (difficulty or bkt.DEFAULT_DIFFICULTY).lower()
++        if difficulty not in bkt.SLIP_GUESS:
++            difficulty = bkt.DEFAULT_DIFFICULTY
++
++        if chapter is None or credit is None:
++            reason = ("No course chapter matches this activity." if chapter is None
++                      else "No test outcome to learn from (e.g. the code did not run).")
++            self.db.record_learning_event(student_id, kind, {**details, "chapter": chapter,
++                                                              "topic": topic, "tracked": False})
++            return {
++                "tracked": False,
++                "chapter": chapter,
++                "topic": CHAPTERS.get(chapter, topic),
++                "prior_mastery": None,
++                "new_mastery": None,
++                "reason": reason,
++            }
++
++        prior = self.db.get_chapter_mastery(student_id, chapter)
++        new = bkt.update(prior, credit, bkt.params_for(difficulty))
++        self.db.save_chapter_mastery(student_id, chapter, new, correct=credit >= 0.5)
++        self.db.record_learning_event(student_id, kind, {
++            **details,
++            "chapter": chapter,
++            "topic": topic or CHAPTERS[chapter],
++            "difficulty": difficulty,
++            "credit": round(credit, 3),
++            "prior_mastery": round(prior, 4),
++            "new_mastery": round(new, 4),
++        })
+         return {
+-            "topic": "The Transformer",
+-            "chapter": 9,
+-            "recommended_difficulty": "intermediate",
+-            "reason": "Starter recommendation. Implement BKT graph traversal in src/learner/mastery.py."
++            "tracked": True,
++            "chapter": chapter,
++            "topic": CHAPTERS[chapter],
++            "difficulty": difficulty,
++            "credit": round(credit, 3),
++            "prior_mastery": round(prior, 4),
++            "new_mastery": round(new, 4),
++            "delta": round(new - prior, 4),
++            "mastered": new >= bkt.MASTERED,
+         }
+ 
+     def update_from_quiz_attempt(
+@@ -54,26 +120,189 @@ class LearnerEngine:
+         chapter: Optional[int] = None,
+         score: Optional[float] = None,
+         max_score: Optional[float] = 1.0,
+-        **kwargs
++        **kwargs,
+     ) -> Dict[str, Any]:
+-        """
+-        TODO (Teammate 4): Apply BKT update formula on quiz attempt.
+-        """
+-        return {
+-            "topic": topic,
+-            "chapter": chapter or 3,
+-            "new_mastery": 0.55 if is_correct else 0.45,
+-            "prior_mastery": 0.50
+-        }
++        """BKT update from one quiz answer. Partial points count as partial credit."""
++        if score is not None and max_score:
++            credit = float(score) / float(max_score)
++        else:
++            credit = 1.0 if is_correct else 0.0
++        details = {"is_correct": bool(is_correct), "score": score, "max_score": max_score}
++        details.update(kwargs.get("details") or {})
++        return self._apply_evidence(
++            student_id, resolve_chapter(topic, chapter), credit,
++            kwargs.get("difficulty") or bkt.DEFAULT_DIFFICULTY, "quiz", details, topic=topic,
++        )
+ 
+-    def update_from_code_run(self, student_id: str, task_id: Optional[str] = None, passed_tests: int = 0, total_tests: int = 1, is_success: bool = False, **kwargs) -> Dict[str, Any]:
++    def update_from_code_run(
++        self,
++        student_id: str,
++        task_id: Optional[str] = None,
++        passed_tests: int = 0,
++        total_tests: int = 1,
++        is_success: bool = False,
++        **kwargs,
++    ) -> Dict[str, Any]:
+         """
+-        TODO (Teammate 4): Update mastery from code sandbox run.
++        BKT update from a sandbox run, with credit = passed / total tests.
++        A run whose tests never ran (syntax error, blocked import, timeout) is
++        logged but does not change mastery: it says nothing about the topic.
++        The sandbox reports those with 0 passed out of the full total, so they
++        are recognised by `error_type` when the caller passes it, else by total == 0.
+         """
+-        return {"task": task_id, "new_mastery": 0.55 if is_success else 0.45}
++        chapter = CODING_TASK_CHAPTER.get(task_id or "")
++        if chapter is None:
++            chapter = resolve_chapter(kwargs.get("topic") or task_id, kwargs.get("chapter"))
++        error_type = kwargs.get("error_type")
++        tests_ran = total_tests and total_tests > 0 and error_type not in _NO_EVIDENCE_ERRORS
++        credit = (passed_tests / total_tests) if tests_ran else None
++        details = {"task_id": task_id, "passed_tests": passed_tests, "total_tests": total_tests,
++                   "is_success": bool(is_success), "error_type": error_type}
++        result = self._apply_evidence(
++            student_id, chapter, credit,
++            kwargs.get("difficulty") or bkt.DEFAULT_DIFFICULTY, "code", details,
++        )
++        result["task"] = task_id
++        return result
+ 
+-    def update_from_grading_result(self, student_id: str, task_id: Optional[str] = None, percentage: float = 0.0, **kwargs) -> Dict[str, Any]:
++    def update_from_grading_result(
++        self,
++        student_id: str,
++        task_id: Optional[str] = None,
++        percentage: float = 0.0,
++        **kwargs,
++    ) -> Dict[str, Any]:
+         """
+-        TODO (Teammate 4): Update mastery from rubric grading result.
++        BKT update from a rubric grade. Uses earned_score / total_score when
++        given (as backend/app/api/evaluator.py sends), else `percentage`
++        (0-100 or 0-1). The chapter comes from `chapter`, then `topic`, then
++        the start of the problem statement.
+         """
+-        return {"task": task_id, "new_mastery": 0.5}
++        earned, total = kwargs.get("earned_score"), kwargs.get("total_score")
++        if earned is not None and total:
++            credit = float(earned) / float(total)
++        else:
++            pct = float(percentage or 0.0)
++            credit = pct / 100.0 if pct > 1.0 else pct
++        statement = (kwargs.get("problem_statement") or "")[:300]
++        chapter = resolve_chapter(kwargs.get("topic"), kwargs.get("chapter")) or resolve_chapter(statement)
++        details = {"task_id": task_id, "earned_score": earned, "total_score": total,
++                   "problem": statement[:120] or None}
++        result = self._apply_evidence(
++            student_id, chapter, credit,
++            kwargs.get("difficulty") or bkt.DEFAULT_DIFFICULTY, "grade", details,
++            topic=kwargs.get("topic"),
++        )
++        result["task"] = task_id
++        return result
++
++    # --------------------------------------------------------- graph and status
++
++    @staticmethod
++    def _is_unlocked(chapter: int, states: Dict[int, Dict[str, Any]]) -> bool:
++        return all(states[pre]["p_known"] >= bkt.UNLOCK for pre in PREREQUISITES[chapter])
++
++    def _status(self, chapter: int, states: Dict[int, Dict[str, Any]]) -> str:
++        p = states[chapter]["p_known"]
++        if p >= bkt.MASTERED:
++            return "mastered"
++        if not self._is_unlocked(chapter, states):
++            return "locked"
++        return "in_progress" if states[chapter]["attempts"] else "ready"
++
++    @staticmethod
++    def _brief(chapter: int, states: Dict[int, Dict[str, Any]]) -> Dict[str, Any]:
++        return {"chapter": chapter, "topic": CHAPTERS[chapter],
++                "mastery": round(states[chapter]["p_known"], 4)}
++
++    # ---------------------------------------------------------- recommendation
++
++    def recommend_next_practice(self, student_id: str) -> Dict[str, Any]:
++        """Next chapter to practise, its difficulty, and why."""
++        states = self.db.get_knowledge_states(student_id)
++        candidates = [ch for ch in CHAPTERS
++                      if self._is_unlocked(ch, states) and states[ch]["p_known"] < bkt.MASTERED]
++        candidates.sort(key=lambda ch: (states[ch]["p_known"], _COURSE_ORDER[ch]))
++
++        if candidates:
++            chosen = candidates[0]
++            p = states[chosen]["p_known"]
++            prereqs = PREREQUISITES[chosen]
++            if prereqs:
++                met = ", ".join(f"Ch {pre} at {_pct(states[pre]['p_known'])}" for pre in prereqs)
++                reason = (f"Prerequisites are in place ({met}), and Ch {chosen} "
++                          f"{CHAPTERS[chosen]} is your weakest unlocked chapter at {_pct(p)}.")
++            else:
++                reason = (f"Ch {chosen} {CHAPTERS[chosen]} has no prerequisites and your "
++                          f"mastery is {_pct(p)}, so it is the place to start.")
++            difficulty = bkt.difficulty_for(p)
++            alternatives = candidates[1:3]
++        else:
++            # Everything unlocked is mastered: review the weakest chapter.
++            chosen = min(CHAPTERS, key=lambda ch: (states[ch]["p_known"], _COURSE_ORDER[ch]))
++            p = states[chosen]["p_known"]
++            reason = (f"Every chapter is mastered. Review Ch {chosen} {CHAPTERS[chosen]}, "
++                      f"your lowest at {_pct(p)}, with harder questions.")
++            difficulty = "advanced"
++            alternatives = []
++
++        return {
++            "topic": CHAPTERS[chosen],
++            "chapter": chosen,
++            "recommended_difficulty": difficulty,
++            "mastery": round(p, 4),
++            "reason": reason,
++            "prerequisites": [self._brief(pre, states) for pre in PREREQUISITES[chosen]],
++            "alternatives": [self._brief(ch, states) for ch in alternatives],
++        }
++
++    # --------------------------------------------------------------- profile
++
++    def get_diagnostic_profile(self, student_id: str) -> Dict[str, Any]:
++        """Mastery per chapter, overall mastery, strengths, weak spots and activity counts."""
++        states = self.db.get_knowledge_states(student_id)
++        breakdown: List[Dict[str, Any]] = []
++        for ch in sorted(CHAPTERS, key=_COURSE_ORDER.get):
++            s = states[ch]
++            breakdown.append({
++                "chapter": ch,
++                "topic": CHAPTERS[ch],
++                "mastery": round(s["p_known"], 4),
++                "mastery_pct": round(100 * s["p_known"], 1),
++                "attempts": s["attempts"],
++                "correct": s["correct"],
++                "status": self._status(ch, states),
++                "prerequisites": PREREQUISITES[ch],
++            })
++
++        overall = sum(s["p_known"] for s in states.values()) / len(states)
++        practised = [b for b in breakdown if b["attempts"]]
++        strengths = sorted((b for b in practised if b["mastery"] >= bkt.UNLOCK),
++                           key=lambda b: -b["mastery"])[:3]
++        focus = sorted((b for b in practised if b["mastery"] < 0.5),
++                       key=lambda b: b["mastery"])[:3]
++        counts = self.db.count_events(student_id)
++        rec = self.recommend_next_practice(student_id)
++
++        return {
++            "student_id": student_id,
++            "overall_mastery": round(overall, 4),
++            "overall_mastery_pct": round(100 * overall, 1),
++            "chapters_total": len(CHAPTERS),
++            "chapters_mastered": sum(b["status"] == "mastered" for b in breakdown),
++            "chapters_practised": len(practised),
++            "mastery_by_topic": {b["topic"]: b["mastery"] for b in breakdown},
++            "chapter_breakdown": breakdown,
++            "strengths": [{"chapter": b["chapter"], "topic": b["topic"], "mastery": b["mastery"]}
++                          for b in strengths],
++            "focus_areas": [{"chapter": b["chapter"], "topic": b["topic"], "mastery": b["mastery"]}
++                            for b in focus],
++            "activity_counts": {
++                "quizzes_taken": counts.get("quiz", 0),
++                "code_runs": counts.get("code", 0),
++                "gradings": counts.get("grade", 0),
++                "tutor_questions": counts.get("tutor", 0),
++            },
++            "recommendation": rec["topic"],
++            "next_practice": rec,
++        }
+diff --git a/tests/test_learner.py b/tests/test_learner.py
+index d8ea0c0..e72be91 100644
+--- a/tests/test_learner.py
++++ b/tests/test_learner.py
+@@ -1,12 +1,28 @@
+ """
+-Unit and Integration Tests for Phase 2: Core Adaptivity & Learner Engine.
++Tests for the learner model: BKT maths, SQLite persistence, the prerequisite
++graph, recommendations and the diagnostic profile.
++
++The API tests at the bottom need FastAPI and are skipped without it.
+ """
+ 
++import json
++from pathlib import Path
++
+ import pytest
+-from fastapi.testclient import TestClient
++
++from src.learner import bkt
++from src.learner.curriculum import (
++    CHAPTERS,
++    CODING_TASK_CHAPTER,
++    PREREQUISITES,
++    all_prerequisites,
++    resolve_chapter,
++    topological_order,
++)
+ from src.learner.db import LearningDatabase
+ from src.learner.mastery import LearnerEngine
+-from backend.app.main import app
++
++EXERCISE_BANK = Path(__file__).resolve().parents[1] / "data" / "sft" / "exercise_bank.jsonl"
+ 
+ 
+ @pytest.fixture
+@@ -19,169 +35,343 @@ def engine(mem_db):
+     return LearnerEngine(mem_db)
+ 
+ 
+-@pytest.fixture
+-def client():
+-    return TestClient(app)
++def answer(engine, student, chapter, correct, difficulty="intermediate", times=1):
++    for _ in range(times):
++        engine.update_from_quiz_attempt(student, CHAPTERS[chapter], correct,
++                                        chapter=chapter, difficulty=difficulty)
+ 
+ 
+-def test_db_initialization_and_preseeding(mem_db):
+-    student_id = "test_student"
+-    mem_db.ensure_student_profile(student_id, "Test User")
+-    mastery = mem_db.get_all_mastery(student_id)
+-    assert len(mastery) == 15
+-    assert all(m["mastery_score"] == 0.20 for m in mastery)
+-
+-
+-def test_chat_history_multiturn(mem_db):
+-    session_id = "session_abc"
+-    mem_db.add_chat_message(session_id, "user", "What is perplexity?")
+-    mem_db.add_chat_message(session_id, "assistant", "Perplexity is exp(cross-entropy).")
+-    mem_db.add_chat_message(session_id, "user", "How does smoothing affect it?")
+-    
+-    history = mem_db.get_chat_history(session_id)
+-    assert len(history) == 3
+-    assert history[0]["role"] == "user"
+-    assert history[1]["role"] == "assistant"
+-    assert history[2]["content"] == "How does smoothing affect it?"
+-
+-
+-def test_mastery_knowledge_tracing_updates(engine):
+-    student = "student_tracer"
+-    # Initial state
+-    all_init = engine.db.get_all_mastery(student)
+-    ch3 = [t for t in all_init if t["chapter"] == 3][0]
+-    assert ch3["mastery_score"] == 0.20
+-    
+-    # 1. Successful quiz on intermediate topic
+-    res_success = engine.update_from_quiz_attempt(
+-        student_id=student,
+-        chapter=3,
+-        topic=ch3["topic"],
+-        difficulty="intermediate",
+-        is_correct=True,
+-        score=1.0,
+-        max_score=1.0
+-    )
+-    assert res_success["new_mastery"] > 0.20
+-    assert res_success["new_confidence"] > 0.10
+-    
+-    # 2. Failed quiz on advanced topic
+-    res_fail = engine.update_from_quiz_attempt(
+-        student_id=student,
+-        chapter=9,
+-        topic="Self-Attention and Multi-Head Attention",
+-        difficulty="advanced",
+-        is_correct=False,
+-        score=0.0,
+-        max_score=1.0
++# ------------------------------------------------------------------ BKT maths
++
++def test_bkt_correct_raises_wrong_lowers():
++    params = bkt.params_for("intermediate")
++    p = 0.5
++    assert bkt.update(p, 1.0, params) > p
++    assert bkt.update(p, 0.0, params) < p
++
++
++def test_bkt_matches_hand_computation():
++    # P(L)=0.25, S=0.1, G=0.2, T=0.1, correct answer:
++    # posterior = 0.225 / (0.225 + 0.15) = 0.6; after learning 0.6 + 0.4*0.1 = 0.64
++    assert bkt.update(0.25, 1.0, bkt.params_for("intermediate")) == pytest.approx(0.64)
++    # wrong answer: posterior = 0.025 / (0.025 + 0.6) = 0.04; after learning 0.136
++    assert bkt.update(0.25, 0.0, bkt.params_for("intermediate")) == pytest.approx(0.136)
++
++
++def test_bkt_partial_credit_lies_between():
++    params = bkt.params_for("intermediate")
++    lo, mid, hi = (bkt.update(0.4, c, params) for c in (0.0, 0.5, 1.0))
++    assert lo < mid < hi
++
++
++def test_bkt_hard_items_are_stronger_evidence():
++    p = 0.4
++    assert bkt.update(p, 1.0, bkt.params_for("advanced")) > bkt.update(p, 1.0, bkt.params_for("beginner"))
++    assert bkt.update(p, 0.0, bkt.params_for("beginner")) < bkt.update(p, 0.0, bkt.params_for("advanced"))
++
++
++def test_bkt_stays_in_bounds():
++    params = bkt.params_for("advanced")
++    p = 0.5
++    for _ in range(200):
++        p = bkt.update(p, 1.0, params)
++    assert bkt.P_MIN <= p <= bkt.P_MAX
++    for _ in range(200):
++        p = bkt.update(p, 0.0, params)
++    assert bkt.P_MIN <= p <= bkt.P_MAX
++    # out-of-range credit is clipped, not an error
++    assert bkt.P_MIN <= bkt.update(0.5, 7.0, params) <= bkt.P_MAX
++
++
++def test_difficulty_follows_mastery():
++    assert bkt.difficulty_for(0.1) == "beginner"
++    assert bkt.difficulty_for(0.5) == "intermediate"
++    assert bkt.difficulty_for(0.9) == "advanced"
++
++
++# ------------------------------------------------------------- curriculum
++
++def test_graph_is_acyclic_and_closed():
++    order = topological_order()
++    assert sorted(order) == sorted(CHAPTERS)
++    pos = {ch: i for i, ch in enumerate(order)}
++    for ch, pres in PREREQUISITES.items():
++        assert ch in CHAPTERS
++        for pre in pres:
++            assert pre in CHAPTERS
++            assert pos[pre] < pos[ch]
++
++
++def test_transitive_prerequisites():
++    assert all_prerequisites(1) == []
++    assert all_prerequisites(9) == [1, 2, 3, 4, 5, 6, 7, 8]
++
++
++@pytest.mark.parametrize("topic,chapter", [
++    ("Edit Distance: Parsing to Passing", 2),
++    ("Word2Vec Skip-Gram Negative Sampling Objective", 6),
++    ("Nucleus (Top-p) Sampling Cutoff", 10),
++    ("BERT Token Classification for NER", 11),
++    ("Named Entity Recognition Binary Metric", 4),
++    ("Macro-Averaged Precision", 4),
++    ("Attention Mechanism in Seq2Seq", 8),
++    ("Transformer Position-wise Feedforward Network Parameters", 9),
++    ("Naive Bayes Laplace Smoothing", 4),
++    ("Laplace Add-1 Smoothing on Bigram", 3),
++    ("BM25 Document Scoring Calculation", 14),
++    ("Dependency Parsing Evaluation (UAS & LAS)", 19),
++    ("The Transformer", 9),
++    ("Compute the perplexity of the bigram model, the exponential of the cross-entropy", 3),
++    ("Train a logistic regression classifier with cross-entropy loss", 5),
++    ("Given the CFG below, fill the CKY table", 18),
++    ("Distributed Deep Learning & Ring-AllReduce", None),
++    ("something unrelated", None),
++])
++def test_resolve_chapter_from_topic(topic, chapter):
++    assert resolve_chapter(topic) == chapter
++
++
++def test_explicit_chapter_wins_and_unknown_is_ignored():
++    assert resolve_chapter("Byte-Pair Encoding", chapter=9) == 9
++    assert resolve_chapter("Byte-Pair Encoding", chapter=99) == 2
++    assert resolve_chapter(None, chapter="3") == 3
++
++
++def test_every_exercise_bank_topic_resolves():
++    topics = {json.loads(line)["topic"] for line in EXERCISE_BANK.open()}
++    unresolved = {t for t in topics if resolve_chapter(t) is None}
++    assert unresolved == {"Distributed Deep Learning & Ring-AllReduce"}
++
++
++def test_coding_tasks_map_to_chapters():
++    assert all(ch in CHAPTERS for ch in CODING_TASK_CHAPTER.values())
++
++
++# ---------------------------------------------------------------- database
++
++def test_new_student_starts_at_prior(mem_db):
++    states = mem_db.get_knowledge_states("new")
++    assert set(states) == set(CHAPTERS)
++    assert all(s["p_known"] == bkt.P_INIT and s["attempts"] == 0 for s in states.values())
++    assert len(mem_db.get_all_mastery("new")) == len(CHAPTERS)
++
++
++def test_mastery_persists_across_instances(tmp_path):
++    path = tmp_path / "learn.db"
++    LearnerEngine(str(path)).update_from_quiz_attempt("s", "Language Modeling", True, chapter=3)
++    reopened = LearnerEngine(str(path))
++    assert reopened.db.get_chapter_mastery("s", 3) == pytest.approx(0.64)
++    assert reopened.db.get_knowledge_states("s")[3]["attempts"] == 1
++
++
++def test_chat_history_returns_latest_messages_in_order(mem_db):
++    for i in range(5):
++        mem_db.add_chat_message("sess", "s", "user", f"m{i}")
++    assert [m["content"] for m in mem_db.get_chat_history("sess", limit=3)] == ["m2", "m3", "m4"]
++
++
++def test_events_are_recorded_newest_first(engine):
++    engine.update_from_quiz_attempt("s", "Language Modeling", True, chapter=3)
++    engine.db.record_learning_event("s", "tutor", {"question": "q", "chapter": 9})
++    events = engine.db.get_recent_events("s")
++    assert [e["kind"] for e in events] == ["tutor", "quiz"]
++    assert events[1]["chapter"] == 3
++    assert events[1]["details"]["new_mastery"] == pytest.approx(0.64)
++    assert isinstance(events[0]["timestamp"], int)
++
++
++def test_reset_clears_student(engine):
++    answer(engine, "s", 1, True)
++    engine.db.reset_student_data("s")
++    assert engine.db.get_chapter_mastery("s", 1) == bkt.P_INIT
++    assert engine.db.get_recent_events("s") == []
++
++
++def test_starter_topic_helpers(mem_db):
++    mem_db.update_topic_mastery("s", "Logistic Regression", 0.8)
++    assert mem_db.get_topic_mastery("s", "Logistic Regression") == 0.8
++    assert mem_db.get_all_mastery("s")["Logistic Regression"] == 0.8
++
++
++# ----------------------------------------------------------------- updates
++
++def test_quiz_update(engine):
++    res = engine.update_from_quiz_attempt("s", "Perplexity Calculation", True, difficulty="intermediate")
++    assert res["tracked"] and res["chapter"] == 3
++    assert res["prior_mastery"] == bkt.P_INIT
++    assert res["new_mastery"] > res["prior_mastery"]
++    res = engine.update_from_quiz_attempt("s", "Perplexity Calculation", False)
++    assert res["new_mastery"] < res["prior_mastery"]
++
++
++def test_quiz_partial_points(engine):
++    full = engine.update_from_quiz_attempt("a", "Language Modeling", True, chapter=3, score=2, max_score=2)
++    half = engine.update_from_quiz_attempt("b", "Language Modeling", False, chapter=3, score=1, max_score=2)
++    none = engine.update_from_quiz_attempt("c", "Language Modeling", False, chapter=3, score=0, max_score=2)
++    assert none["new_mastery"] < half["new_mastery"] < full["new_mastery"]
++
++
++def test_untracked_topic_is_logged_only(engine):
++    res = engine.update_from_quiz_attempt("s", "Ring-AllReduce bandwidth", True)
++    assert res["tracked"] is False and res["new_mastery"] is None
++    assert engine.db.get_recent_events("s")[0]["details"]["tracked"] is False
++
++
++def test_code_run_update(engine):
++    res = engine.update_from_code_run("s", task_id="task_01_bpe", passed_tests=2, total_tests=2, is_success=True)
++    assert res["chapter"] == 2 and res["task"] == "task_01_bpe"
++    assert res["new_mastery"] > bkt.P_INIT
++    partial = engine.update_from_code_run("t", task_id="task_02_attention", passed_tests=1, total_tests=3)
++    assert partial["chapter"] == 9 and partial["credit"] == pytest.approx(1 / 3, abs=1e-3)
++
++
++def test_code_run_without_tests_does_not_move_mastery(engine):
++    res = engine.update_from_code_run("s", task_id="task_03_perplexity", passed_tests=0, total_tests=0)
++    assert res["tracked"] is False
++    assert engine.db.get_chapter_mastery("s", 3) == bkt.P_INIT
++    assert engine.db.count_events("s") == {"code": 1}
++
++
++@pytest.mark.parametrize("error_type", ["SecurityViolation", "SyntaxError", "Timeout"])
++def test_blocked_or_broken_code_is_not_evidence(engine, error_type):
++    # The sandbox reports these as 0 passed out of the full total.
++    res = engine.update_from_code_run("s", task_id="task_01_bpe", passed_tests=0, total_tests=2,
++                                      is_success=False, error_type=error_type)
++    assert res["tracked"] is False
++    assert engine.db.get_chapter_mastery("s", 2) == bkt.P_INIT
++
++
++def test_failing_tests_still_count(engine):
++    res = engine.update_from_code_run("s", task_id="task_01_bpe", passed_tests=0, total_tests=2,
++                                      error_type="AssertionError")
++    assert res["tracked"] is True and res["new_mastery"] < bkt.P_INIT
++
++
++def test_grading_update_uses_backend_kwargs(engine):
++    # Same keyword arguments as backend/app/api/evaluator.py sends.
++    res = engine.update_from_grading_result(
++        "s", problem_statement="Explain smoothing.", earned_score=9.0, total_score=10.0,
++        chapter=3, topic=None,
+     )
+-    assert res_fail["new_mastery"] < 0.20
++    assert res["chapter"] == 3 and res["credit"] == pytest.approx(0.9)
++    by_pct = engine.update_from_grading_result("t", percentage=45, topic="Logistic Regression")
++    assert by_pct["chapter"] == 5 and by_pct["credit"] == pytest.approx(0.45)
++    from_text = engine.update_from_grading_result(
++        "u", earned_score=1, total_score=4, problem_statement="Compute the BM25 score of document d1")
++    assert from_text["chapter"] == 14
+ 
+ 
+-def test_adaptive_recommendation_and_prerequisites(engine):
+-    student = "student_rec"
+-    rec = engine.recommend_next_practice(student)
+-    # With all topics at 0.20, Ch 1 (Foundations) should be recommended
++# --------------------------------------------------------- recommendation
++
++def test_new_student_starts_at_chapter_one(engine):
++    rec = engine.recommend_next_practice("new")
+     assert rec["chapter"] == 1
+     assert rec["recommended_difficulty"] == "beginner"
+-    
+-    # Now simulate mastering Chapter 1
+-    engine.update_from_quiz_attempt(student, 1, "Introduction to NLP and Language Structure", "beginner", is_correct=True, score=1.0)
+-    engine.update_from_quiz_attempt(student, 1, "Introduction to NLP and Language Structure", "intermediate", is_correct=True, score=1.0)
+-    
+-    rec_after = engine.recommend_next_practice(student)
+-    # Next should be Chapter 2 or another high priority need
+-    assert rec_after["chapter"] in (2, 3, 4, 18)
+-
+-
+-def test_code_sandbox_mastery_integration(engine):
+-    student = "student_coder"
+-    # Pass BPE tokenizer code
+-    res = engine.update_from_code_run(
+-        student_id=student,
+-        task_id="task_01_bpe",
+-        passed_tests=2,
+-        total_tests=2,
+-        is_success=True
+-    )
+-    assert res is not None
+-    assert res["chapter"] == 2
+-    assert res["new_mastery"] > 0.20
++    assert rec["prerequisites"] == []
++    assert "no prerequisites" in rec["reason"]
+ 
+ 
+-def test_diagnostic_scorecard(engine):
+-    student = "student_diag"
+-    engine.update_from_quiz_attempt(student, 2, "Byte-Pair Encoding (BPE) & Edit Distance", "intermediate", True)
+-    engine.update_from_code_run(student, "task_03_perplexity", 2, 2, True)
+-    
+-    diag = engine.get_diagnostic_profile(student)
+-    assert diag["overall_mastery_pct"] > 0
+-    assert diag["activity_counts"]["quizzes_taken"] == 1
+-    assert diag["activity_counts"]["code_runs"] == 1
+-    assert len(diag["chapter_breakdown"]) == 15
++def test_mastering_prerequisite_unlocks_next(engine):
++    answer(engine, "s", 1, True, times=2)
++    rec = engine.recommend_next_practice("s")
++    assert rec["chapter"] == 2
++    assert rec["prerequisites"][0]["chapter"] == 1
++    assert "Ch 1" in rec["reason"]
+ 
+ 
+-# --- API Endpoint Integration Tests ---
++def test_never_recommends_a_locked_chapter(engine):
++    # Strong evidence on chapter 9 alone does not unlock chapter 10,
++    # and chapter 9 itself stays locked behind chapter 8.
++    answer(engine, "s", 9, True, difficulty="advanced", times=5)
++    rec = engine.recommend_next_practice("s")
++    assert rec["chapter"] == 1
++    profile = engine.get_diagnostic_profile("s")
++    status = {b["chapter"]: b["status"] for b in profile["chapter_breakdown"]}
++    assert status[9] == "mastered"
++    assert status[8] == "locked"
+ 
+-def test_api_learner_profile(client):
+-    res = client.get("/api/learner/profile?student_id=test_api_student")
+-    assert res.status_code == 200
+-    data = res.json()
+-    assert "overall_mastery_pct" in data
+-    assert "chapter_breakdown" in data
+-    assert len(data["chapter_breakdown"]) == 15
+ 
++def test_recommendation_respects_prerequisites_along_the_path(engine):
++    student = "walker"
++    seen = []
++    for _ in range(len(CHAPTERS) * 4):
++        rec = engine.recommend_next_practice(student)
++        ch = rec["chapter"]
++        states = engine.db.get_knowledge_states(student)
++        assert all(states[pre]["p_known"] >= bkt.UNLOCK for pre in PREREQUISITES[ch])
++        seen.append(ch)
++        answer(engine, student, ch, True, difficulty=rec["recommended_difficulty"])
++    assert set(seen) == set(CHAPTERS)
+ 
+-def test_api_learner_recommendations(client):
+-    res = client.get("/api/learner/recommendations?student_id=test_api_student")
+-    assert res.status_code == 200
+-    data = res.json()
+-    assert "chapter" in data
+-    assert "recommended_difficulty" in data
+-    assert "reason" in data
+-
+-
+-def test_api_quiz_submit_and_mastery_update(client):
+-    res = client.post("/api/quiz/submit", json={
+-        "chapter": 3,
+-        "topic": "Language Modeling and Perplexity",
+-        "difficulty": "intermediate",
+-        "selected_answer": "B",
+-        "correct_answer": "B",
+-        "points": 1.0,
+-        "student_id": "api_quiz_student"
+-    })
+-    assert res.status_code == 200
+-    payload = res.json()
+-    assert payload["is_correct"] is True
+-    assert payload["awarded_points"] == 1.0
+-    assert "mastery_update" in payload
+-    assert payload["mastery_update"]["new_mastery"] > 0.20
+-    assert "next_recommendation" in payload
+ 
++def test_recommends_weakest_unlocked_chapter(engine):
++    answer(engine, "s", 1, True, times=4)   # 1 mastered
++    answer(engine, "s", 2, True, times=2)   # 2 >= unlock -> 3 and 18 unlocked
++    answer(engine, "s", 3, True)            # 3 is now above 18
++    rec = engine.recommend_next_practice("s")
++    assert rec["chapter"] == 18
++    assert {a["chapter"] for a in rec["alternatives"]} <= {2, 3}
+ 
+-def test_api_tutor_history(client):
+-    res = client.get("/api/tutor/history?session_id=api_test_session")
+-    assert res.status_code == 200
+-    assert "messages" in res.json()
+ 
++def test_all_mastered_switches_to_review(engine):
++    for ch in topological_order():
++        answer(engine, "s", ch, True, difficulty="advanced", times=4)
++    rec = engine.recommend_next_practice("s")
++    assert rec["recommended_difficulty"] == "advanced"
++    assert "Review" in rec["reason"]
+ 
+-def test_api_sandbox_run_updates_mastery(client):
+-    valid_perp = """
+-import math
+-def compute_perplexity(log_probabilities, N):
+-    cross_entropy = - (1.0 / N) * sum(log_probabilities)
+-    return math.exp(cross_entropy)
+-"""
+-    res = client.post("/api/sandbox/run", json={
+-        "task_id": "task_03_perplexity",
+-        "code": valid_perp,
+-        "request_ai_diagnosis": False,
+-        "student_id": "sandbox_student"
++
++# ----------------------------------------------------------------- profile
++
++def test_diagnostic_profile(engine):
++    answer(engine, "s", 1, True, times=3)
++    answer(engine, "s", 2, False, times=2)
++    engine.update_from_code_run("s", "task_03_perplexity", 2, 2, True)
++    engine.db.record_learning_event("s", "tutor", {"question": "q"})
++
++    p = engine.get_diagnostic_profile("s")
++    assert len(p["chapter_breakdown"]) == len(CHAPTERS) == p["chapters_total"]
++    assert 0 < p["overall_mastery_pct"] < 100
++    assert p["activity_counts"] == {"quizzes_taken": 5, "code_runs": 1, "gradings": 0, "tutor_questions": 1}
++    assert p["chapters_practised"] == 3
++    assert p["strengths"][0]["chapter"] == 1
++    assert p["focus_areas"][0]["chapter"] == 2
++    assert p["recommendation"] == p["next_practice"]["topic"]
++    status = {b["chapter"]: b["status"] for b in p["chapter_breakdown"]}
++    assert status[1] == "mastered" and status[2] == "in_progress" and status[19] == "locked"
++
++
++# ------------------------------------------------------- API (needs FastAPI)
++
++@pytest.fixture
++def api(tmp_path, monkeypatch):
++    pytest.importorskip("fastapi")
++    pytest.importorskip("httpx")
++    from fastapi.testclient import TestClient
++    from backend.app.main import app
++    from backend.app.api import learner as learner_api, quiz as quiz_api
++
++    engine = LearnerEngine(str(tmp_path / "api.db"))
++    monkeypatch.setattr(learner_api, "engine", engine)
++    monkeypatch.setattr(quiz_api, "engine", engine)
++    return TestClient(app)
++
++
++def test_api_profile_and_recommendations(api):
++    profile = api.get("/api/learner/profile?student_id=api_s").json()
++    assert len(profile["chapter_breakdown"]) == len(CHAPTERS)
++    rec = api.get("/api/learner/recommendations?student_id=api_s").json()
++    assert rec["chapter"] == 1 and "reason" in rec
++
++
++def test_api_quiz_submit_updates_mastery(api):
++    res = api.post("/api/quiz/submit", json={
++        "chapter": 3, "topic": "Language Modeling", "difficulty": "intermediate",
++        "selected_answer": "B", "correct_answer": "B", "points": 1.0, "student_id": "api_q",
+     })
+     assert res.status_code == 200
+-    data = res.json()
+-    assert data["execution"]["success"] is True
+-    assert "mastery_update" in data
+-    assert data["mastery_update"] is not None
+-    assert data["mastery_update"]["chapter"] == 3
++    body = res.json()
++    assert body["mastery_update"]["new_mastery"] > bkt.P_INIT
++    assert "next_recommendation" in body
++    events = api.get("/api/learner/events?student_id=api_q").json()
++    assert events[0]["kind"] == "quiz"
+-- 
+2.47.3
+

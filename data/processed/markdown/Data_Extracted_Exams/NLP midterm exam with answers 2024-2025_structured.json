@@ -1,0 +1,603 @@
+{
+  "metadata": {
+    "Title": "NLP Midterm 2024-2025",
+    "Exam_Type": "Midterm",
+    "Academic_Year": "2024-2025",
+    "Date": "28/11/2024",
+    "Duration": "1 hour 30 minutes",
+    "Total_Points": 20.0,
+    "Marks_Table": {
+      "Exercise 1": 7.5,
+      "Exercise 2": 13.0
+    },
+    "Source_Type": "Past_Exam",
+    "Linked_File": "NLP midterm exam with answers 2024-2025.pdf"
+  },
+  "items": [
+    {
+      "id": "NLP midterm exam with answers 2024-2025::preamble",
+      "item_id": "preamble",
+      "level": "preamble",
+      "label": "Instructions / header",
+      "exercise": null,
+      "part": null,
+      "question": null,
+      "sub": null,
+      "points": null,
+      "points_source": null,
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "| The National Higher School of Artificial Intelligence | Exercise 1 | / 7.5 |\n|-------------------------------------------------------|------------|-------|\n| Natural Language Processing Final Exam 28/11/2024     | Exercise 2 | / 13  |\n| Duration: 1 hour 30 minutes                           |            | /20.5 |\n|                                                       | TOTAT      |       |\n|                                                       | TOTAL      | /20   |",
+      "answer_md": "",
+      "unverified_figures_md": "",
+      "pages": [
+        1
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2024-2025",
+      "source_file": "NLP midterm exam with answers 2024-2025.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2024-2025::ex1",
+      "item_id": "ex1",
+      "level": "exercise",
+      "label": "Exercise 1",
+      "exercise": "1",
+      "part": null,
+      "question": null,
+      "sub": null,
+      "points": 7.5,
+      "points_source": "heading",
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "**Exercise 1: 7.5 points**\n\nIn this exercise, you will build a modified version of the multinomial Naive Bayes classifier that uses a bigram language model for sentiment classification.\n\n****Training Data****\n\n- Positive (pos): \"Liking movie, good acting!!\"\n  - Positive (pos): \"Liked acting, really good!\"\n  - Negative (neg): \"Really bad! Bad acting!!\"\n  - Negative (neg): \"Played badly, real bad!! Hating movie!\"",
+      "answer_md": "",
+      "unverified_figures_md": "",
+      "pages": [
+        1
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2024-2025",
+      "source_file": "NLP midterm exam with answers 2024-2025.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2024-2025::ex1/part1",
+      "item_id": "ex1/part1",
+      "level": "part",
+      "label": "Exercise 1 › Part 1",
+      "exercise": "1",
+      "part": "1",
+      "question": null,
+      "sub": null,
+      "points": 1.0,
+      "points_source": "heading",
+      "points_breakdown": [
+        0.25,
+        0.75
+      ],
+      "rubric": [],
+      "question_md": "**Part 1 - Naive Bayes Formula (0.25+0.75 = 1 point)**",
+      "answer_md": "",
+      "unverified_figures_md": "",
+      "pages": [
+        1
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2024-2025",
+      "source_file": "NLP midterm exam with answers 2024-2025.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2024-2025::ex1/part1/a",
+      "item_id": "ex1/part1/a",
+      "level": "subquestion",
+      "label": "Exercise 1 › Part 1 › (a)",
+      "exercise": "1",
+      "part": "1",
+      "question": null,
+      "sub": "a",
+      "points": 0.25,
+      "points_source": "from_parent_breakdown",
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "**a.** Write the general Naive Bayes formula (the base formula, without using the log-linear form).",
+      "answer_md": "**$P(class|text) = P(class) * \\prod P(word|class)$**",
+      "unverified_figures_md": "",
+      "pages": [
+        1
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2024-2025",
+      "source_file": "NLP midterm exam with answers 2024-2025.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2024-2025::ex1/part1/b",
+      "item_id": "ex1/part1/b",
+      "level": "subquestion",
+      "label": "Exercise 1 › Part 1 › (b)",
+      "exercise": "1",
+      "part": "1",
+      "question": null,
+      "sub": "b",
+      "points": 0.75,
+      "points_source": "from_parent_breakdown",
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "****b.** Write a modified version of the formula that incorporates a bigram language model (still without using the log-linear form).**",
+      "answer_md": "**$P(class|text) = P(class) * \\prod P(word_i|word_{i-1}, class)$**",
+      "unverified_figures_md": "",
+      "pages": [
+        1
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2024-2025",
+      "source_file": "NLP midterm exam with answers 2024-2025.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2024-2025::ex1/part2",
+      "item_id": "ex1/part2",
+      "level": "part",
+      "label": "Exercise 1 › Part 2",
+      "exercise": "1",
+      "part": "2",
+      "question": null,
+      "sub": null,
+      "points": 5.0,
+      "points_source": "heading",
+      "points_breakdown": [
+        1.0,
+        1.0,
+        3.0
+      ],
+      "rubric": [],
+      "question_md": "**Part 2 - Sentiment Classification: (1+1+3=5 points)**\n\n- Given the following assumptions:\n- Preprocessing will include word tokenization, punctuation removal, word normalization, and lemmatization. Special tokens that are necessary for the bigram language model will also be\n- added.\n\n   Add-1 smoothing (Laplace smoothing) will be applied for the language model.",
+      "answer_md": "",
+      "unverified_figures_md": "",
+      "pages": [
+        1
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2024-2025",
+      "source_file": "NLP midterm exam with answers 2024-2025.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2024-2025::ex1/part2/a",
+      "item_id": "ex1/part2/a",
+      "level": "subquestion",
+      "label": "Exercise 1 › Part 2 › (a)",
+      "exercise": "1",
+      "part": "2",
+      "question": null,
+      "sub": "a",
+      "points": 1.0,
+      "points_source": "from_parent_breakdown",
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "****a.** Provide the training sentences after preprocessing.**",
+      "answer_md": "```\nPreprocessing results (train sents):\n       Positive (pos): <s> like movie good act <\\s>\n       Positive (pos): <s> like act real good <\\s>\n       Negative (neg): <s> real bad bad act <\\s>\n```\n\nNegative (neg): <s> play bad real bad hate movie <\\s>",
+      "unverified_figures_md": "",
+      "pages": [
+        1
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2024-2025",
+      "source_file": "NLP midterm exam with answers 2024-2025.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2024-2025::ex1/part2/b",
+      "item_id": "ex1/part2/b",
+      "level": "subquestion",
+      "label": "Exercise 1 › Part 2 › (b)",
+      "exercise": "1",
+      "part": "2",
+      "question": null,
+      "sub": "b",
+      "points": 1.0,
+      "points_source": "from_parent_breakdown",
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "**b.** Provide the add-1 smoothing equation that will be used for the language model as well as the content of the vocabulary V that will be used in it.",
+      "answer_md": "```\nComplete Vocabulary (10 tokens):\n        V = ['</s>', '<s>', 'act', 'bad', 'good', 'hate', 'like', 'movie', 'play', 'real']\n         |V| = 10\nP(word_i|word_{i-1},class) = (count((word_{i-1},word_i),class) + 1) / (count(word_{i-1},class) + |V|)\n```",
+      "unverified_figures_md": "",
+      "pages": [
+        1
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2024-2025",
+      "source_file": "NLP midterm exam with answers 2024-2025.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2024-2025::ex1/part2/c",
+      "item_id": "ex1/part2/c",
+      "level": "subquestion",
+      "label": "Exercise 1 › Part 2 › (c)",
+      "exercise": "1",
+      "part": "2",
+      "question": null,
+      "sub": "c",
+      "points": 3.0,
+      "points_source": "from_parent_breakdown",
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "- Using the assumptions above, and the modified formula from question 1.b, classify the sentiment of the following test sentences. Show your calculations in detail.\n- Test Sentences:\n\n- **Sent 1**: \"Liked acting, bad!!!\" Sent 2: \"Really bad!!! liking movie, good!\"",
+      "answer_md": "```\nPreprocessing results (test sents):\n  Sent 1: <s> like act bad <\\s>\n  Sent 2: <s> real bad like movie good <\\s>\nPrior Probabilities\nP(Positive) = 2/4 = 0.5000\nP(Negative) = 2/4 = 0.5000\nTest Sentence 1:\nClassifying sentence: '<s> like act bad </s>'\nClass 'Positive':\nPrior probability: P(Positive) = 0.500000\nBigram probabilities:\nP(like | < s >, Positive) = (2+1.0)/(2+10) = 0.250000\nP(act|like, Positive) = (1+1.0)/(2+10) = 0.166667\nP(bad|act, Positive) = (0+1.0)/(2+10) = 0.083333\nP(</s>|bad, Positive) = (0+1.0)/(0+10) = 0.100000\nFinal probability:\nP(Positive|Sentence1) = 0.5 * 0.25 * 0.167 * 0.083 * 0.1 = 0.0001736111\nClass 'Negative':\nPrior probability: P(Negative) = 0.500000\nBigram probabilities:\nP(like < s >, Negative) = (0+1.0)/(2+1.0*10) = 0.083333\nP(act|like, Negative) = (0+1.0)/(0+1.0*10) = 0.100000\nP(bad|act, Negative) = (0+1.0)/(1+1.0*10) = 0.090909\nP(</s>|bad, Negative) = (0+1.0)/(4+1.0*10) = 0.071429\nFinal probability:\n P(Negative|Sentence1) = 0.5 * 0.083 * 0.1 * 0.091 * 0.071 = 0.0000270563\n→ Predicted class: Positive\nTest Sentence 2:\nClassifying sentence: '<s> real bad like movie good </s>'\nClass 'Positive':\nPrior probability: P(Positive) = 0.500000\n```\n\n```\nBigram probabilities:\n   P(real | < s >, Positive) = (0+1.0)/(2+1.0*10) = 0.083333\n   P(bad|real, Positive) = (0+1.0)/(1+1.0*10) = 0.090909\n   P(like|bad, Positive) = (0+1.0)/(0+1.0*10) = 0.100000\n   P(movie like, Positive) = (1+1.0)/(2+1.0*10) = 0.166667\n   P(\\text{good}|\\text{movie}, \\text{Positive}) = (1+1.0)/(1+1.0*10) = 0.181818\n   P(</s>|good, Positive) = (1+1.0)/(2+1.0*10) = 0.166667\n   Final probability:\n P(Positive|Sentence2) = 0.5 * 0.083 * 0.091 * 0.1 * 0.167 * 0.182 * 0.167 = 0.0000019131\n   Class 'Negative':\n   Prior probability: P(Negative) = 0.500000\n   Bigram probabilities:\n   P(real | < s >, Negative) = (1+1.0)/(2+1.0*10) = 0.166667\n   P(bad|real, Negative) = (2+1.0)/(2+1.0*10) = 0.250000\n   P(like|bad, Negative) = (0+1.0)/(4+1.0*10) = 0.071429\n   P(movie|like, Negative) = (0+1.0)/(0+1.0*10) = 0.100000\n   P(\\text{good}|\\text{movie}, \\text{Negative}) = (0+1.0)/(1+1.0*10) = 0.090909\n   P(</s>|good, Negative) = (0+1.0)/(0+1.0*10) = 0.100000\n   Final probability:\nP(Negative|Sentence2) = 0.5 * 0.167 * 0.25 * 0.0714 * 0.1 * 0.091 * 0.1 = 0.0000013528\n```\n\n→ Predicted class: Positive",
+      "unverified_figures_md": "",
+      "pages": [
+        2,
+        3
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2024-2025",
+      "source_file": "NLP midterm exam with answers 2024-2025.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2024-2025::ex1/part3",
+      "item_id": "ex1/part3",
+      "level": "part",
+      "label": "Exercise 1 › Part 3",
+      "exercise": "1",
+      "part": "3",
+      "question": null,
+      "sub": null,
+      "points": 1.5,
+      "points_source": "heading",
+      "points_breakdown": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "rubric": [
+        {
+          "text": "(0.5+0.5+0.5 = 1.5 points)",
+          "points": null
+        }
+      ],
+      "question_md": "**Part 3 – Reflection (0.5+0.5+0.5 = 1.5 points)**",
+      "answer_md": "",
+      "unverified_figures_md": "",
+      "pages": [
+        3
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2024-2025",
+      "source_file": "NLP midterm exam with answers 2024-2025.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2024-2025::ex1/part3/a",
+      "item_id": "ex1/part3/a",
+      "level": "subquestion",
+      "label": "Exercise 1 › Part 3 › (a)",
+      "exercise": "1",
+      "part": "3",
+      "question": null,
+      "sub": "a",
+      "points": 0.5,
+      "points_source": "from_parent_breakdown",
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "**a. Do you think lemmatization was useful in this exercise? Justify your answer.**",
+      "answer_md": "**Lemmatization**: Lemmatization transforms words like 'playing,' 'played,' and 'plays' in our dataset into their base form, 'play.' This process reduces feature sparsity (i.e., the size of the vocabulary) by treating different forms of the same word as a single entity. By doing so, it improves probability estimates, which is particularly advantageous for small datasets like ours, where variations in word forms could otherwise result in a large and sparse vocabulary. However, as the dataset size grows, the impact of lemmatization diminishes because the model has sufficient data to learn relationships\n\nbetween different word forms.",
+      "unverified_figures_md": "",
+      "pages": [
+        3
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2024-2025",
+      "source_file": "NLP midterm exam with answers 2024-2025.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2024-2025::ex1/part3/b",
+      "item_id": "ex1/part3/b",
+      "level": "subquestion",
+      "label": "Exercise 1 › Part 3 › (b)",
+      "exercise": "1",
+      "part": "3",
+      "question": null,
+      "sub": "b",
+      "points": 0.5,
+      "points_source": "from_parent_breakdown",
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "**b. Do you think the bigram language model was useful in this exercise? Justify your answer.**",
+      "answer_md": "**Bigram Language Model:** The bigram model was not particularly useful in our exercise because we had limited instances in our training data. As a result, many bigrams in the test set were unseen during training, leading to poor performance and sparse probability estimates.",
+      "unverified_figures_md": "",
+      "pages": [
+        3
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2024-2025",
+      "source_file": "NLP midterm exam with answers 2024-2025.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2024-2025::ex1/part3/c",
+      "item_id": "ex1/part3/c",
+      "level": "subquestion",
+      "label": "Exercise 1 › Part 3 › (c)",
+      "exercise": "1",
+      "part": "3",
+      "question": null,
+      "sub": "c",
+      "points": 0.5,
+      "points_source": "from_parent_breakdown",
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "c. What would happen if we had used a 4-gram language model instead? Justify your reasoning.",
+      "answer_md": "**4-gram Language Model**: A 4-gram model would perform even worse in our case due to extreme data sparsity, the limited size of our training data. Higher-order n-grams, such as 4-grams, require significantly more data to capture meaningful patterns, and without sufficient training examples, these models tend to underperform.",
+      "unverified_figures_md": "",
+      "pages": [
+        3
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2024-2025",
+      "source_file": "NLP midterm exam with answers 2024-2025.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2024-2025::ex2",
+      "item_id": "ex2",
+      "level": "exercise",
+      "label": "Exercise 2",
+      "exercise": "2",
+      "part": null,
+      "question": null,
+      "sub": null,
+      "points": 13.0,
+      "points_source": "heading",
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "**Exercise 2: 13 points In this exercise, you will use a modified TF-IDF formula to represent a set of documents,**\n\n**Training Data** \n\nYou are given the following set of documents:\n\nconsidering both unigram and bigram features.\n\n- **Document 1**: \"He loves music.\"\n- **Document 2**: \"He love programming.\" • **Document 3**: \"He loves programing and traveling!\"",
+      "answer_md": "",
+      "unverified_figures_md": "",
+      "pages": [
+        4
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2024-2025",
+      "source_file": "NLP midterm exam with answers 2024-2025.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2024-2025::ex2/part1",
+      "item_id": "ex2/part1",
+      "level": "part",
+      "label": "Exercise 2 › Part 1",
+      "exercise": "2",
+      "part": "1",
+      "question": null,
+      "sub": null,
+      "points": 2.0,
+      "points_source": "heading",
+      "points_breakdown": [
+        1.0,
+        1.0
+      ],
+      "rubric": [],
+      "question_md": "**Part 1 - Standard TF-IDF Formula (1 + 1 = 2 point)**",
+      "answer_md": "",
+      "unverified_figures_md": "",
+      "pages": [
+        4
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2024-2025",
+      "source_file": "NLP midterm exam with answers 2024-2025.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2024-2025::ex2/part1/a",
+      "item_id": "ex2/part1/a",
+      "level": "subquestion",
+      "label": "Exercise 2 › Part 1 › (a)",
+      "exercise": "2",
+      "part": "1",
+      "question": null,
+      "sub": "a",
+      "points": 1.0,
+      "points_source": "from_parent_breakdown",
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "a) Write the general TF-IDF formula (the base formula, without using the log) stating what each factor represents.",
+      "answer_md": "Where:\n\n $TF-IDF(t,d)=TF(t,d)\\cdot IDF(t)$ \n\nNumber of documents containing t.\n\n• TF(t,d): Term frequency of term t in document d which is equal to count(t,d). • IDF(t):  $\\frac{N}{DF(t)}$  where N is the number of documents in the training set. DF(t):",
+      "unverified_figures_md": "",
+      "pages": [
+        4
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2024-2025",
+      "source_file": "NLP midterm exam with answers 2024-2025.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2024-2025::ex2/part1/b",
+      "item_id": "ex2/part1/b",
+      "level": "subquestion",
+      "label": "Exercise 2 › Part 1 › (b)",
+      "exercise": "2",
+      "part": "1",
+      "question": null,
+      "sub": "b",
+      "points": 1.0,
+      "points_source": "from_parent_breakdown",
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "b) Write a modified version of the TF-IDF formula that applies 1+log 10 (TF) to the term frequency and [1+log 10 (IDF)]2 to the inverse document frequency. Explain the goal of these adjustments. There's no need to add 1 to TF or IDF inside the logarithm, as we assume that TF-IDF will only be calculated for terms that exist in the vocabulary (0 otherwise).",
+      "answer_md": "addition of 1 ensures non-zero values.\n\n• [1+log10(IDF)]<sup>2</sup>: Squaring the IDF increases its impact, giving more importance to terms that characterize a specific document.",
+      "unverified_figures_md": "",
+      "pages": [
+        4
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2024-2025",
+      "source_file": "NLP midterm exam with answers 2024-2025.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2024-2025::ex2/part2",
+      "item_id": "ex2/part2",
+      "level": "part",
+      "label": "Exercise 2 › Part 2",
+      "exercise": "2",
+      "part": "2",
+      "question": null,
+      "sub": null,
+      "points": 6.0,
+      "points_source": "heading",
+      "points_breakdown": [
+        1.5,
+        1.0,
+        3.5
+      ],
+      "rubric": [
+        {
+          "text": "(1.5 + 1 + 3.5 = 6 points)",
+          "points": null
+        }
+      ],
+      "question_md": "**Part 2 - Modified TF-IDF (1.5 + 1 + 3.5 = 6 points)**\n\nTF-IDF will use the formula from 1.b.\n\n- Given the following assumptions:\n\n   Preprocessing will include word tokenization, punctuation removal, word\n\n  parmalization propours and connectors removal, and lammatization\n- normalization, pronouns and connectors removal, and lemmatization.\n\n   The TF-IDF will consider both unigrams and bigrams as features.",
+      "answer_md": "",
+      "unverified_figures_md": "",
+      "pages": [
+        4
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2024-2025",
+      "source_file": "NLP midterm exam with answers 2024-2025.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2024-2025::ex2/part2/a",
+      "item_id": "ex2/part2/a",
+      "level": "subquestion",
+      "label": "Exercise 2 › Part 2 › (a)",
+      "exercise": "2",
+      "part": "2",
+      "question": null,
+      "sub": "a",
+      "points": 1.5,
+      "points_source": "from_parent_breakdown",
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "****a.** Provide the resulting training documents after preprocessing.**",
+      "answer_md": "****Document 1**: \"love music\" **Document 2**: \"love program\" **Document 3**: \"love program travel\"**",
+      "unverified_figures_md": "",
+      "pages": [
+        4
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2024-2025",
+      "source_file": "NLP midterm exam with answers 2024-2025.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2024-2025::ex2/part2/b",
+      "item_id": "ex2/part2/b",
+      "level": "subquestion",
+      "label": "Exercise 2 › Part 2 › (b)",
+      "exercise": "2",
+      "part": "2",
+      "question": null,
+      "sub": "b",
+      "points": 1.0,
+      "points_source": "from_parent_breakdown",
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "****b.** Build the vocabulary from the training data and provide its size.**",
+      "answer_md": "The vocabulary includes both unigrams and bigrams from the preprocessed training set: • Vocabulary = {\"love\", \"music\", \"program\", \"travel\", \"love music\", \"love program\", \"program travel\"} Vocabulary size: 7 terms.",
+      "unverified_figures_md": "",
+      "pages": [
+        5
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2024-2025",
+      "source_file": "NLP midterm exam with answers 2024-2025.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2024-2025::ex2/part2/c",
+      "item_id": "ex2/part2/c",
+      "level": "subquestion",
+      "label": "Exercise 2 › Part 2 › (c)",
+      "exercise": "2",
+      "part": "2",
+      "question": null,
+      "sub": "c",
+      "points": 3.5,
+      "points_source": "from_parent_breakdown",
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "c. Compute the IDF scores for each entry in the vocabulary for each document (fill the below matrix).",
+      "answer_md": "",
+      "unverified_figures_md": "| Vocabulary Terms | DF | $IDF\\left(\\frac{N}{DF}\\right)$ | $[1+\\log_{10}(\\mathrm{IDF})]^2$ |\n|------------------|----|--------------------------------|---------------------------------|\n| love             | 3  | $\\frac{3}{3} = 1$              | 1                               |\n| music            | 1  | $\\frac{3}{1} = 3$              | 2.18                            |\n| program          | 2  | $\\frac{3}{2} = 1.5$            | 1.38                            |\n| travel           | 1  | $\\frac{3}{1}=3$                | 2.18                            |\n| love music       | 1  | $\\frac{3}{1}=3$                | 2.18                            |\n| love program     | 2  | $\\frac{3}{2} = 1.5$            | 1.38                            |\n| program travel   | 1  | $\\frac{3}{1} = 3$              | 2.18                            |",
+      "pages": [
+        5
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2024-2025",
+      "source_file": "NLP midterm exam with answers 2024-2025.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2024-2025::ex2/part3",
+      "item_id": "ex2/part3",
+      "level": "part",
+      "label": "Exercise 2 › Part 3",
+      "exercise": "2",
+      "part": "3",
+      "question": null,
+      "sub": null,
+      "points": 5.0,
+      "points_source": "heading",
+      "points_breakdown": [
+        2.0,
+        3.0
+      ],
+      "rubric": [],
+      "question_md": "**Part 3 - Query Representation and Similarity (2 + 3 = 5 points)**",
+      "answer_md": "",
+      "unverified_figures_md": "",
+      "pages": [
+        5
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2024-2025",
+      "source_file": "NLP midterm exam with answers 2024-2025.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2024-2025::ex2/part3/a",
+      "item_id": "ex2/part3/a",
+      "level": "subquestion",
+      "label": "Exercise 2 › Part 3 › (a)",
+      "exercise": "2",
+      "part": "3",
+      "question": null,
+      "sub": "a",
+      "points": 2.0,
+      "points_source": "from_parent_breakdown",
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "- a) For the given test query: \"He loves music, programming, and traveling.\", represent it along with all the training documents using the TF-IDF matrix below.\n  Begin by listing all the terms (entries) in the TF-IDF vocabulary as the first row of the\n  - matrix.\n    For each document (including the test query), calculate and populate the TF-IDF values for each term in the vocabulary.\n  - values for each term in the vocabulary.\n    The result will be a vector representation of each document, including the test query.",
+      "answer_md": "```\nThe trick here is to notice that since each term t in the query exist exactly once.\n```\n\nPreprocessed Ouery: \"love music program travel\"\n\nOuery TF-IDF vector:\n\nthen:\n\n $1+\\log 10 (TF (t, D)) = 1$ , if t in D\n\notherwise it will be 0. Meaning we don't need to calculate the TFs.\n\n⇒ This means that if a term exists in D, its TF-IDF score will be exactly its IDF,",
+      "unverified_figures_md": "|    | love | music | program | travel | love music | love program | program travel |\n|----|------|-------|---------|--------|------------|--------------|----------------|\n| Q  | 1    | 2.18  | 1.38    | 2.18   | 2.18       | 0            | 2.18           |\n| D1 | 1    | 2.18  | 0       | 0      | 2.18       | 0            | 0              |\n| D2 | 1    | 0     | 1.38    | 0      | 0          | 1.38         | 0              |\n| D3 | 1    | 0     | 1.38    | 2.18   | 0          | 1.38         | 2.18           |",
+      "pages": [
+        5,
+        6
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2024-2025",
+      "source_file": "NLP midterm exam with answers 2024-2025.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2024-2025::ex2/part3/b",
+      "item_id": "ex2/part3/b",
+      "level": "subquestion",
+      "label": "Exercise 2 › Part 3 › (b)",
+      "exercise": "2",
+      "part": "3",
+      "question": null,
+      "sub": "b",
+      "points": 3.0,
+      "points_source": "from_parent_breakdown",
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "b) Write the cosine similarity equation that finds the similarity between two vectors. Use this equation to calculate the cosine similarity between the query vector and each training document vector. Rank the training documents based on their similarity to the query, from\n\nhighest to lowest.",
+      "answer_md": "",
+      "unverified_figures_md": "$$similarity(A,B) = \\frac{A \\cdot B}{\\|A\\| \\times \\|B\\|} = \\frac{A \\cdot B}{\\sqrt{2}}$$\n\n $A_i \\times B_i$\n\n**Query Magnitude:**\n\n$$\\begin{split} \\|\\vec{q}\\| &= \\sqrt{1^2 + 2.18^2 + 1.38^2 + 2.18^2 + 2.18^2 + 0^2 + 2.18^2} \\\\ \\|\\vec{q}\\| &= \\sqrt{1 + 4.75 + 1.90 + 4.75 + 4.75 + 0 + 4.75} = \\sqrt{21.90} \\approx 4.68 \\end{split}$$\n\n****Document Similarities:****\n\n- 1. Document 1:\n  - Dot Product:  $(1 \\cdot 1) + (2.18 \\cdot 2.18) + (0 \\cdot 0) + (0 \\cdot 0) + (2.18 \\cdot 2.18) + (0 \\cdot 0) + (0 \\cdot 0) = 1 + 4.75 + 4.75 = 10.50$\n  - Magnitude:  $\\|\\vec{d}_1\\| = \\sqrt{1^2 + 2.18^2 + 0^2 + 0^2 + 2.18^2 + 0^2 + 0^2} = \\sqrt{1 + 4.75 + 4.75} = \\sqrt{10.50} \\approx 3.24$\n  - · Cosine Similarity:\n\n$$\\frac{10.50}{4.68 \\cdot 3.24} = \\frac{10.50}{15.16} \\approx 0.69$$\n\n- 2. Document 2:\n  - · Dot Product:\n\n$$(1 \\cdot 1) + (2.18 \\cdot 0) + (1.38 \\cdot 1.38) + (0 \\cdot 0) + (0 \\cdot 0) + (0 \\cdot 1.38) + (0 \\cdot 0) = 1 + 1.90 = 2.90$$\n\n· Magnitude:\n\n$$\\|\\vec{d}_2\\| = \\sqrt{1^2 + 0^2 + 1.38^2 + 0^2 + 0^2 + 1.38^2 + 0^2} = \\sqrt{1 + 1.90 + 1.90} = \\sqrt{4.80} \\approx 2.19$$\n\n· Cosine Similarity:\n\n$$\\frac{2.90}{4.68 \\cdot 2.19} = \\frac{2.90}{10.25} \\approx 0.28$$\n\n- 3. Document 3:\n  - · Dot Product:\n\n$$(1 \\cdot 1) + (2.18 \\cdot 0) + (1.38 \\cdot 1.38) + (2.18 \\cdot 2.18) + (0 \\cdot 0) + (0 \\cdot 1.38) + (2.18 \\cdot 2.18) = 1 + 1.90 + 4.75 + 4.75 = 12.40 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 + 1.20 +$$\n\nMagnitude:\n\n$$\\|\\vec{d}_3\\| = \\sqrt{1^2 + 0^2 + 1.38^2 + 2.18^2 + 0^2 + 1.38^2 + 2.18^2} = \\sqrt{1 + 1.90 + 4.75 + 1.90 + 4.75} = \\sqrt{14.30} \\approx 3.78$$\n\nCosine Similarity:\n\n$$\\frac{12.40}{4.68 \\cdot 3.78} = \\frac{12.40}{17.68} \\approx 0.70$$",
+      "pages": [
+        6
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2024-2025",
+      "source_file": "NLP midterm exam with answers 2024-2025.pdf"
+    }
+  ]
+}

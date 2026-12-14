@@ -65,7 +65,8 @@ async def generate_quiz(req: QuizRequest):
             topic=target_topic,
             difficulty=target_difficulty,
             question_type=req.question_type or "mcq",
-            chapter=target_chapter
+            chapter=target_chapter,
+            student_id=student_id,          # avoids repeating questions for this student
         )
 
         if was_adaptive:
@@ -77,6 +78,8 @@ async def generate_quiz(req: QuizRequest):
             }
 
         return result
+    except LookupError as e:
+        raise HTTPException(status_code=404, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 

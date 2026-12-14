@@ -1,0 +1,298 @@
+{
+  "metadata": {
+    "Lab": "01",
+    "Title": "✍️ Exercise 9: Extractive Summarization of Arabic Texts",
+    "Notebook": "01/LAB1_NLP_Part2.ipynb",
+    "Source_Type": "Lab"
+  },
+  "student_sections": [
+    {
+      "lab": "01",
+      "notebook": "01/LAB1_NLP_Part2.ipynb",
+      "section": "🧩 Exercise 8: Comparative Analysis of Arabic and English Corpora",
+      "cells": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "text": "## 🧩 Exercise 8: Comparative Analysis of Arabic and English Corpora\n\n### **Objective**  \nIn this exercise, you will explore and compare the structural, lexical, and morphological characteristics of Arabic and English texts using **NLTK** and **Camel Tools**.\n\n---\n\n### **Step 1: Load Arabic and English Corpora**\n\n1. Load the Arabic and the English sentences from the toy corpora provided in the notebook.   \n2. What initial differences do you notice between Arabic and English sentences in terms of length, punctuation, and readability?\n\n<!-- cell 1 | code -->\n```python\n!pip install camel-tools nltk datasets pandas tqdm pyarabic -q\n!camel_data -i light #all defaults light\n```\n\n**Output:**\n```text\nNo new packages will be installed.\n```\n\n<!-- cell 2 | code -->\n```python\nimport nltk\nnltk.download('punkt_tab')\nnltk.download('averaged_perceptron_tagger_eng')\n```\n\n<!-- cell 3 | code -->\n```python\n# --- STEP 0: Install Dependencies ---\nimport os\nimport nltk\nfrom nltk.tokenize import sent_tokenize, word_tokenize\nfrom nltk import FreqDist, pos_tag\nfrom tqdm import tqdm\nimport numpy as np\nimport collections\nimport string\nfrom camel_tools.utils.charsets import UNICODE_PUNCT_CHARSET\n\n# --- Import Camel Tools Components ---\nfrom camel_tools.tokenizers.word import simple_word_tokenize\nfrom camel_tools.utils.dediac import dediac_ar\nfrom camel_tools.disambig.mle import MLEDisambiguator\nfrom camel_tools.tagger.default import DefaultTagger\n\n\n# Initialize the Camel Tools POS Tagger once for efficiency\n# ... your code here\n```",
+      "has_code": true
+    },
+    {
+      "lab": "01",
+      "notebook": "01/LAB1_NLP_Part2.ipynb",
+      "section": "**Step 2: Sentence Segmentation and Tokenization**",
+      "cells": [
+        4,
+        5
+      ],
+      "text": "### **Step 2: Sentence Segmentation and Tokenization**\n\n1. Segment the **Arabic text** into sentences using:\n   - `nltk.sent_tokenize()`\n2. Print the number of sentences produced by the tokenizer.\n3. Then, tokenize the sentences into **words** using both nltk and camel_tools tokenizers using their word-level tools.\n   - Compute the **number of tokens** per sentence for both tokenizers.\n4. **Question:**  \n   What differences do you notice between the two tokenization methods?  \n   Which one seems more accurate for Arabic?\n\n<!-- cell 5 | code -->\n```python\n# ... your code here\n```",
+      "has_code": true
+    },
+    {
+      "lab": "01",
+      "notebook": "01/LAB1_NLP_Part2.ipynb",
+      "section": "**Step 3: Lexical Statistics**",
+      "cells": [
+        6,
+        7
+      ],
+      "text": "### **Step 3: Lexical Statistics**\n\nFor both the Arabic and English corpora:\n\n1. Count:\n   - Total number of **words (tokens)**\n   - Number of **unique words**\n   - Average number of **words per sentence**\n2. Compare the results between Arabic and English.\n3. **Question:**  \n   Which language shows a higher token variety (unique words)?  \n   How might morphology explain this difference?\n\n<!-- cell 7 | code -->\n```python\n# ... your code here\n```",
+      "has_code": true
+    },
+    {
+      "lab": "01",
+      "notebook": "01/LAB1_NLP_Part2.ipynb",
+      "section": "**Step 4: Effect of Diacritics**",
+      "cells": [
+        8,
+        9
+      ],
+      "text": "### **Step 4: Effect of Diacritics**\n\n1. Remove **Arabic diacritics** from the Arabic corpus (using camel_tools).  \n2. Recompute:\n   - Total words\n   - Unique words\n   - Average words per sentence  \n3. Compare the statistics before and after removing diacritics.\n4. **Question:**  \n   How does removing diacritics affect token counts and vocabulary diversity?\n\n<!-- cell 9 | code -->\n```python\n# ... your code here\n```",
+      "has_code": true
+    },
+    {
+      "lab": "01",
+      "notebook": "01/LAB1_NLP_Part2.ipynb",
+      "section": "**Step 5: Sentence and Word Length Analysis**",
+      "cells": [
+        10,
+        11
+      ],
+      "text": "### **Step 5: Sentence and Word Length Analysis**\n\nFor both Arabic and English corpora:\n\n1. Compute:\n   - Average **sentence length** (in characters and in tokens)\n   - Average **word length** (in characters)\n2. Compare the two languages statistics.\n3. **Question:**  \n   What do these differences tell you about the structure of Arabic vs. English writing?\n\n4. **POS Tagging (Arabic Only):**  \n   - Use `camel_tools` tagger to perform POS tagging on the Arabic sentences.  \n   - Examine whether the predicted tags are accurate and meaningful.\n\n<!-- cell 11 | code -->\n```python\n# ... your code here\n\n# make tags meaningful by grouping them with the words associated\n# ... your code here\n```",
+      "has_code": true
+    },
+    {
+      "lab": "01",
+      "notebook": "01/LAB1_NLP_Part2.ipynb",
+      "section": "**Step 6: Part-of-Speech Frequency Comparison**",
+      "cells": [
+        12,
+        13
+      ],
+      "text": "### **Step 6: Part-of-Speech Frequency Comparison**\n\nFor both corpora:\n\n1. Identify and count the frequency of:\n   - **Nouns**\n   - **Verbs**\n   - **Adjectives**\n2. Print the **top 10 most frequent** ones in each category.\n3. Compare Arabic vs. English results.\n\n**Questions:**\n- Which language shows a higher proportion of nouns vs. verbs (A higher ratio indicates a prevalence of nouns, while a lower ratio suggests a greater proportion of verbs)?\n- Do adjectives appear more frequently in English than Arabic?\n\n<!-- cell 13 | code -->\n```python\n# ... your code here\n```",
+      "has_code": true
+    },
+    {
+      "lab": "01",
+      "notebook": "01/LAB1_NLP_Part2.ipynb",
+      "section": "**Reflection**",
+      "cells": [
+        14
+      ],
+      "text": "### **Reflection**\n\n- How do tokenization and diacritics influence Arabic text analysis?\n- How might these findings guide NLP preprocessing decisions for multilingual systems?",
+      "has_code": false
+    },
+    {
+      "lab": "01",
+      "notebook": "01/LAB1_NLP_Part2.ipynb",
+      "section": "✍️ Exercise 9: Extractive Summarization of Arabic Texts",
+      "cells": [
+        15,
+        16
+      ],
+      "text": "# ✍️ Exercise 9: Extractive Summarization of Arabic Texts\n\n## 🎯 Objective\nIn this exercise, you will build a **basic extractive summarizer** for **Arabic scientific texts**.  \nSentences will be scored according to the frequency of important words — specifically **nouns** and **verbs** — and the highest-scoring sentences will form the summary.  \nThe exercise relies on **NLTK** for sentence segmentation and **Camel Tools** for morphological analysis.\n\n---\n\n## 📚 Corpus: Computer Science Topics\nA small Arabic corpus of **six paragraphs** about various computer-science topics is provided.  \nTreat **each paragraph as a separate document** to be summarized.\n\n<!-- cell 16 | code -->\n```python\nimport nltk\nimport math\nfrom camel_tools.utils.dediac import dediac_ar\nfrom camel_tools.tokenizers.word import simple_word_tokenize\nfrom camel_tools.disambig.mle import MLEDisambiguator\nfrom camel_tools.tagger.default import DefaultTagger\n\n\n# ... your code here\n\n# --- Provided Corpus ---\n# ... your code here\n```",
+      "has_code": true
+    },
+    {
+      "lab": "01",
+      "notebook": "01/LAB1_NLP_Part2.ipynb",
+      "section": "🧩 Step 1: Load and Segment Documents",
+      "cells": [
+        17,
+        18
+      ],
+      "text": "## 🧩 Step 1: Load and Segment Documents\n1. Load the Arabic corpus.  \n2. Split it into **six documents** (one per paragraph).  \n3. For each document, use sentence segmentation to divide the text into sentences.  \n4. **Print the number of sentences** found in the **first document**.\n\n<!-- cell 18 | code -->\n```python\n# ... your code here\n```",
+      "has_code": true
+    },
+    {
+      "lab": "01",
+      "notebook": "01/LAB1_NLP_Part2.ipynb",
+      "section": "⚙️ Step 2: Preprocessing and Feature Extraction",
+      "cells": [
+        19,
+        20
+      ],
+      "text": "---\n\n## ⚙️ Step 2: Preprocessing and Feature Extraction\nFor every document:\n\n1. **Remove diacritics** from the full text.  \n2. **Tokenize** the dediacritized text into words.  \n3. Apply **part-of-speech tagging** using Camel Tools.  \n4. Identify all unique **nouns** (`noun`, `noun_prop`) and **verbs** (`verb`).  \n5. Combine these into a single **set** representing the document’s important words.\n\n**Question:**  \nHow many unique nouns and verbs are found in the **first document** (on Artificial Intelligence)?\n\n<!-- cell 20 | code -->\n```python\n# remove diacs, tokenize\n# ... your code here\n\n# POS Tagging\n# ... your code here\n\n# find unique nouns and verbs\ndef get_unique_nouns_and_verbs(paragraph):\n  # ... your code here\n\n# ... your code here\n```",
+      "has_code": true
+    },
+    {
+      "lab": "01",
+      "notebook": "01/LAB1_NLP_Part2.ipynb",
+      "section": "🧮 Step 3: Sentence Scoring",
+      "cells": [
+        21,
+        22
+      ],
+      "text": "## 🧮 Step 3: Sentence Scoring\nFor each sentence in a document:\n\n1. Preprocess the sentence (remove diacritics and tokenize).  \n2. Count how many of the document’s important nouns and verbs occur in the sentence.  \n3. Assign a **score** equal to that count.  \n   - A higher score → the sentence is more central to the document’s theme.\n\n**Question:**  \nFor the **first document**, list each sentence alongside its computed score.\n\n<!-- cell 22 | code -->\n```python\n# ... your code here\n    #only print first doc\n    # ... your code here\n```",
+      "has_code": true
+    },
+    {
+      "lab": "01",
+      "notebook": "01/LAB1_NLP_Part2.ipynb",
+      "section": "📝 Step 4: Summary Generation",
+      "cells": [
+        23,
+        24
+      ],
+      "text": "---\n\n## 📝 Step 4: Summary Generation\n1. Choose a **summary percentage** (e.g., 40%).  \n2. For each document:  \n   - Compute the number of sentences to include:  \n     ⌈ *number of sentences × summary percentage* ⌉  \n     Example: 8 sentences × 0.40 = 3.2 → keep 4 sentences.  \n   - Rank all sentences by score (highest → lowest).  \n   - Select the top-ranked sentences.  \n   - **Preserve their original order** when forming the summary.  \n3. For the **first two documents**, display both the **original text** and the **generated summary** for comparison.\n\n---\n\n<!-- cell 24 | code -->\n```python\n# ... your code here\n    # Sort selected sentences by their original order\n    # ... your code here\n    # Extract just the sentence text\n    # ... your code here\n    # Join into summary\n    # ... your code here\n\n# ... your code here\n```",
+      "has_code": true
+    },
+    {
+      "lab": "01",
+      "notebook": "01/LAB1_NLP_Part2.ipynb",
+      "section": "💭 Reflection",
+      "cells": [
+        25
+      ],
+      "text": "## 💭 Reflection\n- What are the **main limitations** of this frequency-based approach to summarization?  \n- How might you **improve** the sentence-scoring method to achieve higher-quality summaries?",
+      "has_code": false
+    }
+  ],
+  "instructor_sections": [
+    {
+      "lab": "01",
+      "notebook": "01/LAB1_NLP_Part2.ipynb",
+      "section": "🧩 Exercise 8: Comparative Analysis of Arabic and English Corpora",
+      "cells": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "text": "## 🧩 Exercise 8: Comparative Analysis of Arabic and English Corpora\n\n### **Objective**  \nIn this exercise, you will explore and compare the structural, lexical, and morphological characteristics of Arabic and English texts using **NLTK** and **Camel Tools**.\n\n---\n\n### **Step 1: Load Arabic and English Corpora**\n\n1. Load the Arabic and the English sentences from the toy corpora provided in the notebook.   \n2. What initial differences do you notice between Arabic and English sentences in terms of length, punctuation, and readability?\n\n<!-- cell 1 | code -->\n```python\n!pip install camel-tools nltk datasets pandas tqdm pyarabic -q\n!camel_data -i light #all defaults light\n```\n\n**Output:**\n```text\nNo new packages will be installed.\n```\n\n<!-- cell 2 | code -->\n```python\nimport nltk\nnltk.download('punkt_tab')\nnltk.download('averaged_perceptron_tagger_eng')\n```\n\n<!-- cell 3 | code -->\n```python\n# --- STEP 0: Install Dependencies ---\nimport os\nimport nltk\nfrom nltk.tokenize import sent_tokenize, word_tokenize\nfrom nltk import FreqDist, pos_tag\nfrom tqdm import tqdm\nimport numpy as np\nimport collections\nimport string\nfrom camel_tools.utils.charsets import UNICODE_PUNCT_CHARSET\n\n# --- Import Camel Tools Components ---\nfrom camel_tools.tokenizers.word import simple_word_tokenize\nfrom camel_tools.utils.dediac import dediac_ar\nfrom camel_tools.disambig.mle import MLEDisambiguator\nfrom camel_tools.tagger.default import DefaultTagger\n\n\n# Initialize the Camel Tools POS Tagger once for efficiency\nprint(\"🐫 Initializing Camel Tools POS Tagger...\")\nmled = MLEDisambiguator.pretrained('calima-msa-r13')\nar_pos_tagger = DefaultTagger(mled, 'pos')\nprint(\"✅ Tagger ready.\")\n\n\n\narabic_text = \"\"\"\nعِلْمُ الْحَاسُوبِ هُوَ دِرَاسَةُ الْحَوْسَبَةِ، وَالْأَتْمَتَةِ، وَالْمَعْلُومَاتِ.\nخَوَارِزْمِيَّاتُ التَّعَلُّمِ الْآلِيِّ أَسَاسِيَّةٌ لِتَحْلِيلِ الْبَيَانَاتِ وَتَعَرُّفِ الْأَنْمَاطِ.\nالْهَدَفُ مِنْ الذَّكَاءِ الِاصْطِنَاعِيِّ هُوَ إِنْشَاءُ أَنْظِمَةٍ يُمْكِنُهَا الِاسْتِدْلَالُ وَالتَّعَلُّمُ.\nيَسْتَخْدِمُ التَّعَلُّمُ الْعَمِيقُ الشَّبَكَاتِ الْعَصَبِيَّةَ مُتَعَدِّدَةَ الطَّبَقَاتِ لِمُعَالَجَةِ الْبَيَانَاتِ الْمُعَقَّدَةِ.\nهَيَاكِلُ الْبَيَانَاتِ مِثْلُ الْمَصْفُوفَاتِ وَالْقَوَائِمِ الْمُرْتَبِطَةِ هِيَ مَفَاهِيمُ أَسَاسِيَّةٌ فِي الْبَرْمَجَةِ.\nتُوَفِّرُ الْحَوْسَبَةُ السَّحَابِيَّةُ وُصُولًا حَسَبَ الطَّلَبِ إِلَى مَوَارِدِ الْحَوْسَبَةِ عَبْرَ الْإِنْتَرْنِتِ.\nالْأَمْنُ السِّيْبِرَانِيُّ حَاسِمٌ لِحِمَايَةِ الْأَنْظِمَةِ وَالْبَيَانَاتِ مِنْ الْهُجُومَاتِ الرَّقْمِيَّةِ.\nيَرْبِطُ إِنْتَرْنِتُ الْأَشْيَاءِ الْأَغْرَاضَ الْيَوْمِيَّةَ بِشَبَكَةِ الْإِنْتَرْنِتِ.\nيُشِيرُ الْبَيَانَاتُ الضَّخْمَةُ إِلَى مَجْمُوعَاتِ بَيَانَاتٍ كَبِيرَةٍ جِدًّا يُمْكِنُ تَحْلِيلُهَا حِسَابِيًّا.\nيُتِيحُ مُعَالَجَةُ اللُّغَةِ الطَّبِيعِيَّةِ لِلْحَوَاسِيبِ فَهْمَ اللُّغَةِ الْبَشَرِيَّةِ.\nيَتَطَلَّبُ تَدْرِيبُ نَمُوذَجِ التَّعَلُّمِ الْآلِيِّ مَجْمُوعَةَ بَيَانَاتٍ مُوَسَّمَةً كَبِيرَةً وَعَالِيَةَ الْجَوْدَةِ.\nيَتَضَمَّnنُ التَّعَلُّمُ الْمُعَزَّزُ وَكِيلًا يَتَعَلَّمُ مِنْ خِلَالِ التَّجْرِبَةِ وَالْخَطَأِ.\nتُقَاسُ كَفَاءَةُ الْخَوَارِزْمِيَّةِ بِتَعْقِيدِهَا الزَّمَنِيِّ وَالْمَكَانِيِّ.\nيَسْتَخْدِمُ التَّعَلُّمُ الْمُرَاقَبُ بَيَانَاتِ مُدْخَلَاتٍ مُوَسَّمَةً لِتَدْرِيبِ النَّمُوذَجِ.\nيُحَدِّدُ التَّعَلُّمُ غَيْرُ الْمُرَاقَبِ الْأَنْمَاطَ فِي الْبَيَانَاتِ غَيْرِ الْمُوَسَّمَةِ.\nتَسْمَحُ الرُّؤْيَةُ الْحَاسُوبِيَّةُ لِلْآلَاتِ بِتَفْسِيرِ وَفَهْمِ الْمَعْلُومَاتِ الْبَصَرِيَّةِ.\nيُتَرْجِمُ الْمُصَنِّفُ رَمْزَ الْبَرْمَجَةِ عَالِيَ الْمُسْتَوَى إِلَى رَمْزِ الْآلَةِ.\nتُوَفِّرُ سَلَاسِلُ الْكُتَلِ سِجِلًّا لَامَرْكِزِيًّا وَغَيْرَ قَابِلٍ لِلتَّغْيِيرِ لِلْمُعَامَلَاتِ.\nيَدْمِجُ عِلْمُ الرُّوبُوتَاتِ عِلْمَ الْحَاسُوبِ، وَالْهَنْدَسَةَ، وَالذَّكَاءَ الِاصْطِنَاعِيَّ.\nيُرَكِّزُ الذَّكَاءُ الِاصْطِنَاعِيُّ الْأَخْلَاقِيُّ عَلَى تَطْوِيرِ أَنْظِمَةِ ذَكَاءٍ اِصْطِنَاعِيٍّ عَادِلَةٍ وَشَفَّافَةٍ.\nاِخْتِبَارُ تُورِينْج هُوَ طَرِيقَةُ اسْتِفْسَارٍ لِتَحْدِيدِ مَا إِذَا كَانَ الْحَاسُوبُ قَادِرًا عَلَى التَّفْكِيرِ.\nتَعِدُ الْحَوْسَبَةُ الْكَمِّيَّةُ بِحَلِّ بَعْضِ الْمَشَاكِلِ الْمُعَقَّدَةِ أَسْرَعَ بِكَثِيرٍ مِنَ الْحَوَاسِيبِ التَّقْلِيدِيَّةِ.\n\"\"\"\n\nenglish_text = \"\"\"\nComputer science is the study of computation, automation, and information.\nMachine learning (ML) algorithms are essential for data analysis and pattern recognition.\nThe goal of Artificial Intelligence (AI) is to create systems that can reason and learn.\nDeep learning utilizes neural networks with multiple layers to process complex data.\nData structures like arrays and linked lists are fundamental concepts in programming.\nCloud computing provides on-demand access to computing resources over the internet.\nCybersecurity is crucial for protecting systems and data from digital attacks.\nThe Internet of Things (IoT) connects everyday objects to the internet.\nBig data refers to extremely large data sets that may be analyzed computationally.\nNatural Language Processing (NLP) enables computers to understand human language.\nTraining an ML model requires a large, high-quality labeled dataset.\nReinforcement learning involves an agent learning through trial and error.\nThe efficiency of an algorithm is measured by its time and space complexity.\nSupervised learning uses labeled input data to train the model.\nUnsupervised learning identifies patterns in unlabeled data.\nComputer vision allows machines to interpret and understand visual information.\nA compiler translates high-level programming code into machine code.\nBlockchains provide a decentralized and immutable ledger for transactions.\nRobotics integrates computer science, engineering, and artificial intelligence.\nEthical AI focuses on developing AI systems that are fair and transparent.\nThe Turing test is a method of inquiry for determining if a computer is capable of thinking.\nQuantum computing promises to solve certain complex problems much faster than classical computers.\n\"\"\"\n```\n\n**Output:**\n```text\n🐫 Initializing Camel Tools POS Tagger...\n✅ Tagger ready.\n```",
+      "has_code": true
+    },
+    {
+      "lab": "01",
+      "notebook": "01/LAB1_NLP_Part2.ipynb",
+      "section": "**Step 2: Sentence Segmentation and Tokenization**",
+      "cells": [
+        4,
+        5
+      ],
+      "text": "### **Step 2: Sentence Segmentation and Tokenization**\n\n1. Segment the **Arabic text** into sentences using:\n   - `nltk.sent_tokenize()`\n2. Print the number of sentences produced by the tokenizer.\n3. Then, tokenize the sentences into **words** using both nltk and camel_tools tokenizers using their word-level tools.\n   - Compute the **number of tokens** per sentence for both tokenizers.\n4. **Question:**  \n   What differences do you notice between the two tokenization methods?  \n   Which one seems more accurate for Arabic?\n\n<!-- cell 5 | code -->\n```python\narabic_sentences = sent_tokenize(arabic_text)\nprint(f\"Number of sentences: {len(arabic_sentences)}\")\narabic_words_nltk = []\narabic_words_camel = []\nfor sentence in arabic_sentences:\n  arabic_words_nltk.extend(word_tokenize(sentence))\n  arabic_words_camel.extend(simple_word_tokenize(sentence))\nprint(f\"Number of tokens (NLTK): {len(arabic_words_nltk)}\")\nprint(f\"Number of tokens (Camel): {len(arabic_words_camel)}\")\n```\n\n**Output:**\n```text\nNumber of sentences: 22\nNumber of tokens (NLTK): 227\nNumber of tokens (Camel): 231\n```",
+      "has_code": true
+    },
+    {
+      "lab": "01",
+      "notebook": "01/LAB1_NLP_Part2.ipynb",
+      "section": "**Step 3: Lexical Statistics**",
+      "cells": [
+        6,
+        7
+      ],
+      "text": "### **Step 3: Lexical Statistics**\n\nFor both the Arabic and English corpora:\n\n1. Count:\n   - Total number of **words (tokens)**\n   - Number of **unique words**\n   - Average number of **words per sentence**\n2. Compare the results between Arabic and English.\n3. **Question:**  \n   Which language shows a higher token variety (unique words)?  \n   How might morphology explain this difference?\n\n<!-- cell 7 | code -->\n```python\nenglish_sentences = sent_tokenize(english_text)\nenglish_words = []\nfor sentence in english_sentences:\n  english_words.extend(word_tokenize(sentence))\nprint(f\"Number of Arabic Words: {len(arabic_words_camel)}\")\nprint(f\"Number of English words: {len(english_words)}\")\nprint(f\"Number of unique Arabic words: {len(set(arabic_words_camel))}\")\nprint(f\"Number of unique English words: {len(set(english_words))}\")\nprint(f\"Average number of words per sentence (Arabic): {int(len(arabic_words_camel) / len(arabic_sentences))}\")\nprint(f\"Average number of words per sentence (English): {int(len(english_words) / len(english_sentences))}\")\n```\n\n**Output:**\n```text\nNumber of Arabic Words: 231\nNumber of English words: 280\nNumber of unique Arabic words: 178\nNumber of unique English words: 171\nAverage number of words per sentence (Arabic): 10\nAverage number of words per sentence (English): 12\n```",
+      "has_code": true
+    },
+    {
+      "lab": "01",
+      "notebook": "01/LAB1_NLP_Part2.ipynb",
+      "section": "**Step 4: Effect of Diacritics**",
+      "cells": [
+        8,
+        9
+      ],
+      "text": "### **Step 4: Effect of Diacritics**\n\n1. Remove **Arabic diacritics** from the Arabic corpus (using camel_tools).  \n2. Recompute:\n   - Total words\n   - Unique words\n   - Average words per sentence  \n3. Compare the statistics before and after removing diacritics.\n4. **Question:**  \n   How does removing diacritics affect token counts and vocabulary diversity?\n\n<!-- cell 9 | code -->\n```python\narabic_words_no_diacritics = []\nfor word in arabic_words_camel:\n  arabic_words_no_diacritics.append(dediac_ar(word))\nprint(f\"Number of Arabic Words (no diacritics): {len(arabic_words_no_diacritics)}\")\nprint(f\"Number of unique Arabic words (no diacritics): {len(set(arabic_words_no_diacritics))}\")\nprint(f\"Average number of words per sentence (Arabic, no diacritics): {int(len(arabic_words_no_diacritics) / len(arabic_sentences))}\")\n```\n\n**Output:**\n```text\nNumber of Arabic Words (no diacritics): 231\nNumber of unique Arabic words (no diacritics): 162\nAverage number of words per sentence (Arabic, no diacritics): 10\n```",
+      "has_code": true
+    },
+    {
+      "lab": "01",
+      "notebook": "01/LAB1_NLP_Part2.ipynb",
+      "section": "**Step 5: Sentence and Word Length Analysis**",
+      "cells": [
+        10,
+        11
+      ],
+      "text": "### **Step 5: Sentence and Word Length Analysis**\n\nFor both Arabic and English corpora:\n\n1. Compute:\n   - Average **sentence length** (in characters and in tokens)\n   - Average **word length** (in characters)\n2. Compare the two languages statistics.\n3. **Question:**  \n   What do these differences tell you about the structure of Arabic vs. English writing?\n\n4. **POS Tagging (Arabic Only):**  \n   - Use `camel_tools` tagger to perform POS tagging on the Arabic sentences.  \n   - Examine whether the predicted tags are accurate and meaningful.\n\n<!-- cell 11 | code -->\n```python\nprint(f\"Average sentence length (Arabic): {int(np.mean([len(sentence) for sentence in arabic_sentences]))}\")\nprint(f\"Average sentence length (English): {int(np.mean([len(sentence) for sentence in english_sentences]))}\")\n\nprint(f\"Average word length (Arabic): {int(np.mean([len(word) for word in arabic_words_camel]))}\")\nprint(f\"Average word length (English): {int(np.mean([len(word) for word in english_words]))}\")\n\narabic_tags= ar_pos_tagger.tag(arabic_words_camel)\nprint(arabic_tags)\n\n# make tags meaningful by grouping them with the words associated\narabic_tagged_words = {}\nfor word,tag in zip(arabic_words_camel,arabic_tags):\n  if word not in arabic_tagged_words:\n    arabic_tagged_words[word] = tag\nprint(\"More Meaningful tags:\")\nprint(arabic_tagged_words)\n```\n\n**Output:**\n```text\nAverage sentence length (Arabic): 107\nAverage sentence length (English): 78\nAverage word length (Arabic): 9\nAverage word length (English): 5\n['verb', 'noun', 'pron', 'noun', 'noun_prop', 'punc', 'noun_prop', 'punc', 'noun', 'punc', 'noun_prop', 'noun', 'adj', 'adj', 'noun', 'noun', 'verb', 'noun', 'punc', 'noun', 'prep', 'noun', 'adj', 'pron', 'noun', 'noun', 'verb', 'noun', 'noun', 'punc', 'verb', 'noun', 'adj', 'noun', 'adj', 'adj', 'noun', 'noun', 'noun', 'adj', 'punc', 'noun', 'noun', 'noun', 'noun', 'noun', 'adj', 'pron', 'noun', 'adj', 'prep', 'noun', 'punc', 'verb', 'noun_prop', 'noun_prop', 'noun', 'noun', 'noun', 'prep', 'noun', 'noun_prop', 'noun', 'noun_prop', 'punc', 'noun', 'noun_prop', 'adj', 'noun', 'noun', 'noun', 'prep', 'noun', 'adj', 'punc', 'verb', 'noun_prop', 'noun', 'noun', 'adj', 'noun', 'noun_prop', 'punc', 'verb', 'noun', 'adj', 'prep', 'noun', 'noun', 'adj', 'noun', 'verb', 'noun', 'adj', 'punc', 'verb', 'noun', 'noun', 'adj', 'noun', 'pron', 'noun', 'adj', 'punc', 'verb', 'noun', 'noun', 'noun', 'adj', 'noun', 'noun', 'noun', 'adj', 'noun', 'noun', 'punc', 'foreign', 'noun', 'adj', 'noun', 'verb', 'prep', 'prep', 'noun', 'noun', 'punc', 'verb', 'noun', 'noun_prop', 'noun', 'adj', 'adj', 'punc', 'verb', 'noun', 'noun', 'noun', 'noun_prop', 'noun', 'noun', 'noun', 'punc', 'verb', 'noun', 'noun', 'noun', 'noun', 'prep', 'noun', 'noun', 'noun_prop', 'punc', 'verb', 'noun', 'adj', 'noun', 'noun', 'verb', 'noun', 'adj', 'punc', 'verb', 'adj', 'noun', 'no …\n```",
+      "has_code": true
+    },
+    {
+      "lab": "01",
+      "notebook": "01/LAB1_NLP_Part2.ipynb",
+      "section": "**Step 6: Part-of-Speech Frequency Comparison**",
+      "cells": [
+        12,
+        13
+      ],
+      "text": "### **Step 6: Part-of-Speech Frequency Comparison**\n\nFor both corpora:\n\n1. Identify and count the frequency of:\n   - **Nouns**\n   - **Verbs**\n   - **Adjectives**\n2. Print the **top 10 most frequent** ones in each category.\n3. Compare Arabic vs. English results.\n\n**Questions:**\n- Which language shows a higher proportion of nouns vs. verbs (A higher ratio indicates a prevalence of nouns, while a lower ratio suggests a greater proportion of verbs)?\n- Do adjectives appear more frequently in English than Arabic?\n\n<!-- cell 13 | code -->\n```python\nverbs_ar , nouns_ar, adjs_ar = [],[],[]\nfor word,tag in arabic_tagged_words.items():\n  if tag.startswith(\"n\"):\n    nouns_ar.append(word)\n  elif tag.startswith(\"v\"):\n    verbs_ar.append(word)\n  elif tag.startswith(\"a\"):\n    adjs_ar.append(word)\nprint(f\"Number of nouns (Arabic): {len(nouns_ar)}\")\nprint(f\"Number of verbs (Arabic): {len(verbs_ar)}\")\nprint(f\"Number of adjectives (Arabic): {len(adjs_ar)}\")\n\nenglish_tagged_words = pos_tag(english_words)\nverbs_en , nouns_en, adjs_en = [],[],[]\nfor word,tag in english_tagged_words:\n  if tag.startswith(\"N\"):\n   nouns_en.append(word)\n  elif tag.startswith(\"V\"):\n    verbs_en.append(word)\n  elif tag.startswith(\"J\"):\n    adjs_en.append(word)\nprint(f\"Number of nouns (English): {len(nouns_en)}\")\nprint(f\"Number of verbs (English):{len(verbs_en)} \")\nprint(f\"Number of adjectives (English): {len(adjs_en)}\")\n\nprint(f\"Top 10 nouns (Arabic):{collections.Counter(nouns_ar).most_common(10)}\")\nprint(f\"Top 10 verbs (Arabic):{collections.Counter(verbs_ar).most_common(10)}\")\nprint(f\"Top 10 adjectives (Arabic):{collections.Counter(adjs_ar).most_common(10)}\")\n\nprint(f\"Top 10 nouns (English):{collections.Counter(nouns_en).most_common(10)}\")\nprint(f\"Top 10 verbs (English):{collections.Counter(verbs_en).most_common(10)}\")\nprint(f\"Top 10 adjectives (English):{collections.Counter(adjs_en).most_common(10)}\")\n```\n\n**Output:**\n```text\nNumber of nouns (Arabic): 109\nNumber of verbs (Arabic): 21\nNumber of adjectives (Arabic): 34\nNumber of nouns (English): 101\nNumber of verbs (English):47\nNumber of adjectives (English): 28\nTop 10 nouns (Arabic):[('الْحَاسُوبِ', 1), ('دِرَاسَةُ', 1), ('الْحَوْسَبَةِ', 1), ('وَالْأَتْمَتَةِ', 1), ('وَالْمَعْلُومَاتِ', 1), ('خَوَارِزْمِيَّاتُ', 1), ('التَّعَلُّمِ', 1), ('لِتَحْلِيلِ', 1), ('الْبَيَانَاتِ', 1), ('الْأَنْمَاطِ', 1)]\nTop 10 verbs (Arabic):[('عِلْمُ', 1), ('وَتَعَرُّفِ', 1), ('يُمْكِنُهَا', 1), ('يَسْتَخْدِمُ', 1), ('تُوَفِّرُ', 1), ('يَرْبِطُ', 1), ('يُشِيرُ', 1), ('يُمْكِنُ', 1), ('يُتِيحُ', 1), ('يَتَطَلَّبُ', 1)]\nTop 10 adjectives (Arabic):[('الْآلِيِّ', 1), ('أَسَاسِيَّةٌ', 1), ('الِاصْطِنَاعِيِّ', 1), ('الْعَمِيقُ', 1), ('الْعَصَبِيَّةَ', 1), ('مُتَعَدِّدَةَ', 1), ('الْمُعَقَّدَةِ', 1), ('الْمُرْتَبِطَةِ', 1), ('حَاسِمٌ', 1), ('الرَّقْمِيَّةِ', 1)]\nTop 10 nouns (English):[('data', 7), ('AI', 3), ('systems', 3), ('Computer', 2), ('science', 2), ('information', 2), ('learning', 2), ('ML', 2), ('internet', 2), ('computers', 2)]\nTop 10 verbs (English):[('is', 6), ('are', 3), ('computing', 3), ('learning', 3), ('understand', 2), ('labeled', 2), ('create', 1), ('process', 1), ('linked', 1), ('programming', 1)]\nTop 10 adjectives (English):[('complex', 2), ('large', 2), ('essential', 1), ('pattern', 1), ('Artificial', 1), ('utilizes', 1), ('neural', 1), ('multiple', 1), ('fundamental', 1), ('on-demand', 1)]\n```",
+      "has_code": true
+    },
+    {
+      "lab": "01",
+      "notebook": "01/LAB1_NLP_Part2.ipynb",
+      "section": "**Reflection**",
+      "cells": [
+        14
+      ],
+      "text": "### **Reflection**\n\n- How do tokenization and diacritics influence Arabic text analysis?\n- How might these findings guide NLP preprocessing decisions for multilingual systems?",
+      "has_code": false
+    },
+    {
+      "lab": "01",
+      "notebook": "01/LAB1_NLP_Part2.ipynb",
+      "section": "✍️ Exercise 9: Extractive Summarization of Arabic Texts",
+      "cells": [
+        15,
+        16
+      ],
+      "text": "# ✍️ Exercise 9: Extractive Summarization of Arabic Texts\n\n## 🎯 Objective\nIn this exercise, you will build a **basic extractive summarizer** for **Arabic scientific texts**.  \nSentences will be scored according to the frequency of important words — specifically **nouns** and **verbs** — and the highest-scoring sentences will form the summary.  \nThe exercise relies on **NLTK** for sentence segmentation and **Camel Tools** for morphological analysis.\n\n---\n\n## 📚 Corpus: Computer Science Topics\nA small Arabic corpus of **six paragraphs** about various computer-science topics is provided.  \nTreat **each paragraph as a separate document** to be summarized.\n\n<!-- cell 16 | code -->\n```python\nimport nltk\nimport math\nfrom camel_tools.utils.dediac import dediac_ar\nfrom camel_tools.tokenizers.word import simple_word_tokenize\nfrom camel_tools.disambig.mle import MLEDisambiguator\nfrom camel_tools.tagger.default import DefaultTagger\n\n\nprint(\"🐫 Initializing Camel Tools POS Tagger...\")\nmled = MLEDisambiguator.pretrained('calima-msa-r13')\nar_pos_tagger = DefaultTagger(mled, 'pos')\nprint(\"✅ Tagger ready.\")\n\n# --- Provided Corpus ---\ncorpus = \"\"\"\nالذَّكَاءُ الِاصْطِنَاعِيُّ (AI) هُوَ فَرْعٌ مِنْ عُلُومِ الْحَاسُوبِ يُحَاكِي الْقُدُرَاتِ الذِّهْنِيَّةَ الْبَشَرِيَّةَ. يَهْدِفُ إِلَى تَطْوِيرِ أَنْظِمَةٍ قَادِرَةٍ عَلَى التَّعَلُّمِ وَالِاسْتِنْتَاجِ وَاتِّخَاذِ الْقَرَارَاتِ. يَنْقَسِمُ الذَّكَاءُ الِاصْطِنَاعِيُّ إِلَى فِئَتَيْنِ رَئِيسِيَّتَيْنِ: الضَّيِّقُ وَالْعَامُّ. تَتَفَوَّقُ الْأَنْظِمَةُ الضَّيِّقَةُ فِي مَهَامٍّ مُحَدَّدَةٍ، مِثْلَ التَّعَرُّفِ عَلَى الصُّوَرِ. أَمَّا الذَّكَاءُ الْعَامُّ فَيَسْعَى لِمُحَاكَاةِ الْفَهْمِ الْبَشَرِيِّ الشَّامِلِ. تُعَدُّ خَوَارِزْمِيَّاتُ التَّعَلُّمِ الْآلِيِّ أَسَاسَ مُعْظَمِ تَطْبِيقَاتِ الذَّكَاءِ الِاصْطِنَاعِيِّ الْحَدِيثَةِ.\n\nالْأَمْنُ السِّيبْرَانِيُّ هُوَ مَجْمُوعَةُ التَّقْنِيَاتِ وَالْعَمَلِيَّاتِ الْمُصَمَّمَةِ لِحِمَايَةِ الشَّبَكَاتِ وَالْأَجْهِزَةِ مِنَ الْهُجُومَاتِ الرَّقْمِيَّةِ. تَسْتَهْدِفُ هَذِهِ الْهُجُومَاتُ عَادَةً الْوُصُولَ إِلَى الْمَعْلُومَاتِ الْحَسَّاسَةِ أَوْ تَغْيِيرَهَا أَوْ إِتْلَافَهَا. يَعْتَمِدُ الْخُبَرَاءُ عَلَى اسْتِرَاتِيجِيَّاتٍ مُتَعَدِّدَةٍ لِتَأْمِينِ الْبِنْيَةِ التَّحْتِيَّةِ الرَّقْمِيَّةِ. تَتَضَمَّنُ هَذِهِ الِاسْتِرَاتِيجِيَّاتُ تَشْفِيرَ الْبَيَانَاتِ وَاسْتِخْدَامَ جُدُرَانِ الْحِمَايَةِ. يَتَطَلَّبُ الْأَمْنُ الْفَعَّالُ تَوْعِيَةَ الْمُسْتَخْدِمِينَ بِالْمَخَاطِرِ الْمُحْتَمَلَةِ. يُشَكِّلُ التَّصَيُّدُ الِاحْتِيَالِيُّ وَالْبَرْمَجِيَّاتُ الْخَبِيثَةُ أَكْبَرَ التَّهْدِيدَاتِ الْحَالِيَّةِ.\n\nالْحَوْسَبَةُ السَّحَابِيَّةُ (Cloud Computing) هِيَ نَمُوذَجٌ لِتَقْدِيمِ خَدَمَاتِ الْحَوْسَبَةِ عَبْرَ شَبَكَةِ الْإِنْتَرْنِتِ. تُتِيحُ هَذِهِ الْخَدَمَاتُ لِلشَّرِكَاتِ الْوُصُولَ إِلَى مَوَارِدَ مِثْلَ التَّخْزِينِ وَقُوَّةِ الْمُعَالَجَةِ دُونَ الْحَاجَةِ لِإِدَارَةِ بِنْيَةٍ تَحْتِيَّةٍ خَاصَّةٍ. تَنْقَسِمُ الْخَدَمَاتُ السَّحَابِيَّةُ إِلَى ثَلَاثِ فَئَاتٍ: الْبِنْيَةُ التَّحْتِيَّةُ كَخِدْمَةٍ (IaaS)، وَالْمِنَصَّةُ كَخِدْمَةٍ (PaaS)، وَالْبَرْمَجِيَّاتُ كَخِدْمَةٍ (SaaS). يُوَفِّرُ هَذَا النَّمُوذَجُ مَرُونَةً كَبِيرَةً وَيُقَلِّلُ مِنَ التَّكَالِيفِ التَّشْغِيلِيَّةِ. تَعْتَمِدُ الشَّرِكَاتُ الْكُبْرَى مِثْلُ أَمَازُونَ وَمَايْكْرُوسُوفْتَ عَلَى تَقْدِيمِ هَذِهِ الْحُلُولِ.\n\nعِلْمُ الْبَيَانَاتِ هُوَ مَجَالٌ مُتَعَدِّدُ التَّخَصُّصَاتِ يَدْمِجُ بَيْنَ الْإِحْصَاءِ وَعُلُومِ الْحَاسُوبِ لِاسْتِخْرَاجِ الرُّؤَى مِنْ مَجْمُوعَاتِ الْبَيَانَاتِ الْكَبِيرَةِ. يَقُومُ عُلَمَاءُ الْبَيَانَاتِ بِتَحْلِيلِ الْبَيَانَاتِ لِتَحْدِيدِ الْأَنْمَاطِ وَالتَّنَبُّؤِ بِالْأَحْدَاثِ الْمُسْتَقْبَلِيَّةِ. تَتَضَمَّنُ دَوْرَةُ حَيَاةِ مَشْرُوعِ عِلْمِ الْبَيَانَاتِ جَمْعَ الْبَيَانَاتِ وَتَنْظِيفَهَا وَتَحْلِيلَهَا. تُسْتَخْدَمُ لُغَاتُ بَرْمَجَةٍ مِثْلُ بَايْثُونَ وَآر (R) بِشَكْلٍ وَاسِعٍ فِي هَذَا الْمَجَالِ. تُسَاهِمُ نَمَاذِجُ التَّعَلُّمِ الْآلِيِّ فِي بِنَاءِ أَنْظِمَةٍ تَنْبُؤِيَّةٍ دَقِيقَةٍ. يُسَاعِدُ هَذَا الْعِلْمُ الشَّرِكَاتِ عَلَى اتِّخَاذِ قَرَارَاتٍ أَفْضَلَ.\n\nتِقْنِيَةُ الْبُلُوكْتِشَيْن (Blockchain) هِيَ سِجِلُّ مُعَامَلَاتٍ رَقْمِيٌّ مُوَزَّعٌ وَلَامَرْكَزِيٌّ. تُعْرَفُ هَذِهِ التِّقْنِيَةُ بِدَوْرِهَا الْأَسَاسِيِّ فِي الْعُمْلَاتِ الْمُشَفَّرَةِ مِثْلِ الْبِتْكُويْن. تَتَكَوَّنُ سِلْسِلَةُ الْكُتَلِ مِنْ كُتَلٍ مُتَرَابِطَةٍ، كُلُّ كُتْلَةٍ تَحْتَوِي عَلَى طَابَعٍ زَمَنِيٍّ وَبَيَانَاتِ الْمُعَامَلَاتِ. يَجْعَلُ التَّشْفِيرُ وَالطَّبِيعَةُ الْمُوَزَّعَةُ مِنَ الصَّعْبِ جِدًّا تَغْيِيرَ الْبَيَانَاتِ الْمُسَجَّلَةِ. تُوَفِّرُ الْبُلُوكْتِشَيْنُ الشَّفَافِيَّةَ وَالْأَمَانَ فِي الْعَدِيدِ مِنَ التَّطْبِيقَاتِ. يُمْكِنُ اسْتِخْدَامُهَا فِي سَلَاسِلِ التَّوْرِيدِ وَالتَّصْوِيتِ الْإِلِكْتُرُونِيِّ وَالْعُقُودِ الذَّكِيَّةِ.\n\nالْحَوْسَبَةُ الْكَمِّيَّةُ هِيَ نَوْعٌ جَدِيدٌ مِنَ الْحَوْسَبَةِ يَعْتَمِدُ عَلَى مَبَادِئِ مِيكَانِيكَا الْكَمِّ. تَسْتَخْدِمُ الْحَوَاسِيبُ الْكَمِّيَّةُ \"الْكُيُوبِت\" (qubit) لِتَمْثِيلِ الْمَعْلُومَاتِ، بِخِلَافِ \"الْبِتِّ\" الثُّنَائِيِّ فِي الْحَوْسَبَةِ التَّقْلِيدِيَّةِ. يُمْكِنُ لِلْكُيُوبِت أَنْ يَكُونَ فِي حَالَاتٍ مُتَعَدِّدَةٍ فِي وَقْتٍ وَاحِدٍ بِفَضْلِ ظَاهِرَةِ التَّرَاكُبِ. تُتِيحُ هَذِهِ الْقُدْرَةُ لِلْحَوَاسِيبِ الْكَمِّيَّةِ حَلَّ بَعْضِ الْمَسَائِلِ الْمُعَقَّدَةِ بِسُرْعَةٍ تَفُوقُ الْحَوَاسِيبَ الْكَلاسِيكِيَّةَ. تَشْمَلُ تَطْبِيقَاتُهَا الْمُحْتَمَلَةُ تَطْوِيرَ الْأَدْوِيَةِ وَاكْتِشَافَ الْمَوَادِّ الْجَدِيدَةِ. لَا تَزَالُ هَذِهِ التِّقْنِيَةُ فِي مَرَاحِلِهَا الْأُولَى مِنَ التَّطْوِيرِ.\n\"\"\"\n```\n\n**Output:**\n```text\n🐫 Initializing Camel Tools POS Tagger...\n✅ Tagger ready.\n```",
+      "has_code": true
+    },
+    {
+      "lab": "01",
+      "notebook": "01/LAB1_NLP_Part2.ipynb",
+      "section": "🧩 Step 1: Load and Segment Documents",
+      "cells": [
+        17,
+        18
+      ],
+      "text": "## 🧩 Step 1: Load and Segment Documents\n1. Load the Arabic corpus.  \n2. Split it into **six documents** (one per paragraph).  \n3. For each document, use sentence segmentation to divide the text into sentences.  \n4. **Print the number of sentences** found in the **first document**.\n\n<!-- cell 18 | code -->\n```python\nsplitted_corpus = corpus.split(\"\\n\\n\")\nprint(f\"number of documents after split: {len(splitted_corpus)}\")\nsentences = []\nfor paragraph in splitted_corpus:\n  sentences.append(sent_tokenize(paragraph))\nprint(f\"number of sentences in the first document: {len(sentences[0])}\")\n```\n\n**Output:**\n```text\nnumber of documents after split: 6\nnumber of sentences in the first document: 6\n```",
+      "has_code": true
+    },
+    {
+      "lab": "01",
+      "notebook": "01/LAB1_NLP_Part2.ipynb",
+      "section": "⚙️ Step 2: Preprocessing and Feature Extraction",
+      "cells": [
+        19,
+        20
+      ],
+      "text": "---\n\n## ⚙️ Step 2: Preprocessing and Feature Extraction\nFor every document:\n\n1. **Remove diacritics** from the full text.  \n2. **Tokenize** the dediacritized text into words.  \n3. Apply **part-of-speech tagging** using Camel Tools.  \n4. Identify all unique **nouns** (`noun`, `noun_prop`) and **verbs** (`verb`).  \n5. Combine these into a single **set** representing the document’s important words.\n\n**Question:**  \nHow many unique nouns and verbs are found in the **first document** (on Artificial Intelligence)?\n\n<!-- cell 20 | code -->\n```python\n# remove diacs, tokenize\nparagraph_tokens = []\nfor paragraph in splitted_corpus:\n    paragraph = dediac_ar(paragraph)\n    paragraph_tokens.append(simple_word_tokenize(paragraph))\n\n# POS Tagging\nparagraph_tags = []\nfor paragraph in paragraph_tokens:\n    paragraph_tags.append(ar_pos_tagger.tag(paragraph))\n\nparagraph_tokens_tagged = []\nfor i in range(len(paragraph_tokens)):\n    current_paragraph = []\n    for word,tag in zip(paragraph_tokens[i],paragraph_tags[i]):\n        current_paragraph.append((word,tag))\n    paragraph_tokens_tagged.append(current_paragraph)\n\n# find unique nouns and verbs\ndef get_unique_nouns_and_verbs(paragraph):\n  nouns = set()\n  verbs = set()\n  for word,tag in paragraph:\n    if tag.startswith(\"n\"):\n      nouns.add(word)\n    elif tag.startswith(\"v\"):\n      verbs.add(word)\n  return (nouns,verbs)\nimportant_words = set()\nfor i in range(len(splitted_corpus)):\n  nouns,verbs = get_unique_nouns_and_verbs(paragraph_tokens_tagged[i])\n  important_words.update(nouns)\n  important_words.update(verbs)\n\nprint(important_words)\n```\n\n**Output:**\n```text\n{'لحماية', 'يدمج', 'تغيير', 'بخلاف', 'تفوق', 'لتقديم', 'التشفير', 'علماء', 'برمجة', 'المعاملات', 'التطبيقات', 'يجعل', 'الحاسوب', 'البنية', 'الأنماط', 'وتحليلها', 'أساس', 'والأجهزة', 'التخصصات', 'بدورها', 'الكبرى', 'حالات', 'والأمان', 'يمكن', 'يوفر', 'شبكة', 'بفضل', 'مجموعات', 'بنية', 'والاستنتاج', 'مجموعة', 'الأدوية', 'تتفوق', 'بين', 'والطبيعة', 'تشمل', 'مهام', 'التخزين', 'ومايكروسوفت', 'الذهنية', 'الخدمات', 'دقيقة', 'للشركات', 'وآر', 'التطوير', 'بناء', 'تعتمد', 'فئات', 'لاستخراج', 'تعرف', 'الأنظمة', 'بشكل', 'فئتين', 'فرع', 'سلسلة', 'واكتشاف', 'كتل', 'الحلول', 'نماذج', 'والتنبؤ', 'العلم', 'الخبراء', 'عادة', 'وقت', 'الكمية', 'بتحليل', 'جدران', 'مرونة', 'التعرف', 'خدمات', 'تتيح', 'الحماية', 'حياة', 'يحاكي', 'أمازون', 'الحاجة', 'يساعد', 'الكم', 'الأمن', 'الذكاء', 'يعتمد', 'السحابية', 'تطوير', 'يهدف', 'كخدمة', 'مشروع', 'جدا', 'لمحاكاة', 'تطبيقات', 'وبيانات', 'الهجومات', 'الوصول', 'الصور', 'المعالجة', 'والعمليات', 'والمنصة', 'البلوكتشين', 'مبادئ', 'يقوم', 'سجل', 'السيبراني', 'اتخاذ', 'دون', 'توفر', 'الفهم', 'استخدامها', 'كتلة', 'واحد', 'القدرة', 'لإدارة', 'الإحصاء', 'بالمخاطر', 'تغييرها', 'المشفرة', 'تعد', 'حل', 'التكاليف', 'المعلومات', 'معظم', 'المستخدمين', 'التهديدات', 'والتصويت', 'ظاهرة', 'علم', 'الكتل', 'الحوسبة', 'والعقود', 'تشفير', 'ميكانيكا', 'والبرمجيات', 'تطبيقاتها', 'القرارات', 'للحواسيب', 'عبر', 'نوع', 'يشكل', 'وتنظيفها', 'موارد', 'بعض', 'المسائل', 'دورة', 'يتطلب', 'توعية', 'أنظمة', 'وقوة', 'العملات', 'الكيوبت', 'تزال', 'التصيد', 'سلاسل', 'التعلم', 'إتلافها', 'واتخاذ',  …\n```",
+      "has_code": true
+    },
+    {
+      "lab": "01",
+      "notebook": "01/LAB1_NLP_Part2.ipynb",
+      "section": "🧮 Step 3: Sentence Scoring",
+      "cells": [
+        21,
+        22
+      ],
+      "text": "## 🧮 Step 3: Sentence Scoring\nFor each sentence in a document:\n\n1. Preprocess the sentence (remove diacritics and tokenize).  \n2. Count how many of the document’s important nouns and verbs occur in the sentence.  \n3. Assign a **score** equal to that count.  \n   - A higher score → the sentence is more central to the document’s theme.\n\n**Question:**  \nFor the **first document**, list each sentence alongside its computed score.\n\n<!-- cell 22 | code -->\n```python\nall_sentences_scored = []\n\nfor doc_idx, paragraph in enumerate(splitted_corpus):\n  doc_sentences = sent_tokenize(paragraph)\n  for sent_idx , sentence in enumerate(doc_sentences):\n    sentence = dediac_ar(sentence)\n    sentence_tokens = simple_word_tokenize(sentence)\n    score = sum([1 for word in sentence_tokens if word in important_words])\n    all_sentences_scored.append((doc_idx,sent_idx,sentence,score))\n    #only print first doc\n    if doc_idx == 0:\n      print(f\"Sentence {sent_idx} score : {score}\")\n```\n\n**Output:**\n```text\nSentence 0 score : 7\nSentence 1 score : 7\nSentence 2 score : 4\nSentence 3 score : 6\nSentence 4 score : 4\nSentence 5 score : 7\n```",
+      "has_code": true
+    },
+    {
+      "lab": "01",
+      "notebook": "01/LAB1_NLP_Part2.ipynb",
+      "section": "📝 Step 4: Summary Generation",
+      "cells": [
+        23,
+        24
+      ],
+      "text": "---\n\n## 📝 Step 4: Summary Generation\n1. Choose a **summary percentage** (e.g., 40%).  \n2. For each document:  \n   - Compute the number of sentences to include:  \n     ⌈ *number of sentences × summary percentage* ⌉  \n     Example: 8 sentences × 0.40 = 3.2 → keep 4 sentences.  \n   - Rank all sentences by score (highest → lowest).  \n   - Select the top-ranked sentences.  \n   - **Preserve their original order** when forming the summary.  \n3. For the **first two documents**, display both the **original text** and the **generated summary** for comparison.\n\n---\n\n<!-- cell 24 | code -->\n```python\npercent = 0.4\nnum_sentences = []\nfor doc_idx, paragraph in enumerate(splitted_corpus):\n num_sentences.append(int(percent * len(sent_tokenize(paragraph))))\n\nall_sentences_sorted= sorted(all_sentences_scored, key=lambda x: x[3], reverse=True)\n\ntop_ranks = [[] for _ in range(len(splitted_corpus))]\nsummaries = [\"\" for _ in range(len(splitted_corpus))]\nfor doc_idx, sent_idx, sentence, score in all_sentences_sorted:\n    if len(top_ranks[doc_idx]) < num_sentences[doc_idx]:\n        top_ranks[doc_idx].append((doc_idx, sent_idx, sentence, score))\n\nfor doc_idx in range(len(splitted_corpus)):\n    # Sort selected sentences by their original order\n    top_sentences_sorted = sorted(top_ranks[doc_idx], key=lambda x: x[1])\n    # Extract just the sentence text\n    sentence_texts = [sent[2] for sent in top_sentences_sorted]\n    # Join into summary\n    summaries[doc_idx] = \" \".join(sentence_texts)\n\nprint(f\"Original Text: {splitted_corpus[0]}\")\nprint(f\"Summary: {summaries[0]}\")\n```\n\n**Output:**\n```text\nOriginal Text:\nالذَّكَاءُ الِاصْطِنَاعِيُّ (AI) هُوَ فَرْعٌ مِنْ عُلُومِ الْحَاسُوبِ يُحَاكِي الْقُدُرَاتِ الذِّهْنِيَّةَ الْبَشَرِيَّةَ. يَهْدِفُ إِلَى تَطْوِيرِ أَنْظِمَةٍ قَادِرَةٍ عَلَى التَّعَلُّمِ وَالِاسْتِنْتَاجِ وَاتِّخَاذِ الْقَرَارَاتِ. يَنْقَسِمُ الذَّكَاءُ الِاصْطِنَاعِيُّ إِلَى فِئَتَيْنِ رَئِيسِيَّتَيْنِ: الضَّيِّقُ وَالْعَامُّ. تَتَفَوَّقُ الْأَنْظِمَةُ الضَّيِّقَةُ فِي مَهَامٍّ مُحَدَّدَةٍ، مِثْلَ التَّعَرُّفِ عَلَى الصُّوَرِ. أَمَّا الذَّكَاءُ الْعَامُّ فَيَسْعَى لِمُحَاكَاةِ الْفَهْمِ الْبَشَرِيِّ الشَّامِلِ. تُعَدُّ خَوَارِزْمِيَّاتُ التَّعَلُّمِ الْآلِيِّ أَسَاسَ مُعْظَمِ تَطْبِيقَاتِ الذَّكَاءِ الِاصْطِنَاعِيِّ الْحَدِيثَةِ.\nSummary:\nالذكاء الاصطناعي (AI) هو فرع من علوم الحاسوب يحاكي القدرات الذهنية البشرية. يهدف إلى تطوير أنظمة قادرة على التعلم والاستنتاج واتخاذ القرارات.\n```",
+      "has_code": true
+    },
+    {
+      "lab": "01",
+      "notebook": "01/LAB1_NLP_Part2.ipynb",
+      "section": "💭 Reflection",
+      "cells": [
+        25
+      ],
+      "text": "## 💭 Reflection\n- What are the **main limitations** of this frequency-based approach to summarization?  \n- How might you **improve** the sentence-scoring method to achieve higher-quality summaries?",
+      "has_code": false
+    }
+  ]
+}

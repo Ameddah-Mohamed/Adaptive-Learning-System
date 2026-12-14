@@ -1,0 +1,936 @@
+From c9fcb867bbcd84a9b9160676f7217125812e3f99 Mon Sep 17 00:00:00 2001
+From: Houber <beradai.houssameddine@gmail.com>
+Date: Wed, 2 Dec 2026 17:53:11 +0100
+Subject: [PATCH 02/15] feat: implement and validate QLoRA fine-tuning pipeline
+
+---
+ .gitignore                                    |  15 ++
+ README.md                                     |   4 +-
+ data/sft/pilot_train.jsonl                    |  32 +++
+ data/sft/pilot_val.jsonl                      |   8 +
+ docs/QLORA_KAGGLE_GUIDE.md                    |  31 +++
+ docs/QLORA_PILOT_REPORT.md                    |  46 ++++
+ docs/experiments/qlora_pilot/comparison.json  |  14 +
+ docs/experiments/qlora_pilot/metrics.json     |  58 +++++
+ .../experiments/qlora_pilot/verification.json |   4 +
+ notebooks/qlora_smoke_test.ipynb              | 116 +++++++++
+ requirements-kaggle.txt                       |  11 +
+ src/models/compare_lora.py                    |  31 +++
+ src/models/train_lora.py                      | 240 ++++++++++++++++--
+ src/models/verify_lora.py                     |  71 ++++++
+ tests/test_train_lora.py                      | 112 ++++++++
+ 15 files changed, 771 insertions(+), 22 deletions(-)
+ create mode 100644 data/sft/pilot_train.jsonl
+ create mode 100644 data/sft/pilot_val.jsonl
+ create mode 100644 docs/QLORA_KAGGLE_GUIDE.md
+ create mode 100644 docs/QLORA_PILOT_REPORT.md
+ create mode 100644 docs/experiments/qlora_pilot/comparison.json
+ create mode 100644 docs/experiments/qlora_pilot/metrics.json
+ create mode 100644 docs/experiments/qlora_pilot/verification.json
+ create mode 100644 notebooks/qlora_smoke_test.ipynb
+ create mode 100644 requirements-kaggle.txt
+ create mode 100644 src/models/compare_lora.py
+ create mode 100644 src/models/verify_lora.py
+ create mode 100644 tests/test_train_lora.py
+
+diff --git a/.gitignore b/.gitignore
+index 9aba5a8..07e4fe1 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -59,3 +59,18 @@ data/test_chroma/
+ data/chroma_db/
+ *.db
+ data/*.db
++/outputs/
++*.zip
++/.qlora-venv/
++/.cache/
++/checkpoint-*/
++training_args.bin
++adapter_config.json
++tokenizer.json
++vocab.json
++merges.txt
++*.tmp
++*.safetensors
++*.gguf
++adapter_model.bin
++pytorch_model*.bin
+diff --git a/README.md b/README.md
+index fe50925..41a890c 100644
+--- a/README.md
++++ b/README.md
+@@ -95,9 +95,7 @@ ollama pull qwen3.5:latest
+ 
+ ### 2. Fine-Tuning Base Model
+ 
+-For local LoRA fine-tuning (`src/models/train_lora.py`):
+-- **Base model:** `Qwen/Qwen2.5-3B-Instruct`
+-- Downloaded automatically via the Hugging Face `transformers` library during training execution.
++The training script downloads the pinned `Qwen/Qwen2.5-3B-Instruct` base model from Hugging Face and trains a QLoRA adapter on one CUDA GPU. See the [Kaggle guide](docs/QLORA_KAGGLE_GUIDE.md) to run the pilot and the [pilot report](docs/QLORA_PILOT_REPORT.md) for the recorded results.
+ 
+ ---
+ 
+diff --git a/data/sft/pilot_train.jsonl b/data/sft/pilot_train.jsonl
+new file mode 100644
+index 0000000..b423e1f
+--- /dev/null
++++ b/data/sft/pilot_train.jsonl
+@@ -0,0 +1,32 @@
++{"id":"EX-SMOOTH-08","category":"exercise_bank","topic":"Singleton Laplace Smoothing","messages":[{"role":"system","content":"You are the Specialized AI Tutor for the ENSIA Natural Language Processing course. You provide rigorous mathematical derivations, explain code debugging with PyTorch tensor shapes, and grade submissions against marking rubrics."},{"role":"user","content":"Topic: Singleton Laplace Smoothing (intermediate)\n\nIn a language model with vocabulary size |V| = 5000, word w appears 1 times following context c which occurred 10 times. Compute the smoothed probability P(w|c) using Add-k smoothing with k = 1.0.\nA. 0.000599\nB. 0.000200\nC. 0.000399\nD. 0.100000"},{"role":"assistant","content":"**Correct Answer:** C\n\n**Step-by-Step Explanation:**\nFormula: $$P_{k}(w|c) = \\frac{C(c, w) + k}{C(c) + k|V|}$$\n$$P = \\frac{1 + 1.0}{10 + (1.0 \\times 5000)} = \\frac{2.0}{5010.0} \\approx 0.000399$$."}]}
++{"id":"EX-SGNS-OBJ-03","category":"exercise_bank","topic":"Word2Vec Skip-Gram Negative Sampling Objective","messages":[{"role":"system","content":"You are the Specialized AI Tutor for the ENSIA Natural Language Processing course. You provide rigorous mathematical derivations, explain code debugging with PyTorch tensor shapes, and grade submissions against marking rubrics."},{"role":"user","content":"Topic: Word2Vec Skip-Gram Negative Sampling Objective (intermediate)\n\nIn Word2Vec SGNS, center word c and positive context word w produce dot product u_w^T v_c = 3.0. Two negative sample words n1, n2 produce dot products u_n1^T v_c = -2.0 and u_n2^T v_c = -2.5. Calculate the SGNS loss L = -log(sigma(u_w^T v_c)) - sum log(sigma(-u_ni^T v_c)).\nA. 0.2544\nB. 0.1781\nC. 0.3562\nD. 0.0486"},{"role":"assistant","content":"**Correct Answer:** A\n\n**Step-by-Step Explanation:**\n$$\\sigma(3.0) = 0.9526 \\implies -\\ln(0.9526) = 0.0486$$\nNegative terms: $\\sigma(2.0) = 0.8808$ and $\\sigma(2.5) = 0.9241$.\n$$\\text{Total SGNS Loss} = 0.2544$$."}]}
++{"id":"EX-ED-09","category":"exercise_bank","topic":"Edit Distance: Parsing to Passing","messages":[{"role":"system","content":"You are the Specialized AI Tutor for the ENSIA Natural Language Processing course. You provide rigorous mathematical derivations, explain code debugging with PyTorch tensor shapes, and grade submissions against marking rubrics."},{"role":"user","content":"Topic: Edit Distance: Parsing to Passing (intermediate)\n\nUsing the dynamic programming Levenshtein algorithm with costs: Insertion=1, Deletion=1, Substitution=2, compute the minimum edit distance between source string 'parsing' (length 7) and target string 'passing' (length 7).\nA. 4\nB. 3\nC. 1\nD. 2"},{"role":"assistant","content":"**Correct Answer:** D\n\n**Step-by-Step Explanation:**\nUsing the recurrence $D[i,j] = \\min(D[i-1,j]+1, D[i,j-1]+1, D[i-1,j-1]+(\\text{sub if } s_1[i] \\ne s_2[j]))$, the bottom-right cell $D[7,7]$ evaluates exactly to 2."}]}
++{"id":"EX-QUIZ1-Q12","category":"exercise_bank","topic":"Classification Metrics & Confusion Matrix","messages":[{"role":"system","content":"You are the Specialized AI Tutor for the ENSIA Natural Language Processing course. You provide rigorous mathematical derivations, explain code debugging with PyTorch tensor shapes, and grade submissions against marking rubrics."},{"role":"user","content":"Topic: Classification Metrics & Confusion Matrix (intermediate)\n\nIn a multi-class classification problem, the following confusion matrix is given:\nPredicted A Predicted B Predicted C\nActual A 50 2 1\nActual B 5 45 5\nActual C 0 3 47\nWhat is the micro-averaged precision for this model? (Select the closest number to the result.)\nA. 0.857\nB. 0.899\nC. 0.912\nD. 0.940"},{"role":"assistant","content":"**Correct Answer:** B\n\n**Step-by-Step Explanation:**\n True Positives (TP) = 50 + 45 + 47 = 142\n False Positives (FP) = 5 + 5 + 6 = 16\n Micro-averaged Precision = TP / (TP + FP) = 142 / (142 + 16) = 142 / 158 = 0.899."}]}
++{"id":"EX-BM25-02","category":"exercise_bank","topic":"BM25 Document Scoring Calculation","messages":[{"role":"system","content":"You are the Specialized AI Tutor for the ENSIA Natural Language Processing course. You provide rigorous mathematical derivations, explain code debugging with PyTorch tensor shapes, and grade submissions against marking rubrics."},{"role":"user","content":"Topic: BM25 Document Scoring Calculation (advanced)\n\nIn an IR system with N = 5000 documents, a query term t has document frequency DF = 100. Document D has length |D| = 80 words (average collection length avgdl = 100), and term t appears TF = 3 times. Using standard BM25 parameters k1 = 1.2, b = 0.75, calculate the BM25 score of document D for term t.\nA. 3.9072\nB. 4.4904\nC. 8.9808\nD. 6.4149"},{"role":"assistant","content":"**Correct Answer:** D\n\n**Step-by-Step Explanation:**\n$$\\text{IDF}(t) = \\ln\\left(\\frac{5000 - 100 + 0.5}{100 + 0.5} + 1\\right) = 3.9072$$\n$$\\text{TF component} = \\frac{3 \\times (1.2 + 1)}{3 + 1.2(1 - 0.75 + 0.75 \\times \\frac{80}{100})} = 1.6418$$\n$$\\text{BM25} = \\text{IDF} \\times \\text{TF component} = 6.4149$$."}]}
++{"id":"EX-MHA-PARAM-01","category":"exercise_bank","topic":"Transformer Multi-Head Attention Parameters","messages":[{"role":"system","content":"You are the Specialized AI Tutor for the ENSIA Natural Language Processing course. You provide rigorous mathematical derivations, explain code debugging with PyTorch tensor shapes, and grade submissions against marking rubrics."},{"role":"user","content":"Topic: Transformer Multi-Head Attention Parameters (intermediate)\n\nCalculate the total number of trainable parameters (including biases) in a Multi-Head Attention layer with model dimension d_model = 512, number of heads h = 8, and head dimension d_k = d_v = 64.\nA. 1,048,576 (no biases)\nB. 1,050,624 (1.05M)\nC. 787,968\nD. 1,575,936"},{"role":"assistant","content":"**Correct Answer:** B\n\n**Step-by-Step Explanation:**\nThe Multi-Head Attention module contains 4 linear projection matrices:\n- $W_Q, W_K, W_V$: Each matrix has shape $(512 \\times 512)$ plus $512$ bias terms.\n- Output projection $W_O$: Shape $(512 \\times 512)$ plus $512$ bias terms.\n$$\\text{Total Parameters} = 3 \\times (512 \\times 512 + 512) + (512 \\times 512 + 512) = 1,050,624$$."}]}
++{"id":"EX-BEAM-04","category":"exercise_bank","topic":"Beam Search Hypothesis Scoring with Length Penalty","messages":[{"role":"system","content":"You are the Specialized AI Tutor for the ENSIA Natural Language Processing course. You provide rigorous mathematical derivations, explain code debugging with PyTorch tensor shapes, and grade submissions against marking rubrics."},{"role":"user","content":"Topic: Beam Search Hypothesis Scoring with Length Penalty (intermediate)\n\nA candidate translation sequence of length L = 3 has token log-probabilities [-0.2, -0.3, -0.4] (sum = -0.90). Using Google NMT length penalty $LP(L) = ((5 + L) / 6)^\\alpha$ with alpha = 0.6, calculate the normalized beam score.\nA. -0.7573\nB. -0.9000\nC. -1.1360\nD. -0.3000"},{"role":"assistant","content":"**Correct Answer:** A\n\n**Step-by-Step Explanation:**\n$$\\text{Length Penalty} = \\left(\\frac{5 + 3}{6}\\right)^{0.6} = 1.1884$$\n$$\\text{Score} = \\frac{\\sum \\ln P(w_i)}{\\text{LP}(L)} = \\frac{-0.90}{1.1884} = -0.7573$$."}]}
++{"id":"EX-QUIZ1-Q04","category":"exercise_bank","topic":"Language Modeling & Perplexity","messages":[{"role":"system","content":"You are the Specialized AI Tutor for the ENSIA Natural Language Processing course. You provide rigorous mathematical derivations, explain code debugging with PyTorch tensor shapes, and grade submissions against marking rubrics."},{"role":"user","content":"Topic: Language Modeling & Perplexity (intermediate)\n\nGiven a language model that predicts a sequence of words with a combined probability of\n0.001, and the sequence consists of 5 words, what is the perplexity of this model? (Select the closest\ninteger to the actual perplexity.)\nA. 2\nB. 8\nC. 4\nD. 12"},{"role":"assistant","content":"**Correct Answer:** C\n\n**Step-by-Step Explanation:**\nFor a sequence of $N$ words with probability $P$, perplexity is $P^{-1/N}$. Here, $(0.001)^{-1/5} = 10^{3/5} \\approx 3.98$, so the closest integer is 4."}]}
++{"id":"EX-HMM-VIT-14","category":"exercise_bank","topic":"HMM POS Tagging & Viterbi Trellis Path","messages":[{"role":"system","content":"You are the Specialized AI Tutor for the ENSIA Natural Language Processing course. You provide rigorous mathematical derivations, explain code debugging with PyTorch tensor shapes, and grade submissions against marking rubrics."},{"role":"user","content":"Topic: HMM POS Tagging & Viterbi Trellis Path (intermediate)\n\nIn an HMM Part-of-Speech tagger, state S1 has previous trellis score v_{t-1}(S1) = 0.55. Transition probability a_{11} = 0.45, and emission probability b_1(o_t) = 0.6. Assuming transition from S2 gives a strictly smaller product, calculate the updated trellis value v_t(S1).\nA. 0.07425\nB. 0.14850\nC. 0.22275\nD. 0.24750"},{"role":"assistant","content":"**Correct Answer:** B\n\n**Step-by-Step Explanation:**\nViterbi recurrence: $$v_t(j) = \\max_i (v_{t-1}(i) a_{ij}) b_j(o_t)$$\n$$v_t(S1) = (0.55 \\times 0.45) \\times 0.6 = 0.14850$$."}]}
++{"id":"EX-AMB-CAT-05","category":"exercise_bank","topic":"Prepositional Phrase Attachment Ambiguity","messages":[{"role":"system","content":"You are the Specialized AI Tutor for the ENSIA Natural Language Processing course. You provide rigorous mathematical derivations, explain code debugging with PyTorch tensor shapes, and grade submissions against marking rubrics."},{"role":"user","content":"Topic: Prepositional Phrase Attachment Ambiguity (intermediate)\n\nIn syntactic constituency parsing of a sentence containing n = 5 prepositional phrases (PPs), how many distinct structural parse trees are theoretically possible due to attachment ambiguity (Catalan number C_5)?\nA. 47\nB. 32\nC. 120\nD. 42"},{"role":"assistant","content":"**Correct Answer:** D\n\n**Step-by-Step Explanation:**\nPP attachment ambiguities grow according to the Catalan numbers:\n$$C_n = \\frac{1}{n+1} \\binom{2n}{n} = \\frac{1}{5+1} \\binom{10}{5} = 42$$."}]}
++{"id":"EX-ZIPF-15","category":"exercise_bank","topic":"Zipf's Law Word Frequency Distribution","messages":[{"role":"system","content":"You are the Specialized AI Tutor for the ENSIA Natural Language Processing course. You provide rigorous mathematical derivations, explain code debugging with PyTorch tensor shapes, and grade submissions against marking rubrics."},{"role":"user","content":"Topic: Zipf's Law Word Frequency Distribution (intermediate)\n\nIn a natural language corpus governed by Zipf's Law f(r) = C / r, the most frequent word (rank r = 1) has frequency C = 60,000. What is the expected frequency of the word at rank r = 12?\nA. 5,000\nB. 3,500\nC. 7,500\nD. 416"},{"role":"assistant","content":"**Correct Answer:** A\n\n**Step-by-Step Explanation:**\nZipf's law states that frequency is inversely proportional to rank: $$f(r) = \\frac{C}{r}$$\n$$f(12) = \\frac{60,000}{12} = 5,000$$."}]}
++{"id":"EX-CALC-PERP-04","category":"exercise_bank","topic":"Language Modeling & Perplexity","messages":[{"role":"system","content":"You are the Specialized AI Tutor for the ENSIA Natural Language Processing course. You provide rigorous mathematical derivations, explain code debugging with PyTorch tensor shapes, and grade submissions against marking rubrics."},{"role":"user","content":"Topic: Language Modeling & Perplexity (intermediate)\n\nA language model predicts sequence of 6 words with combined probability P = 6.4e-5. Calculate the perplexity PP(W) of the model.\nA. 7.5\nB. 2.5\nC. 5.0\nD. 10.0"},{"role":"assistant","content":"**Correct Answer:** C\n\n**Step-by-Step Explanation:**\nPerplexity formula: $$PP(W) = P(W)^{-1/N}$$\nGiven $P = 6.4e-05$ and $N = 6$:\n$$PP(W) = (6.4e-05)^{-1/6} = (6.4e-05)^{-0.1667} \\approx 5.0$$\nTherefore, the perplexity is 5.0."}]}
++{"id":"EX-LR-04","category":"exercise_bank","topic":"Logistic Regression & Binary Cross-Entropy","messages":[{"role":"system","content":"You are the Specialized AI Tutor for the ENSIA Natural Language Processing course. You provide rigorous mathematical derivations, explain code debugging with PyTorch tensor shapes, and grade submissions against marking rubrics."},{"role":"user","content":"Topic: Logistic Regression & Binary Cross-Entropy (intermediate)\n\nFor input features x = (-1.0, 2.0), weights w = (0.8, 0.4), and bias b = -0.5, calculate the predicted probability y_hat = sigma(w^T x + b) and the binary cross-entropy loss for true label y = 0.\nA. y_hat = 0.3775, Loss = 0.4741\nB. y_hat = 0.3775, Loss = 0.7111\nC. y_hat = 0.6225, Loss = 0.4741\nD. y_hat = 0.3775, Loss = 0.2370"},{"role":"assistant","content":"**Correct Answer:** A\n\n**Step-by-Step Explanation:**\n$$z = (0.8 \\times -1.0) + (0.4 \\times 2.0) + -0.5 = -0.5000$$\n$$\\hat{y} = \\sigma(z) = \\frac{1}{1 + e^{0.5000}} = 0.3775$$\n$$\\mathcal{L} = -[y \\ln \\hat{y} + (1-y) \\ln (1 - \\hat{y})] = 0.4741$$."}]}
++{"id":"EX-KVCACHE-03","category":"exercise_bank","topic":"Transformer KV-Cache Memory Footprint","messages":[{"role":"system","content":"You are the Specialized AI Tutor for the ENSIA Natural Language Processing course. You provide rigorous mathematical derivations, explain code debugging with PyTorch tensor shapes, and grade submissions against marking rubrics."},{"role":"user","content":"Topic: Transformer KV-Cache Memory Footprint (advanced)\n\nIn autoregressive generation for a batch of size B = 1, context length L = 8192 tokens, num_layers = 40, num_heads = 40, head_dim = 128, using 16-bit precision (2 bytes/param). Calculate the total memory (in MiB) occupied by the Key-Value (KV) cache.\nA. 12800.00 MiB\nB. 3200.00 MiB (Key only)\nC. 6400.00 MiB\nD. 10.00 GiB"},{"role":"assistant","content":"**Correct Answer:** C\n\n**Step-by-Step Explanation:**\nThe KV cache stores both Keys and Values across all $N_{\\text{layers}}$ layers:\n$$\\text{Memory} = 2 \\times N_{\\text{layers}} \\times N_{\\text{heads}} \\times L \\times d_k \\times \\text{precision}$$\n$$\\text{Memory} = 2 \\times 40 \\times 40 \\times 8192 \\times 128 \\times 2 \\text{ bytes} = 6,710,886,400 \\text{ bytes} = 6400.00 \\text{ MiB}$$"}]}
++{"id":"EX-DIST-05","category":"exercise_bank","topic":"Distributed Deep Learning & Ring-AllReduce","messages":[{"role":"system","content":"You are the Specialized AI Tutor for the ENSIA Natural Language Processing course. You provide rigorous mathematical derivations, explain code debugging with PyTorch tensor shapes, and grade submissions against marking rubrics."},{"role":"user","content":"Topic: Distributed Deep Learning & Ring-AllReduce (advanced)\n\nIn distributed data-parallel training across N = 64 GPU workers using the Ring-AllReduce algorithm, a model with M = 14000 MB of gradients is synchronized. Calculate the exact volume of gradient data SENT by each individual worker throughout the entire Scatter-Reduce and All-Gather phases.\nA. 13781.25 MB\nB. 28000.00 MB\nC. 882000.00 MB\nD. 27562.50 MB"},{"role":"assistant","content":"**Correct Answer:** D\n\n**Step-by-Step Explanation:**\nIn Ring-AllReduce, each worker sends $\\frac{N-1}{N} \\times M$ bytes during Scatter-Reduce and $\\frac{N-1}{N} \\times M$ bytes during All-Gather.\n$$\\text{Total Sent Per Worker} = 2 \\times \\frac{N-1}{N} \\times M = 2 \\times \\frac{64-1}{64} \\times 14000 = 27562.50 \\text{ MB}$$."}]}
++{"id":"EX-CNF-04","category":"exercise_bank","topic":"Chomsky Normal Form (CNF) Binarization","messages":[{"role":"system","content":"You are the Specialized AI Tutor for the ENSIA Natural Language Processing course. You provide rigorous mathematical derivations, explain code debugging with PyTorch tensor shapes, and grade submissions against marking rubrics."},{"role":"user","content":"Topic: Chomsky Normal Form (CNF) Binarization (intermediate)\n\nConvert the context-free grammar production rule `NP -> Det Adj Adj N` (Four elements in RHS) into standard Chomsky Normal Form (CNF). Which set of strictly binary rules correctly replaces it?\nA. NP -> Det Adj Adj N (Already in CNF)\nB. NP -> Det X1, X1 -> Adj X2, X2 -> Adj N\nC. S -> Det Adj Adj N\nD. Cannot be binarized without converting to a dependency graph"},{"role":"assistant","content":"**Correct Answer:** B\n\n**Step-by-Step Explanation:**\nIn Chomsky Normal Form (CNF), all production rules must be strictly of the form $A \\to B C$ or $A \\to a$. Rules with 3 or more non-terminals are binarized by introducing dummy non-terminal variables: NP -> Det X1, X1 -> Adj X2, X2 -> Adj N."}]}
++{"id":"EX-DEC-NUC-05","category":"exercise_bank","topic":"Nucleus (Top-p) Sampling Cutoff","messages":[{"role":"system","content":"You are the Specialized AI Tutor for the ENSIA Natural Language Processing course. You provide rigorous mathematical derivations, explain code debugging with PyTorch tensor shapes, and grade submissions against marking rubrics."},{"role":"user","content":"Topic: Nucleus (Top-p) Sampling Cutoff (intermediate)\n\nTokens t1, t2, t3, t4, t5 have sorted probabilities [0.7, 0.15, 0.1, 0.03, 0.02]. Under nucleus sampling with threshold p = 0.8, which smallest subset of tokens is retained for sampling?\nA. ['t1'] (Greedy only)\nB. ['t1']\nC. All 5 tokens\nD. ['t1', 't2'] (Cumulative = 0.85 >= 0.8)"},{"role":"assistant","content":"**Correct Answer:** D\n\n**Step-by-Step Explanation:**\nTop-p sampling accumulates probabilities in descending order until the sum is at least $p = 0.8$.\nCumulative sums: [0.7, 0.85, 0.95, 0.98, 1.0].\nThe threshold is reached at index 2, retaining tokens ['t1', 't2']."}]}
++{"id":"EX-DEC-TEMP-01","category":"exercise_bank","topic":"Temperature-Scaled Softmax Probability","messages":[{"role":"system","content":"You are the Specialized AI Tutor for the ENSIA Natural Language Processing course. You provide rigorous mathematical derivations, explain code debugging with PyTorch tensor shapes, and grade submissions against marking rubrics."},{"role":"user","content":"Topic: Temperature-Scaled Softmax Probability (intermediate)\n\nGiven vocabulary logits z = [2.0, 1.0, 0.0] for 3 tokens, apply temperature scaling with T = 1.0. Calculate the resulting softmax probability assigned to the highest-scoring token (token 1).\nA. 0.5322\nB. 0.6652\nC. 0.7983\nD. 0.3333"},{"role":"assistant","content":"**Correct Answer:** B\n\n**Step-by-Step Explanation:**\nDividing logits by temperature $T = 1.0$ yields scaled logits $[2.0, 1.0, 0.0]$.\nApplying softmax: $P(w_1) = \\frac{e^{2.00}}{\\sum e^{z_i/T}} = 0.6652$."}]}
++{"id":"EX-FFN-PARAM-01","category":"exercise_bank","topic":"Transformer Position-wise Feedforward Network Parameters","messages":[{"role":"system","content":"You are the Specialized AI Tutor for the ENSIA Natural Language Processing course. You provide rigorous mathematical derivations, explain code debugging with PyTorch tensor shapes, and grade submissions against marking rubrics."},{"role":"user","content":"Topic: Transformer Position-wise Feedforward Network Parameters (intermediate)\n\nCalculate the total number of trainable parameters (weights and biases) in the position-wise Feedforward Network (FFN) of a Transformer layer with d_model = 512 and internal expansion dimension d_ff = 2048.\nA. 2,099,712 (2.10M)\nB. 2,097,152 (no biases)\nC. 1,049,856\nD. 4,199,424"},{"role":"assistant","content":"**Correct Answer:** A\n\n**Step-by-Step Explanation:**\nThe position-wise FFN computes $\\text{FFN}(x) = \\max(0, x W_1 + b_1) W_2 + b_2$:\n- First linear layer $W_1$: Shape $(512 \\times 2048)$ plus $2048$ biases.\n- Second linear layer $W_2$: Shape $(2048 \\times 512)$ plus $512$ biases.\n$$\\text{Total Parameters} = 2 \\times (512 \\times 2048) + 2048 + 512 = 2,099,712$$."}]}
++{"id":"EX-MET-02","category":"exercise_bank","topic":"Spam Classifier Evaluation Metrics","messages":[{"role":"system","content":"You are the Specialized AI Tutor for the ENSIA Natural Language Processing course. You provide rigorous mathematical derivations, explain code debugging with PyTorch tensor shapes, and grade submissions against marking rubrics."},{"role":"user","content":"Topic: Spam Classifier Evaluation Metrics (intermediate)\n\nA binary sentiment classifier evaluated on a test set produces: TP = 120, FP = 30, FN = 40, TN = 310. Calculate the F1-Score of the positive class (round to 4 decimal places).\nA. 0.7500\nB. 0.8000\nC. 0.7742\nD. 0.8600"},{"role":"assistant","content":"**Correct Answer:** C\n\n**Step-by-Step Explanation:**\n$$\\text{Precision} = \\frac{\\text{TP}}{\\text{TP} + \\text{FP}} = \\frac{120}{120 + 30} = 0.8000$$\n$$\\text{Recall} = \\frac{\\text{TP}}{\\text{TP} + \\text{FN}} = \\frac{120}{120 + 40} = 0.7500$$\n$$\\text{F1} = 2 \\times \\frac{\\text{Precision} \\times \\text{Recall}}{\\text{Precision} + \\text{Recall}} = 0.7742$$."}]}
++{"id":"EX-BERT-MLM-10","category":"exercise_bank","topic":"BERT Masked Language Model 80/10/10 Corruption Rule","messages":[{"role":"system","content":"You are the Specialized AI Tutor for the ENSIA Natural Language Processing course. You provide rigorous mathematical derivations, explain code debugging with PyTorch tensor shapes, and grade submissions against marking rubrics."},{"role":"user","content":"Topic: BERT Masked Language Model 80/10/10 Corruption Rule (intermediate)\n\nDuring BERT pre-training on an input sequence of length L = 80 tokens, exactly 15% of tokens (12 tokens) are selected for the MLM prediction objective. According to the standard 80/10/10 rule (Devlin et al., 2018), what is the expected number of tokens replaced with the special [MASK] token?\nA. 12\nB. 9.6\nC. 1\nD. 15"},{"role":"assistant","content":"**Correct Answer:** B\n\n**Step-by-Step Explanation:**\nEach of the 12 selected tokens has an 80% chance of being replaced by [MASK]. The expected count is $12 \\times 0.80 = 9.6$. The actual count is an integer and can vary."}]}
++{"id":"EX-CKY-CELLS-05","category":"exercise_bank","topic":"CKY Dynamic Programming Table Complexity","messages":[{"role":"system","content":"You are the Specialized AI Tutor for the ENSIA Natural Language Processing course. You provide rigorous mathematical derivations, explain code debugging with PyTorch tensor shapes, and grade submissions against marking rubrics."},{"role":"user","content":"Topic: CKY Dynamic Programming Table Complexity (intermediate)\n\nWhen parsing a sentence of length n = 8 tokens using the triangular dynamic programming CKY algorithm, how many total non-empty constituent cells are computed in the upper-triangular parse table?\nA. 28\nB. 64\nC. 256\nD. 36"},{"role":"assistant","content":"**Correct Answer:** D\n\n**Step-by-Step Explanation:**\nThe triangular CKY chart fills cells for spans of length $1, 2, \\dots, n$. The total number of constituent cells equals $\\sum_{i=1}^n i = \\frac{n(n+1)}{2} = \\frac{8(9)}{2} = 36$."}]}
++{"id":"EX-PPMI-02","category":"exercise_bank","topic":"Positive Pointwise Mutual Information (PPMI)","messages":[{"role":"system","content":"You are the Specialized AI Tutor for the ENSIA Natural Language Processing course. You provide rigorous mathematical derivations, explain code debugging with PyTorch tensor shapes, and grade submissions against marking rubrics."},{"role":"user","content":"Topic: Positive Pointwise Mutual Information (PPMI) (intermediate)\n\nIn a corpus of N = 100,000 total tokens, word w1 = 'deep' occurs 2,000 times, word w2 = 'learning' occurs 1,500 times, and they co-occur within a context window 250 times. Calculate the Positive Pointwise Mutual Information PPMI(w1, w2) using base-2 logarithm.\nA. 3.0589\nB. 4.5883\nC. 1.5294\nD. 0.0000"},{"role":"assistant","content":"**Correct Answer:** A\n\n**Step-by-Step Explanation:**\n$$P(w_1, w_2) = \\frac{250}{100000} = 0.002500$$\n$$P(w_1) = \\frac{2000}{100000} = 0.020000, \\quad P(w_2) = \\frac{1500}{100000} = 0.015000$$\n$$\\text{PMI}(w_1, w_2) = \\log_2 \\left(\\frac{0.002500}{0.020000 \\times 0.015000}\\right) = 3.0589$$\n$$\\text{PPMI} = \\max(0, \\text{PMI}) = 3.0589$$."}]}
++{"id":"EX-INTERP-04","category":"exercise_bank","topic":"Linear Interpolation Smoothing","messages":[{"role":"system","content":"You are the Specialized AI Tutor for the ENSIA Natural Language Processing course. You provide rigorous mathematical derivations, explain code debugging with PyTorch tensor shapes, and grade submissions against marking rubrics."},{"role":"user","content":"Topic: Linear Interpolation Smoothing (intermediate)\n\nA deleted interpolation language model combines trigram probability P(w|u,v) = 0.1, bigram probability P(w|v) = 0.05, and unigram probability P(w) = 0.02 using interpolation weights lambda_1 = 0.4, lambda_2 = 0.4, lambda_3 = 0.2 (sum = 1.0). Compute the smoothed probability P_interp(w|u,v).\nA. 0.08320\nB. 0.04480\nC. 0.06400\nD. 0.05667"},{"role":"assistant","content":"**Correct Answer:** C\n\n**Step-by-Step Explanation:**\n$$P_{\\text{interp}}(w|u,v) = \\lambda_1 P(w|u,v) + \\lambda_2 P(w|v) + \\lambda_3 P(w)$$\n$$P = (0.4 \\times 0.1) + (0.4 \\times 0.05) + (0.2 \\times 0.02) = 0.06400$$."}]}
++{"id":"EX-KN-04","category":"exercise_bank","topic":"Kneser-Ney Continuation Probability","messages":[{"role":"system","content":"You are the Specialized AI Tutor for the ENSIA Natural Language Processing course. You provide rigorous mathematical derivations, explain code debugging with PyTorch tensor shapes, and grade submissions against marking rubrics."},{"role":"user","content":"Topic: Kneser-Ney Continuation Probability (intermediate)\n\nIn Kneser-Ney smoothing, the word 'Zealand' completes 30 unique bigram word types across a total of 1500 unique bigram types in the entire vocabulary. Compute its unigram continuation probability P_continuation('Zealand').\nA. 0.02000\nB. 0.01000\nC. 0.04000\nD. 0.01200"},{"role":"assistant","content":"**Correct Answer:** A\n\n**Step-by-Step Explanation:**\n$$P_{\\text{continuation}}(w) = \\frac{|\\{w_{i-1} : C(w_{i-1}, w) > 0\\}|}{\\sum_{w'} |\\{w_{i-1} : C(w_{i-1}, w') > 0\\}|}$$\n$$P_{\\text{continuation}}('Zealand') = \\frac{30}{1500} = 0.02000$$."}]}
++{"id":"MATH-PPL-CE-01","category":"math_derivations","topic":"Language Modeling","messages":[{"role":"system","content":"You are the Specialized AI Tutor for the ENSIA Natural Language Processing course. You provide rigorous mathematical derivations, explain code debugging with PyTorch tensor shapes, and grade submissions against marking rubrics."},{"role":"user","content":"Problem Topic: Language Modeling\n\nDerive the mathematical proof that Perplexity PP(W) of a word sequence under a language model is exactly equal to the exponential of the cross-entropy loss: PP(W) = exp(H(P, Q))."},{"role":"assistant","content":"### Proof: Equivalence of Perplexity and Exponentiated Cross-Entropy\n\n#### 1. Definition of Perplexity\nLet $W = (w_1, w_2, \\dots, w_N)$ be a sequence of $N$ words. The probability assigned by an autoregressive language model $M$ via the chain rule of probability is:\n$$P(W) = \\prod_{i=1}^N P(w_i \\mid w_1, \\dots, w_{i-1})$$\n\nPerplexity is defined as the reciprocal of the sequence probability normalized by the total number of words $N$:\n$$PP(W) = P(W)^{-\\frac{1}{N}} = \\left( \\prod_{i=1}^N P(w_i \\mid w_{<i}) \\right)^{-\\frac{1}{N}}$$\n\n#### 2. Taking the Natural Logarithm\nTaking the natural logarithm $\\ln$ of both sides:\n$$\\ln(PP(W)) = \\ln\\left( P(W)^{-\\frac{1}{N}} \\right) = -\\frac{1}{N} \\ln P(W)$$\n\nSubstituting the chain rule product into the logarithm:\n$$\\ln(PP(W)) = -\\frac{1}{N} \\sum_{i=1}^N \\ln P(w_i \\mid w_{<i})$$\n\n#### 3. Connection to Cross-Entropy Loss\nIn empirical language modeling, the cross-entropy loss $\\mathcal{L}_{\\text{CE}}$ between the true target token distribution and model predictions is defined as the negative log-likelihood per token:\n$$\\mathcal{L}_{\\text{CE}} = -\\frac{1}{N} \\sum_{i=1}^N \\ln P(w_i \\mid w_{<i})$$\n\nComparing the expressions directly:\n$$\\ln(PP(W)) = \\mathcal{L}_{\\text{CE}}$$\n\nExponentiating both sides with base $e$:\n$$PP(W) = \\exp(\\mathcal{L}_{\\text{CE}}) = e^{\\mathcal{L}_{\\text{CE}}}$$\n\nIf the logarithm is taken in base 2 (cross-entropy measured in bits per word):\n$$PP(W) = 2^{H(W)}$$\n**Conclusion**: Perplexity can be interpreted as the weighted average branching factor of the language model—a model with perplexity $k$ is as perplexed as if it had to choose uniformly among $k$ possible words at each step."}]}
++{"id":"MATH-SGNS-GRAD-01","category":"math_derivations","topic":"Vector Semantics & Word2Vec","messages":[{"role":"system","content":"You are the Specialized AI Tutor for the ENSIA Natural Language Processing course. You provide rigorous mathematical derivations, explain code debugging with PyTorch tensor shapes, and grade submissions against marking rubrics."},{"role":"user","content":"Problem Topic: Vector Semantics & Word2Vec\n\nDerive the loss function and analytical gradient with respect to target word vector v_w for the Word2Vec Skip-Gram Negative Sampling (SGNS) objective."},{"role":"assistant","content":"### Skip-Gram with Negative Sampling (SGNS) Gradient Derivation\n\n#### 1. Objective Function\nFor a center word $w$ with embedding $v_w \\in \\mathbb{R}^d$ and context word $c$ with embedding $u_c \\in \\mathbb{R}^d$, along with $K$ noise words $w_k$ drawn from noise distribution $P_n(w)$, the objective function to maximize for a pair $(w, c)$ is:\n\n$$\\mathcal{J}_{\\text{SGNS}}(\\theta) = \\log \\sigma(u_c^T v_w) + \\sum_{k=1}^K \\mathbb{E}_{w_k \\sim P_n(w)} [\\log \\sigma(-u_{w_k}^T v_w)]$$\n\nWhere $\\sigma(z) = \\frac{1}{1 + e^{-z}}$ is the sigmoid function, with derivative $\\sigma'(z) = \\sigma(z)(1 - \\sigma(z))$.\n\nIn minimization form, the loss is $\\mathcal{L} = -\\mathcal{J}_{\\text{SGNS}}$:\n$$\\mathcal{L} = -\\log \\sigma(u_c^T v_w) - \\sum_{k=1}^K \\log \\sigma(-u_{w_k}^T v_w)$$\n\n#### 2. Differentiating the Positive Pair Term\nLet $z = u_c^T v_w$. Using the chain rule:\n$$\\frac{\\partial}{\\partial v_w} \\log \\sigma(u_c^T v_w) = \\frac{1}{\\sigma(z)} \\cdot \\frac{\\partial \\sigma(z)}{\\partial z} \\cdot \\frac{\\partial z}{\\partial v_w}$$\n$$= \\frac{1}{\\sigma(z)} \\cdot \\sigma(z)(1 - \\sigma(z)) \\cdot u_c = (1 - \\sigma(u_c^T v_w)) u_c$$\n\n#### 3. Differentiating the Negative Samples Term\nFor each negative sample $w_k$, let $z_k = -u_{w_k}^T v_w$:\n$$\\frac{\\partial}{\\partial v_w} \\log \\sigma(-u_{w_k}^T v_w) = \\frac{1}{\\sigma(z_k)} \\cdot \\sigma(z_k)(1 - \\sigma(z_k)) \\cdot (-u_{w_k})$$\n$$= (1 - \\sigma(-u_{w_k}^T v_w)) (-u_{w_k})$$\n\nUsing the sigmoid identity $1 - \\sigma(-t) = \\sigma(t)$:\n$$= -\\sigma(u_{w_k}^T v_w) u_{w_k}$$\n\n#### 4. Total Gradient with Respect to $v_w$\nCombining the positive and negative terms for maximization:\n$$\\nabla_{v_w} \\mathcal{J} = (1 - \\sigma(u_c^T v_w)) u_c - \\sum_{k=1}^K \\sigma(u_{w_k}^T v_w) u_{w_k}$$\n\nFor gradient descent (minimizing loss $\\mathcal{L} = -\\mathcal{J}$):\n$$\\nabla_{v_w} \\mathcal{L} = (\\sigma(u_c^T v_w) - 1) u_c + \\sum_{k=1}^K \\sigma(u_{w_k}^T v_w) u_{w_k}$$\n\n**Geometric Meaning**:\n- The true context vector $u_c$ attracts $v_w$ by magnitude $(1 - \\sigma(u_c^T v_w))$ (the model's prediction error on the true context).\n- The noise vectors $u_{w_k}$ repel $v_w$ by magnitude $\\sigma(u_{w_k}^T v_w)$ (the model's false-positive probability on the noise token)."}]}
++{"id":"MATH-SMOOTH-GT-01","category":"math_derivations","topic":"Language Modeling & Smoothing","messages":[{"role":"system","content":"You are the Specialized AI Tutor for the ENSIA Natural Language Processing course. You provide rigorous mathematical derivations, explain code debugging with PyTorch tensor shapes, and grade submissions against marking rubrics."},{"role":"user","content":"Problem Topic: Language Modeling & Smoothing\n\nDerive the Good-Turing smoothing probability estimate r* = (r+1) N_{r+1} / N_r and prove why the total probability mass reserved for unseen words equals N_1 / N."},{"role":"assistant","content":"### Good-Turing Smoothing Mathematical Derivation\n\n#### 1. Setup and Frequency of Frequencies\nLet $N$ be the total number of observed token instances in a corpus, and $N_r$ be the number of distinct word types that occurred exactly $r$ times:\n$$N = \\sum_{r=1}^\\infty r N_r$$\n\n#### 2. Derivation of Adjusted Frequency $r^*$\nUsing the leave-one-out cross-validation argument (Good, 1953):\nIf we hold out one token from a sample of size $N+1$, the probability that the held-out token occurred $r+1$ times in the remaining $N$ tokens is proportional to $(r+1) N_{r+1}$.\n$$\\mathbb{E}[P_r] \\approx \\frac{(r+1) N_{r+1}}{N}$$\n\nSince there are $N_r$ distinct words that occurred $r$ times, the probability assigned to each individual word of frequency $r$ is:\n$$P^*(w) = \\frac{\\mathbb{E}[P_r]}{N_r} = \\frac{(r+1) N_{r+1}}{N \\cdot N_r}$$\n\nThe equivalent adjusted count $r^*$ such that $P^*(w) = \\frac{r^*}{N}$ is:\n$$r^* = (r+1) \\frac{N_{r+1}}{N_r}$$\n\n#### 3. Total Probability Mass Reserved for Unseen Words ($r = 0$)\nFor unseen words ($r = 0$):\n$$r^*_0 = (0 + 1) \\frac{N_1}{N_0} = \\frac{N_1}{N_0}$$\nThe total probability mass assigned to ALL $N_0$ unseen words combined is:\n$$P_0 = N_0 \\times P^*(w_{\\text{unseen}}) = N_0 \\times \\frac{r^*_0}{N} = N_0 \\times \\frac{N_1}{N \\cdot N_0} = \\frac{N_1}{N}$$\n\n**Key Insight**: The probability mass assigned to zero-frequency words is simply the proportion of singletons (words seen exactly once, $N_1$) in the training corpus!"}]}
++{"id":"MATH-CKY-COMPLEX-01","category":"math_derivations","topic":"Constituency Parsing & CKY","messages":[{"role":"system","content":"You are the Specialized AI Tutor for the ENSIA Natural Language Processing course. You provide rigorous mathematical derivations, explain code debugging with PyTorch tensor shapes, and grade submissions against marking rubrics."},{"role":"user","content":"Problem Topic: Constituency Parsing & CKY\n\nProve that the CKY algorithm runs in O(n^3 * |G|) time and O(n^2 * |N|) space, where n is sentence length, |G| is grammar rule count, and |N| is non-terminal count."},{"role":"assistant","content":"### Proof of CKY Algorithm Time and Space Complexity\n\n#### 1. Space Complexity\nThe CKY dynamic programming chart stores sets of non-terminals for every span $[i, j]$ where $0 \\le i < j \\le n$.\nThe number of distinct spans $(i, j)$ is $\\sum_{l=1}^n (n - l + 1) = \\frac{n(n+1)}{2} = O(n^2)$.\nEach cell chart$[i, j]$ stores at most $|N|$ non-terminals, yielding space complexity $O(n^2 \\cdot |N|)$.\n\n#### 2. Time Complexity\nThe algorithm uses three nested loops:\n1. Span length $l$ from $2$ to $n$ ($n$ iterations)\n2. Starting token position $i$ from $0$ to $n-l$ ($n - l + 1$ iterations)\n3. Split point $k$ from $i+1$ to $j-1$ ($l - 1$ iterations)\n\nEvaluating binary grammar rules $A \\to B C$ at each split point yields total operations:\n$$\\sum_{l=2}^n (n - l + 1)(l - 1) |G| = |G| \\left[ \\frac{n^3 - n}{6} \\right] = O(n^3 \\cdot |G|)$$\n\nTherefore, CKY parsing is cubic in sentence length $O(n^3)$ and linear in grammar size $O(|G|)$."}]}
++{"id":"MATH-SOFTMAX-BACKPROP-01","category":"math_derivations","topic":"Neural Language Models","messages":[{"role":"system","content":"You are the Specialized AI Tutor for the ENSIA Natural Language Processing course. You provide rigorous mathematical derivations, explain code debugging with PyTorch tensor shapes, and grade submissions against marking rubrics."},{"role":"user","content":"Problem Topic: Neural Language Models\n\nProve that the derivative of the cross-entropy loss with respect to unnormalized logit z_i for a softmax classifier is exactly equal to the prediction error: y_hat_i - y_i."},{"role":"assistant","content":"### Derivation: Softmax Cross-Entropy Gradient\n\n#### 1. Problem Setup\nLet $z = [z_1, \\dots, z_K]^T \\in \\mathbb{R}^K$ be unnormalized logits. Softmax output $\\hat{y}_i$ is:\n$$\\hat{y}_i = \\frac{e^{z_i}}{\\sum_{k=1}^K e^{z_k}}$$\nFor target class $c$ where $y_c = 1$ and $y_{k \\ne c} = 0$, cross-entropy loss is $\\mathcal{L} = -\\ln \\hat{y}_c$.\n\n#### 2. Softmax Partial Derivatives\n- When $i = j$: $\\frac{\\partial \\hat{y}_i}{\\partial z_i} = \\hat{y}_i (1 - \\hat{y}_i)$\n- When $i \\ne j$: $\\frac{\\partial \\hat{y}_i}{\\partial z_j} = -\\hat{y}_i \\hat{y}_j$\nIn Kronecker delta notation: $\\frac{\\partial \\hat{y}_i}{\\partial z_j} = \\hat{y}_i (\\delta_{ij} - \\hat{y}_j)$.\n\n#### 3. Chain Rule\n$$\\frac{\\partial \\mathcal{L}}{\\partial z_i} = -\\sum_{k=1}^K y_k \\frac{1}{\\hat{y}_k} \\frac{\\partial \\hat{y}_k}{\\partial z_i} = -\\left[ y_i (1 - \\hat{y}_i) - \\sum_{k \\ne i} y_k \\hat{y}_i \\right]$$\n$$= -y_i + \\hat{y}_i \\sum_{k=1}^K y_k = \\hat{y}_i - y_i$$\n\nThe error signal fed into backpropagation is simply the difference between the model's prediction $\\hat{y}_i$ and target $y_i$."}]}
++{"id":"DEBUG-CAUSAL-MASK-01","category":"code_debugging","topic":"The Transformer Architecture","messages":[{"role":"system","content":"You are the Specialized AI Tutor for the ENSIA Natural Language Processing course. You provide rigorous mathematical derivations, explain code debugging with PyTorch tensor shapes, and grade submissions against marking rubrics."},{"role":"user","content":"Topic: The Transformer Architecture\n\nPlease diagnose and fix the following buggy implementation:\n\n```python\nimport torch\n\ndef apply_causal_mask_bad(scores: torch.Tensor) -> torch.Tensor:\n    seq_len = scores.size(-1)\n    # BUG: Using tril zeroes out past tokens instead of future tokens\n    mask = torch.tril(torch.ones(seq_len, seq_len))\n    return scores.masked_fill(mask == 1, -1e9)\n\n```\n\nRuntime Traceback:\n```\nLogical Bug (Prevents attention to past context instead of future context)\n```"},{"role":"assistant","content":"### Diagnosis & Root Cause\nIn causal autoregressive generation (GPT-style), a token at position i must attend to tokens at positions j <= i.\nFuture positions j > i must be masked with -inf so their softmax attention weight becomes 0.\nApplying torch.tril(ones) == 1 masks the lower triangle (j <= i), forcing tokens to attend to future positions instead. The final row has no allowed positions.\nThe fix is to mask the strictly upper triangle: torch.triu(torch.ones(seq_len, seq_len), diagonal=1).bool().\n\n### Corrected Implementation\n```python\nimport torch\n\ndef apply_causal_mask_good(scores: torch.Tensor) -> torch.Tensor:\n    seq_len = scores.size(-1)\n    # FIX: Mask strictly upper-triangular elements (future tokens j > i)\n    mask = torch.triu(torch.ones(seq_len, seq_len, device=scores.device), diagonal=1).bool()\n    return scores.masked_fill(mask, float(\"-inf\"))\n\n```"}]}
++{"id":"DEBUG-LAYERNORM-EPS-01","category":"code_debugging","topic":"The Transformer Architecture","messages":[{"role":"system","content":"You are the Specialized AI Tutor for the ENSIA Natural Language Processing course. You provide rigorous mathematical derivations, explain code debugging with PyTorch tensor shapes, and grade submissions against marking rubrics."},{"role":"user","content":"Topic: The Transformer Architecture\n\nPlease diagnose and fix the following buggy implementation:\n\n```python\nimport torch\nimport torch.nn as nn\n\nclass CustomLayerNorm(nn.Module):\n    def __init__(self, hidden_dim: int, eps: float = 1e-5):\n        super().__init__()\n        self.eps = eps\n        self.gamma = nn.Parameter(torch.ones(hidden_dim))\n        self.beta = nn.Parameter(torch.zeros(hidden_dim))\n\n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        mean = x.mean(dim=-1, keepdim=True)\n        var = x.var(dim=-1, keepdim=True, unbiased=False)\n        std = torch.sqrt(var) + self.eps\n        return self.gamma * (x - mean) / std + self.beta\n\n```\n\nRuntime Traceback:\n```\nNumerical Instability / NaN Gradients (Division by zero at var = 0)\n```"},{"role":"assistant","content":"### Diagnosis & Root Cause\nAdding eps outside the square root causes derivative explosion to NaN when variance is 0. The fix is to place eps inside the square root: torch.sqrt(var + self.eps).\n\n### Corrected Implementation\n```python\nimport torch\nimport torch.nn as nn\n\nclass CustomLayerNorm(nn.Module):\n    def __init__(self, hidden_dim: int, eps: float = 1e-5):\n        super().__init__()\n        self.eps = eps\n        self.gamma = nn.Parameter(torch.ones(hidden_dim))\n        self.beta = nn.Parameter(torch.zeros(hidden_dim))\n\n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        mean = x.mean(dim=-1, keepdim=True)\n        var = x.var(dim=-1, keepdim=True, unbiased=False)\n        std = torch.sqrt(var + self.eps)\n        return self.gamma * (x - mean) / std + self.beta\n\n```"}]}
+diff --git a/data/sft/pilot_val.jsonl b/data/sft/pilot_val.jsonl
+new file mode 100644
+index 0000000..357bf9f
+--- /dev/null
++++ b/data/sft/pilot_val.jsonl
+@@ -0,0 +1,8 @@
++{"id":"EX-DEP-EVAL-02","category":"exercise_bank","topic":"Dependency Parsing Evaluation (UAS & LAS)","messages":[{"role":"system","content":"You are the Specialized AI Tutor for the ENSIA Natural Language Processing course. You provide rigorous mathematical derivations, explain code debugging with PyTorch tensor shapes, and grade submissions against marking rubrics."},{"role":"user","content":"Topic: Dependency Parsing Evaluation (UAS & LAS) (intermediate)\n\nA dependency parser is evaluated on a sentence of length N = 20 tokens (excluding root). The parser correctly identifies the head for 17 tokens, and correctly identifies BOTH the head and dependency label for 15 tokens. Calculate its UAS and LAS scores.\nA. UAS = 0.7500, LAS = 0.8500\nB. UAS = 0.8500 (85.0%), LAS = 0.7500 (75.0%)\nC. UAS = 0.7650, LAS = 0.6750\nD. UAS = 0.8500, LAS = 0.8824"},{"role":"assistant","content":"**Correct Answer:** B\n\n**Step-by-Step Explanation:**\n$$\\text{UAS} = \\frac{\\text{Correct Heads}}{\\text{Total Tokens}} = \\frac{17}{20} = 0.8500$$\n$$\\text{LAS} = \\frac{\\text{Correct Heads and Labels}}{\\text{Total Tokens}} = \\frac{15}{20} = 0.7500$$."}]}
++{"id":"EX-LSTM-PARAM-04","category":"exercise_bank","topic":"LSTM Cell Parameter Counting","messages":[{"role":"system","content":"You are the Specialized AI Tutor for the ENSIA Natural Language Processing course. You provide rigorous mathematical derivations, explain code debugging with PyTorch tensor shapes, and grade submissions against marking rubrics."},{"role":"user","content":"Topic: LSTM Cell Parameter Counting (intermediate)\n\nCalculate the total number of trainable parameters (weights and biases) in a standard LSTM layer with input dimension d_in = 512 and hidden dimension d_h = 1024.\nA. 6,291,456 (no biases)\nB. 1,573,888 (single RNN cell)\nC. 12,591,104 (bidirectional)\nD. 6,295,552 (6295.6k)"},{"role":"assistant","content":"**Correct Answer:** D\n\n**Step-by-Step Explanation:**\nAn LSTM contains 4 internal gates (forget $f_t$, input $i_t$, candidate $\\tilde{c}_t$, output $o_t$).\nEach gate computes $W_{xh} x_t + W_{hh} h_{t-1} + b$.\n$$\\text{Parameters Per Gate} = (512 \\times 1024) + (1024 \\times 1024) + 1024 = 1,573,888$$\n$$\\text{Total Parameters} = 4 \\times 1,573,888 = 6,295,552$$."}]}
++{"id":"EX-PE-05","category":"exercise_bank","topic":"Sinusoidal Positional Encoding","messages":[{"role":"system","content":"You are the Specialized AI Tutor for the ENSIA Natural Language Processing course. You provide rigorous mathematical derivations, explain code debugging with PyTorch tensor shapes, and grade submissions against marking rubrics."},{"role":"user","content":"Topic: Sinusoidal Positional Encoding (intermediate)\n\nIn the original Transformer architecture with d_model = 512, compute the even positional encoding value PE(pos=10, 2i=0) defined by PE(pos, 2i) = sin(pos / 10000^(2i/d_model)).\nA. -0.544021\nB. -0.839072\nC. -0.272011\nD. 10.000000"},{"role":"assistant","content":"**Correct Answer:** A\n\n**Step-by-Step Explanation:**\n$$\\text{PE}(10, 0) = \\sin\\left(\\frac{10}{10000^{0/512}}\\right) = \\sin\\left(\\frac{10}{1.0000}\\right) = -0.544021$$."}]}
++{"id":"EX-CALC-COS-05","category":"exercise_bank","topic":"Vector Semantics & Cosine Similarity","messages":[{"role":"system","content":"You are the Specialized AI Tutor for the ENSIA Natural Language Processing course. You provide rigorous mathematical derivations, explain code debugging with PyTorch tensor shapes, and grade submissions against marking rubrics."},{"role":"user","content":"Topic: Vector Semantics & Cosine Similarity (intermediate)\n\nGiven word vector for 'doctor' $v_1 = (2, 5)$ and word vector for 'hospital' $v_2 = (3, 6)$, calculate the cosine similarity $\\cos(v_1, v_2)$.\nA. 0.999\nB. 0.6976\nC. 0.9965\nD. 0.0035"},{"role":"assistant","content":"**Correct Answer:** C\n\n**Step-by-Step Explanation:**\nCosine similarity is given by:\n$$\\cos(v_1, v_2) = \\frac{v_1 \\cdot v_2}{\\|v_1\\| \\|v_2\\|}$$\nDot product: $v_1 \\cdot v_2 = (2 \\times 3) + (5 \\times 6) = 36$\nNorms: $\\|v_1\\| = \\sqrt{2^2 + 5^2} = \\sqrt{29} \\approx 5.3852$, $\\|v_2\\| = \\sqrt{3^2 + 6^2} = \\sqrt{45} \\approx 6.7082$\n$$\\cos(v_1, v_2) = \\frac{36}{5.3852 \\times 6.7082} \\approx 0.9965$$\nCorrect answer is 0.9965."}]}
++{"id":"EX-QUIZ1-Q02","category":"exercise_bank","topic":"Text Normalization & Morphology","messages":[{"role":"system","content":"You are the Specialized AI Tutor for the ENSIA Natural Language Processing course. You provide rigorous mathematical derivations, explain code debugging with PyTorch tensor shapes, and grade submissions against marking rubrics."},{"role":"user","content":"Topic: Text Normalization & Morphology (beginner)\n\nWhat distinguishes lemmatization from stemming?\nA. Lemmatization removes suffixes, while stemming does not\nB. Lemmatization returns the base form of a word, while stemming cuts off derivational affixes\nC. Stemming is more computationally expensive than lemmatization\nD. Lemmatization requires a dictionary, while stemming does not"},{"role":"assistant","content":"**Correct Answer:** B\n\n**Step-by-Step Explanation:**\nLemmatization returns a dictionary form, often using morphological information. Stemming applies rules that strip affixes and can produce a form that is not a dictionary word."}]}
++{"id":"DEBUG-ATTN-TRANSPOSE-01","category":"code_debugging","topic":"Self-Attention Implementation","messages":[{"role":"system","content":"You are the Specialized AI Tutor for the ENSIA Natural Language Processing course. You provide rigorous mathematical derivations, explain code debugging with PyTorch tensor shapes, and grade submissions against marking rubrics."},{"role":"user","content":"Topic: Self-Attention Implementation\n\nPlease diagnose and fix the following buggy implementation:\n\n```python\nimport torch\nimport torch.nn as nn\nimport math\n\nclass ScaledDotProductAttention(nn.Module):\n    def __init__(self, d_k: int):\n        super().__init__()\n        self.d_k = d_k\n\n    def forward(self, q: torch.Tensor, k: torch.Tensor, v: torch.Tensor, mask: torch.Tensor = None):\n        scores = torch.matmul(q, k) / math.sqrt(self.d_k)\n        if mask is not None:\n            scores = scores.masked_fill(mask == 0, -1e9)\n        attn_weights = torch.softmax(scores, dim=-1)\n        output = torch.matmul(attn_weights, v)\n        return output, attn_weights\n\n```\n\nRuntime Traceback:\n```\nRuntimeError: matrix multiplication requires the inner dimensions d_k and seq_len to match\n```"},{"role":"assistant","content":"### Diagnosis & Root Cause\nIn Scaled Dot-Product Attention, we must compute Q @ K^T. Given q of shape (batch, seq_len, d_k) and k of shape (batch, seq_len, d_k), torch.matmul(q, k) attempts multiplication on inner dimensions d_k and seq_len, which fails when they differ. The fix is to transpose the last two dimensions of k using k.transpose(-2, -1) to produce score shape (batch, seq_len, seq_len). If a mask is provided, each query must have at least one unmasked key.\n\n### Corrected Implementation\n```python\nimport torch\nimport torch.nn as nn\nimport math\n\nclass ScaledDotProductAttention(nn.Module):\n    def __init__(self, d_k: int):\n        super().__init__()\n        self.d_k = d_k\n\n    def forward(self, q: torch.Tensor, k: torch.Tensor, v: torch.Tensor, mask: torch.Tensor = None):\n        scores = torch.matmul(q, k.transpose(-2, -1)) / math.sqrt(self.d_k)\n        if mask is not None:\n            scores = scores.masked_fill(mask == 0, float(\"-inf\"))\n        attn_weights = torch.softmax(scores, dim=-1)\n        output = torch.matmul(attn_weights, v)\n        return output, attn_weights\n\n```"}]}
++{"id":"DEBUG-GRAD-CLIP-01","category":"code_debugging","topic":"Training Stability & Optimization","messages":[{"role":"system","content":"You are the Specialized AI Tutor for the ENSIA Natural Language Processing course. You provide rigorous mathematical derivations, explain code debugging with PyTorch tensor shapes, and grade submissions against marking rubrics."},{"role":"user","content":"Topic: Training Stability & Optimization\n\nPlease diagnose and fix the following buggy implementation:\n\n```python\nimport torch\nimport torch.nn as nn\n\ndef clip_gradients_bad(model: nn.Module, max_norm: float = 1.0):\n    # BUG: Element-wise clamping distorts gradient direction vector\n    for p in model.parameters():\n        if p.grad is not None:\n            p.grad.clamp_(-max_norm, max_norm)\n\n```\n\nRuntime Traceback:\n```\nOptimization Bug (Alters descent direction of gradient vector)\n```"},{"role":"assistant","content":"### Diagnosis & Root Cause\nElement-wise clamping (clamp_(-1, 1)) truncates large individual coordinates while leaving smaller coordinates unchanged, which alters the angle/direction of the gradient vector in parameter space.\nThe correct standard for deep learning (Pascanu et al., 2013) is gradient norm clipping: g <- g * (max_norm / max(||g||, max_norm)). This rescales the entire gradient tensor uniformly.\nThe fix is to call torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm).\n\n### Corrected Implementation\n```python\nimport torch\nimport torch.nn as nn\n\ndef clip_gradients_good(model: nn.Module, max_norm: float = 1.0) -> float:\n    # FIX: Preserves gradient vector direction while bounding L2 norm\n    total_norm = torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=max_norm)\n    return float(total_norm)\n\n```"}]}
++{"id":"RUBRIC-MIDTERM24-NB-BIGRAM","category":"grading_rubrics","topic":"NLP Curriculum","messages":[{"role":"system","content":"You are the Specialized AI Tutor for the ENSIA Natural Language Processing course. You provide rigorous mathematical derivations, explain code debugging with PyTorch tensor shapes, and grade submissions against marking rubrics."},{"role":"user","content":"Exercise: Multinomial Naive Bayes with Bigram Language Model Sentiment Classification\nTotal Points: 7.5\n\nMarking Grid:\n- Part 1a: General Naive Bayes formula: Correct base formula: P(class|text) = P(class) * \\prod P(word|class). (0.25 pts)\n- Part 1b: Bigram Naive Bayes formula: Correct formula incorporating condition on previous word: P(class|text) = P(class) * \\prod P(word_i | word_{i-1}, class). (0.75 pts)\n- Part 2a: Preprocessing and Special Tokens: Correct lowercase, punctuation removal, lemmatization, and addition of <s> and </s> tokens for all 4 training sentences. (1.0 pts)\n- Part 2b: Laplace Smoothing Equation & Vocabulary Size: Correct smoothing equation P(w_i|w_{i-1},c) = (count(w_{i-1},w_i,c) + 1)/(count(w_{i-1},c) + |V|) with exact vocabulary size |V| = 10. (1.0 pts)\n- Part 2c: Test Sentence 1 Calculation & Classification: P(pos) = 0.5, P(neg) = 0.5. Detailed bigram probability calculations showing P(pos|s1) ≈ 0.000174, P(neg|s1) ≈ 0.000027, correctly predicting Positive. (3.0 pts)\n- Part 3: Reflection on Lemmatization and n-gram Sparsity: Clear justification of how lemmatization reduces vocabulary sparsity in small datasets and why 4-grams would degrade due to extreme sparsity. (1.5 pts)\n\nStudent Submission:\nTraining sentences after preprocessing:\nPos 1: <s> like movie good act </s>\nPos 2: <s> like act real good </s>\nNeg 1: <s> real bad bad act </s>\nNeg 2: <s> play bad real bad hate movie </s>\nVocabulary (10 tokens): ['</s>', '<s>', 'act', 'bad', 'good', 'hate', 'like', 'movie', 'play', 'real'], |V| = 10.\nFor Test Sentence 1 '<s> like act bad </s>':\nP(Positive) = 2/4 = 0.5, P(Negative) = 2/4 = 0.5.\nP(like|<s>, Pos) = (2+1)/(2+10) = 3/12 = 0.25\nP(act|like, Pos) = (1+1)/(2+10) = 2/12 = 0.1667\nP(bad|act, Pos) = (0+1)/(2+10) = 1/12 = 0.0833\nP(</s>|bad, Pos) = (0+1)/(0+10) = 1/10 = 0.1000\nP(Pos|s1) = 0.5 * 0.25 * 0.1667 * 0.0833 * 0.1 = 1.736e-4\nP(Neg|s1) = 0.5 * (1/12) * (1/10) * (1/11) * (1/14) = 2.705e-5\nSince 1.736e-4 > 2.705e-5, Predicted Class is Positive."},{"role":"assistant","content":"**Awarded Score:** 5.0 / 7.5\n\n**Feedback:**\nThe preprocessed sentences, vocabulary, smoothing calculations, and positive prediction match the supplied marking grid. Deduct 1.0 point for omitting the general unigram and bigram Naive Bayes formulas and 1.5 points for omitting the reflection on how lemmatization reduces sparsity and why 4-grams would be too sparse."}]}
+diff --git a/docs/QLORA_KAGGLE_GUIDE.md b/docs/QLORA_KAGGLE_GUIDE.md
+new file mode 100644
+index 0000000..e642dd8
+--- /dev/null
++++ b/docs/QLORA_KAGGLE_GUIDE.md
+@@ -0,0 +1,31 @@
++# Run the QLoRA pilot on Kaggle
++
++From the repository root, package only the code and pilot data. Use a new archive path when rebuilding to avoid retaining old entries.
++
++```bash
++zip qlora_pilot_input.zip requirements-kaggle.txt src/models/{train_lora,verify_lora,compare_lora}.py \
++  data/sft/{pilot_train,pilot_val}.jsonl
++```
++
++1. Create a private Kaggle dataset from the archive. Confirm that Kaggle exposes the extracted tree with `requirements-kaggle.txt`, `src/models/`, and `data/sft/` under the same directory. If the input still contains only the ZIP, upload its extracted tree instead.
++2. Import `notebooks/qlora_smoke_test.ipynb`, attach the dataset, enable Internet, and select GPU T4 x2. The notebook exposes only GPU 0 to all child processes using `CUDA_VISIBLE_DEVICES=0`.
++3. Run the cells in order. Setup uses `virtualenv`, PyTorch 2.7.1 from the CUDA 12.6 index, the pinned training packages, and an explicit `wrapt` pin. The preflight verifies CUDA, Qwen token lengths, and assistant labels before weight loading.
++4. Run training, reload verification, and the greedy comparison. The output is `/kaggle/working/outputs/qlora_pilot`. Download `qlora_pilot_results.zip` from the last cell or the Kaggle output pane. The archive contains adapter weights and tokenizer files as well as lightweight JSON results. Use a fresh run directory or session for another training run.
++
++The pilot uses the pinned Qwen2.5-3B-Instruct revision, NF4 double quantization, FP16 compute, and rank-8 LoRA on the query, key, value, and output projections. Each conversation is rendered once and only the assistant response and its end token are supervised. Training and validation range from 210–941 and 194–956 tokens respectively. The script fails before training if a record exceeds the sequence limit.
++
++For later experiments, use `python -m src.models.train_lora --help` and supply `--train-file`, `--validation-file`, and a fresh `--output-dir`. Run `--check-data-only` on new data first. Each JSONL record must contain one nonempty system, user, and assistant turn.
++
++To run the local tests with the pinned libraries, set `QWEN_TEST_TOKENIZER` to the pinned tokenizer snapshot or the tokenizer saved in the pilot adapter directory, then run `python -m pytest -q tests/test_train_lora.py`. The tests use a tiny CPU model and do not download model weights.
++
++See [the pilot report](QLORA_PILOT_REPORT.md) for the observed results and their limits.
++
++| Record | Change |
++|---|---|
++| EX-KVCACHE-03 | Uses MiB for the requested value and distinct distractors. |
++| EX-BERT-MLM-10 | Asks for an expected count and explains why the actual count can vary. |
++| EX-QUIZ1-Q04 | Replaced the extracted derivation and page heading with formatted math. |
++| DEBUG-CAUSAL-MASK-01 | Uses negative infinity in the corrected code, which FP16 can represent. The buggy input is retained. |
++| RUBRIC-MIDTERM24-NB-BIGRAM | Awards 5/7.5. Deducts one point for omitted general formulas and 1.5 for the missing reflection. |
++| EX-QUIZ1-Q02, EX-LR-04, DEBUG-ATTN-TRANSPOSE-01 | Removed extraction residue, corrected a double-negative exponent, and fixed the attention diagnosis and mask sentinel, respectively. |
++| Multiple-choice records | Swapped option positions and updated answer keys. A/B/C/D counts are 7/6/6/6 for train and 1/2/1/1 for validation. |
+diff --git a/docs/QLORA_PILOT_REPORT.md b/docs/QLORA_PILOT_REPORT.md
+new file mode 100644
+index 0000000..090b5b7
+--- /dev/null
++++ b/docs/QLORA_PILOT_REPORT.md
+@@ -0,0 +1,46 @@
++# QLoRA pilot experiment
++
++The pilot met the December 3 technical milestone on Kaggle. It completed training and validation, saved the adapter and tokenizer, and reloaded the adapter for inference. The comparison question exposed a mathematical error in both models.
++
++## Setup and data
++
++Qwen/Qwen2.5-3B-Instruct ran on one Tesla T4 using 4-bit NF4 with double quantization and FP16 compute. PEFT applied LoRA to the query, key, value, and output projections. TRL SFTTrainer used assistant-only labels, including each assistant end token. The frozen base and adapter comprised 3,089,625,088 parameters, of which 3,686,400 were trainable (0.1193%).
++
++| Setting | Value |
++|---|---|
++| Training split | 32 curated examples, 5,945 supervised tokens |
++| Validation split | 8 curated examples, 1,191 supervised tokens |
++| Maximum sequence length | 1,024 |
++| Epochs and seed | 1 epoch, seed 42 |
++| LoRA rank, alpha, dropout | 8, 16, 0.05 |
++| Learning rate | 0.0002 |
++| Per-device batch size, accumulation | 1, 4 (effective batch size 4) |
++
++## Observed results
++
++| Metric | Kaggle run |
++|---|---:|
++| Successful optimizer steps | 8 of 8 |
++| Training loss | 1.089958 |
++| Validation loss | 1.190769 |
++| Derived training perplexity | 2.97 |
++| Derived validation perplexity | 3.29 |
++| Training duration | 24.71 s |
++| Total elapsed time | 65.73 s |
++| Peak allocated GPU memory | 5,132 MiB |
++| Peak reserved GPU memory | 7,078 MiB |
++
++Perplexities were derived by exponentiating the reported losses. The training value uses loss collected during updates, while the validation value uses the final adapter. The validation set is small and serves as a pipeline check.
++
++The preliminary comparison used the same prompt and greedy decoding with a 512-token limit. The prompt gave a sequence probability of 1/64 for three tokens, so the expected perplexity was `(1/64)^(-1/3) = 4`.
++
++| Model | Observed calculation | Tokens | Ended with EOS |
++|---|---:|---:|---|
++| Base | 1/4 | 512 | No, reached the token limit |
++| Fine-tuned | 1/64 | 318 | Yes |
++
++Both answers were incorrect. A single prompt and eight validation examples give no basis for claiming gains in mathematical accuracy or overall performance.
++
++## Reproduction and provenance
++
++Follow the [Kaggle guide](QLORA_KAGGLE_GUIDE.md). The archived [metrics](experiments/qlora_pilot/metrics.json), [reload output](experiments/qlora_pilot/verification.json), and [comparison](experiments/qlora_pilot/comparison.json) retain the original paths and values. They came from the Kaggle results ZIP. The two renamed pilot datasets match the SHA-256 hashes recorded by the original run. The repository notebook and comparison script were reconstructed from the local pipeline, the supplied Kaggle setup details, and the saved results. The ZIP contained the outputs and adapter files. The reconstructed notebook has been checked locally and has not been rerun on Kaggle.
+diff --git a/docs/experiments/qlora_pilot/comparison.json b/docs/experiments/qlora_pilot/comparison.json
+new file mode 100644
+index 0000000..bb1f659
+--- /dev/null
++++ b/docs/experiments/qlora_pilot/comparison.json
+@@ -0,0 +1,14 @@
++{
++  "prompt": "A language model assigns probability 1/64 to a sequence of three tokens. What is its perplexity? Show the calculation.",
++  "expected_answer": 4,
++  "base_model": {
++    "answer": "Perplexity is a measure of how well a probability model predicts a sample. It is calculated by taking the hyperbolic tangent of the negative log-likelihood of the model's predictions. However, for simplicity, we can use the formula for perplexity, which is the inverse of the average log-likelihood per token.\n\nGiven that the probability of a sequence of three tokens is \\( \\frac{1}{64} \\), we can calculate the perplexity as follows:\n\n1. **Calculate the log-likelihood for one token:**\n\n   The log-likelihood for one token is given by the negative log of the probability of that token. For a single token with probability \\( p \\), the log-likelihood is:\n   \\[\n   \\log(p)\n   \\]\n\n   For the given probability \\( p = \\frac{1}{64} \\):\n   \\[\n   \\log\\left(\\frac{1}{64}\\right) = \\log\\left(64^{-1}\\right) = -\\log(64)\n   \\]\n\n2. **Calculate the average log-likelihood for three tokens:**\n\n   Since the log-likelihood for each token is the same, the average log-likelihood for three tokens is:\n   \\[\n   \\text{Average log-likelihood} = \\frac{\\log\\left(\\frac{1}{64}\\right)}{3} = \\frac{-\\log(64)}{3}\n   \\]\n\n3. **Calculate the perplexity:**\n\n   Perplexity is the inverse of the average log-likelihood per token:\n   \\[\n   \\text{Perplexity} = e^{\\text{Average log-likelihood}}\n   \\]\n\n   Substituting the average log-likelihood:\n   \\[\n   \\text{Perplexity} = e^{\\frac{-\\log(64)}{3}}\n   \\]\n\n   We can simplify this expression:\n   \\[\n   \\text{Perplexity} = e^{\\frac{-\\log(64)}{3}} = e^{\\log(64^{-1/3})} = 64^{-1/3}\n   \\]\n\n   Now, calculate \\( 64^{-1/3} \\):\n   \\[\n   64 = 4^3 \\implies 64^{-1/3} = (4^3)^{-1/3} = 4^{-1} = \\frac{1}{4",
++    "generated_tokens": 512,
++    "ended_with_eos": false
++  },
++  "finetuned_model": {
++    "answer": "Perplexity is a measure of how well a probability model predicts a sample. It is calculated by taking the base 2 logarithm of the reciprocal of the average probability of the tokens in the sequence. \n\nGiven that the probability of a sequence of three tokens is \\( \\frac{1}{64} \\), we can calculate the perplexity as follows:\n\n1. **Calculate the average log probability:**\n   \\[\n   \\text{Average log probability} = \\log_2 \\left( \\frac{1}{64} \\right)\n   \\]\n\n2. **Calculate the perplexity:**\n   \\[\n   \\text{Perplexity} = 2^{\\text{Average log probability}}\n   \\]\n\nLet's calculate the perplexity step by step.\n\n### Step 1: Calculate the Average Log Probability\n\\[\n\\log_2 \\left( \\frac{1}{64} \\right) = \\log_2 (2^{-6}) = -6\n\\]\n\n### Step 2: Calculate the Perplexity\n\\[\n\\text{Perplexity} = 2^{-6} = \\frac{1}{2^6} = \\frac{1}{64}\n\\]\n\nTherefore, the perplexity is \\(\\frac{1}{64}\\).\n\n### Summary\nThe perplexity of the language model, given that the probability of a sequence of three tokens is \\( \\frac{1}{64} \\), is \\(\\boxed{\\frac{1}{64}}\\).",
++    "generated_tokens": 318,
++    "ended_with_eos": true
++  }
++}
+\ No newline at end of file
+diff --git a/docs/experiments/qlora_pilot/metrics.json b/docs/experiments/qlora_pilot/metrics.json
+new file mode 100644
+index 0000000..0fb9b91
+--- /dev/null
++++ b/docs/experiments/qlora_pilot/metrics.json
+@@ -0,0 +1,58 @@
++{
++  "model": "Qwen/Qwen2.5-3B-Instruct",
++  "revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
++  "gpu": "Tesla T4",
++  "config": {
++    "train_file": "/kaggle/working/adaptive-dec3/data/sft/milestone_dec3_train_32.jsonl",
++    "validation_file": "/kaggle/working/adaptive-dec3/data/sft/milestone_dec3_val_8.jsonl",
++    "output_dir": "/kaggle/working/dec3-qlora",
++    "model": "Qwen/Qwen2.5-3B-Instruct",
++    "revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
++    "max_length": 1024,
++    "rank": 8,
++    "alpha": 16,
++    "dropout": 0.05,
++    "learning_rate": 0.0002,
++    "batch_size": 1,
++    "gradient_accumulation": 4,
++    "epochs": 1,
++    "seed": 42,
++    "check_data_only": false
++  },
++  "data": {
++    "train": {
++      "examples": 32,
++      "min_tokens": 210,
++      "max_tokens": 941,
++      "longest_id": "MATH-SGNS-GRAD-01",
++      "supervised_tokens": 5945,
++      "sha256": "2fd635cdce14abe5220a42ab106d812671927ae42e20cf9c578a1c790ea730e7"
++    },
++    "validation": {
++      "examples": 8,
++      "min_tokens": 194,
++      "max_tokens": 956,
++      "longest_id": "RUBRIC-MIDTERM24-NB-BIGRAM",
++      "supervised_tokens": 1191,
++      "sha256": "3d40407fd8b7c7948ac811440a8976108a64e46b0d0a9001170e2ac7f8e555e1"
++    }
++  },
++  "versions": {
++    "torch": "2.7.1+cu126",
++    "transformers": "4.56.2",
++    "trl": "0.23.1",
++    "peft": "0.17.1",
++    "accelerate": "1.10.1",
++    "bitsandbytes": "0.47.0",
++    "datasets": "4.1.1"
++  },
++  "trainable_parameters": 3686400,
++  "training_loss": 1.0899582654237747,
++  "validation_loss": 1.1907691955566406,
++  "optimizer_steps": 8,
++  "attempted_optimizer_steps": 8,
++  "training_seconds": 24.713369897000007,
++  "elapsed_seconds": 65.72815129599996,
++  "peak_allocated_mib": 5132.07568359375,
++  "peak_reserved_mib": 7078.0
++}
+diff --git a/docs/experiments/qlora_pilot/verification.json b/docs/experiments/qlora_pilot/verification.json
+new file mode 100644
+index 0000000..c49dfcc
+--- /dev/null
++++ b/docs/experiments/qlora_pilot/verification.json
+@@ -0,0 +1,4 @@
++{
++  "prompt": "A language model assigns probability 1/64 to a sequence of three tokens. What is its perplexity? Show the calculation.",
++  "answer": "Perplexity is a measure of how well a probability distribution or model predicts over a corpus. It is calculated as the inverse of the average exponentiated log-likelihood per word.\n\nGiven that the probability \\( P(w) \\) of a sequence of three tokens is \\( \\frac{1}{64} \\), we can calculate the perplexity \\( P \\) using the following formula:\n\n\\[ P = \\left( \\frac{1}{P(w_1)} \\times \\frac{1}{P(w_2)} \\times \\frac{1}{P(w_3)} \\right)^{\\frac{1}{3}} \\]\n\nWhere:\n- \\( P(w_i) \\) is the probability of token \\( w_i \\).\n- The perplexity \\( P \\) is the average exponentiated log-likelihood per word.\n\nSince each token has the same probability \\( P(w_i) = \\frac{1}{64} \\"
++}
+diff --git a/notebooks/qlora_smoke_test.ipynb b/notebooks/qlora_smoke_test.ipynb
+new file mode 100644
+index 0000000..f34d524
+--- /dev/null
++++ b/notebooks/qlora_smoke_test.ipynb
+@@ -0,0 +1,116 @@
++{
++  "cells": [
++    {
++      "cell_type": "markdown",
++      "metadata": {},
++      "source": [
++        "# QLoRA pilot on Kaggle\n",
++        "Enable Internet, select GPU T4 x2, and attach the extracted input package from the repository guide. Run each cell in order.\n"
++      ]
++    },
++    {
++      "cell_type": "code",
++      "metadata": {},
++      "source": [
++        "import os\n",
++        "from pathlib import Path\n",
++        "import shutil\n",
++        "import subprocess\n",
++        "import sys\n",
++        "\n",
++        "required = (\n",
++        "    \"requirements-kaggle.txt\", \"data/sft/pilot_train.jsonl\", \"data/sft/pilot_val.jsonl\",\n",
++        "    \"src/models/train_lora.py\", \"src/models/verify_lora.py\", \"src/models/compare_lora.py\",\n",
++        ")\n",
++        "roots = [p.parent for p in Path(\"/kaggle/input\").rglob(\"requirements-kaggle.txt\")\n",
++        "         if all((p.parent / name).is_file() for name in required)]\n",
++        "if len(roots) != 1:\n",
++        "    raise RuntimeError(\"Attach one Kaggle dataset with the extracted QLoRA pilot input tree.\")\n",
++        "repo = Path(\"/kaggle/working/qlora_project\")\n",
++        "for name in required:\n",
++        "    destination = repo / name\n",
++        "    destination.parent.mkdir(parents=True, exist_ok=True)\n",
++        "    shutil.copy2(roots[0] / name, destination)\n",
++        "\n",
++        "venv = Path(\"/kaggle/working/.qlora-venv\")\n",
++        "python = str(venv / \"bin/python\")\n",
++        "output = Path(\"/kaggle/working/outputs/qlora_pilot\")\n",
++        "env = dict(os.environ, CUDA_VISIBLE_DEVICES=\"0\", TOKENIZERS_PARALLELISM=\"false\")\n",
++        "\n",
++        "def run(*command):\n",
++        "    subprocess.run(command, cwd=repo, env=env, check=True)\n"
++      ],
++      "outputs": [],
++      "execution_count": null
++    },
++    {
++      "cell_type": "code",
++      "metadata": {},
++      "source": [
++        "run(sys.executable, \"-m\", \"pip\", \"install\", \"virtualenv==20.35.4\")\n",
++        "run(sys.executable, \"-m\", \"virtualenv\", str(venv))\n",
++        "run(python, \"-m\", \"pip\", \"install\", \"torch==2.7.1\", \"--index-url\", \"https://download.pytorch.org/whl/cu126\")\n",
++        "run(python, \"-m\", \"pip\", \"install\", \"-r\", \"requirements-kaggle.txt\")\n",
++        "run(python, \"-m\", \"pip\", \"check\")\n",
++        "run(python, \"-c\", \"import torch, wrapt; assert torch.cuda.device_count() == 1; print(torch.cuda.get_device_name(0))\")\n"
++      ],
++      "outputs": [],
++      "execution_count": null
++    },
++    {
++      "cell_type": "code",
++      "metadata": {},
++      "source": [
++        "MAX_LENGTH = \"1024\"\n",
++        "run(python, \"-m\", \"src.models.train_lora\", \"--check-data-only\", \"--max-length\", MAX_LENGTH)\n"
++      ],
++      "outputs": [],
++      "execution_count": null
++    },
++    {
++      "cell_type": "code",
++      "metadata": {},
++      "source": [
++        "run(python, \"-m\", \"src.models.train_lora\", \"--max-length\", MAX_LENGTH, \"--output-dir\", str(output))\n"
++      ],
++      "outputs": [],
++      "execution_count": null
++    },
++    {
++      "cell_type": "code",
++      "metadata": {},
++      "source": [
++        "adapter = str(output / \"adapter\")\n",
++        "run(python, \"-m\", \"src.models.verify_lora\", \"--adapter-dir\", adapter)\n",
++        "run(python, \"-m\", \"src.models.compare_lora\", \"--adapter-dir\", adapter, \"--max-new-tokens\", \"512\")\n"
++      ],
++      "outputs": [],
++      "execution_count": null
++    },
++    {
++      "cell_type": "code",
++      "metadata": {},
++      "source": [
++        "from IPython.display import FileLink, display\n",
++        "\n",
++        "archive = Path(\"/kaggle/working/qlora_pilot_results.zip\")\n",
++        "shutil.make_archive(str(archive.with_suffix(\"\")), \"zip\", root_dir=output)\n",
++        "display(FileLink(str(archive.relative_to(Path.cwd()))) if archive.is_relative_to(Path.cwd()) else FileLink(str(archive)))\n"
++      ],
++      "outputs": [],
++      "execution_count": null
++    }
++  ],
++  "metadata": {
++    "kernelspec": {
++      "display_name": "Python 3",
++      "language": "python",
++      "name": "python3"
++    },
++    "language_info": {
++      "name": "python"
++    }
++  },
++  "nbformat": 4,
++  "nbformat_minor": 4
++}
+diff --git a/requirements-kaggle.txt b/requirements-kaggle.txt
+new file mode 100644
+index 0000000..6752afd
+--- /dev/null
++++ b/requirements-kaggle.txt
+@@ -0,0 +1,11 @@
++# Install torch==2.7.1 from the PyTorch cu126 index first.
++accelerate==1.10.1
++bitsandbytes==0.47.0
++datasets==4.1.1
++huggingface-hub==0.35.3
++peft==0.17.1
++safetensors==0.6.2
++tokenizers==0.22.1
++transformers==4.56.2
++trl==0.23.1
++pytest==8.4.2wrapt==1.17.3
+diff --git a/src/models/compare_lora.py b/src/models/compare_lora.py
+new file mode 100644
+index 0000000..bf6e635
+--- /dev/null
++++ b/src/models/compare_lora.py
+@@ -0,0 +1,31 @@
++"""Compare the base and adapted model on the pilot perplexity prompt."""
++
++import argparse
++import json
++from pathlib import Path
++
++from .verify_lora import DEFAULT_ADAPTER, PILOT_PROMPT, generate_answer, load_adapter
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--adapter-dir", type=Path, default=DEFAULT_ADAPTER)
++    parser.add_argument("--max-new-tokens", type=int, default=512)
++    args = parser.parse_args()
++    model, tokenizer = load_adapter(args.adapter_dir)
++    with model.disable_adapter():
++        base = generate_answer(model, tokenizer, PILOT_PROMPT, args.max_new_tokens)
++    adapted = generate_answer(model, tokenizer, PILOT_PROMPT, args.max_new_tokens)
++    result = json.dumps({
++        "prompt": PILOT_PROMPT,
++        "expected_answer": 4,
++        "max_new_tokens": args.max_new_tokens,
++        "base_model": base,
++        "finetuned_model": adapted,
++    }, indent=2, ensure_ascii=False)
++    (args.adapter_dir.parent / "comparison.json").write_text(result + "\n", encoding="utf-8")
++    print(result)
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/src/models/train_lora.py b/src/models/train_lora.py
+index e491413..b75cbb0 100644
+--- a/src/models/train_lora.py
++++ b/src/models/train_lora.py
+@@ -1,27 +1,229 @@
+-"""
+-LoRA Fine-Tuning Pipeline (Teammate 2 Task: Deliverable 3 - PEFT / LoRA Fine-Tuning).
++"""Train and evaluate the course tutor adapter on one CUDA GPU."""
+ 
+-TODO for Teammate 2:
+-1. Load training data from data/sft/nlp_sft_train.jsonl (240 pairs) and val from data/sft/nlp_sft_val.jsonl (60 pairs).
+-2. Configure Hugging Face / PEFT:
+-   - Base model: Qwen/Qwen2.5-Coder-7B-Instruct (or local equivalent)
+-   - Target modules: ["q_proj", "k_proj", "v_proj", "o_proj"]
+-   - LoRA config: r=16, alpha=32, lora_dropout=0.05
+-3. Train with SFTTrainer (TRL) for 3-5 epochs.
+-4. Save adapter to models/adapters/nlp_tutor_lora/adapter_model.safetensors.
+-5. Evaluate on validation split and run benchmark.
++import argparse
++import hashlib
++import json
++import math
++from importlib.metadata import version
++from pathlib import Path
++from time import perf_counter
+ 
+-Refer to: docs/TEAM_DATA_HANDOFF_AND_TASKS_GUIDE.md
+-"""
++MODEL = "Qwen/Qwen2.5-3B-Instruct"
++REVISION = "aa8e72537993ba99e69dfaafa59ed015b17504d1"
++EOS = "<|im_end|>"
++ASSISTANT_HEADER = "<|im_start|>assistant\n"
++TARGETS = ("q_proj", "k_proj", "v_proj", "o_proj")
++ROOT = Path(__file__).resolve().parents[2]
++
++
++def encode_example(example, tokenizer):
++    """Render once and supervise the assistant content and its end token."""
++    messages = example["messages"]
++    if [m["role"] for m in messages] != ["system", "user", "assistant"]:
++        raise ValueError(f"{example['id']}: expected system, user, assistant")
++    for message in messages:
++        content = message["content"]
++        if not content.strip() or any(t in content for t in ("<|im_start|>", EOS, "<|endoftext|>")):
++            raise ValueError(f"{example['id']}: empty content or embedded chat delimiter")
++
++    rendered = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=False)
++    expected_target = messages[-1]["content"] + EOS
++    expected_suffix = ASSISTANT_HEADER + expected_target + "\n"
++    if not rendered.endswith(expected_suffix):
++        raise ValueError(f"{example['id']}: unexpected Qwen chat template output")
++    end = len(rendered) - 1
++    start = end - len(expected_target)
++    encoded = tokenizer(rendered, add_special_tokens=False, return_offsets_mapping=True)
++    ids = encoded["input_ids"]
++    labels = []
++    for token, (left, right) in zip(ids, encoded["offset_mapping"], strict=True):
++        if left < start < right or left < end < right:
++            raise ValueError(f"{example['id']}: token crosses an assistant boundary")
++        labels.append(token if start <= left < right <= end else -100)
++    supervised = [label for label in labels if label != -100]
++    if (
++        len(supervised) < 2
++        or supervised[-1] != tokenizer.eos_token_id
++        or tokenizer.decode(supervised, clean_up_tokenization_spaces=False) != expected_target
++    ):
++        raise ValueError(f"{example['id']}: assistant labels failed round-trip verification")
++    return {"input_ids": ids, "labels": labels}
++
++
++def prepare_dataset(rows, tokenizer, max_length, split):
++    encoded = [encode_example(row, tokenizer) for row in rows]
++    if not encoded:
++        raise ValueError(f"{split}: empty dataset")
++    longest = max(range(len(encoded)), key=lambda i: len(encoded[i]["input_ids"]))
++    lengths = [len(row["input_ids"]) for row in encoded]
++    stats = {
++        "examples": len(rows),
++        "min_tokens": min(lengths),
++        "max_tokens": lengths[longest],
++        "longest_id": rows[longest]["id"],
++        "supervised_tokens": sum(label != -100 for row in encoded for label in row["labels"]),
++    }
++    print(f"{split}: {json.dumps(stats)}", flush=True)
++    if lengths[longest] > max_length:
++        raise ValueError(f"{split}: increase --max-length to at least {lengths[longest]}; no truncation applied")
++    return encoded, stats
++
++
++def require_single_cuda(torch):
++    if torch.cuda.device_count() != 1:
++        raise RuntimeError("Expose one CUDA GPU with CUDA_VISIBLE_DEVICES=0 before launching this script.")
++    return torch.cuda.get_device_name(0)
++
++
++def load_base_model(model_id, revision):
++    import torch
++    from transformers import AutoModelForCausalLM, BitsAndBytesConfig
++
++    require_single_cuda(torch)
++    quantization = BitsAndBytesConfig(
++        load_in_4bit=True,
++        bnb_4bit_quant_type="nf4",
++        bnb_4bit_compute_dtype=torch.float16,
++        bnb_4bit_use_double_quant=True,
++    )
++    model = AutoModelForCausalLM.from_pretrained(
++        model_id, revision=revision, quantization_config=quantization,
++        torch_dtype=torch.float16, device_map={"": 0},
++    )
++    if not model.is_loaded_in_4bit:
++        raise RuntimeError("Expected a 4-bit base model")
++    return model
++
++
++def check_trainable_parameters(model):
++    trainable = {name: p.numel() for name, p in model.named_parameters() if p.requires_grad}
++    expected = {(target, factor) for target in TARGETS for factor in ("lora_A", "lora_B")}
++    observed = set()
++    for name in trainable:
++        parts = name.split(".")
++        pair = tuple(parts[-4:-2])
++        if pair not in expected or parts[-2:] != ["default", "weight"]:
++            raise RuntimeError(f"Unexpected trainable parameter: {name}")
++        observed.add(pair)
++    if observed != expected:
++        raise RuntimeError(f"Missing trainable LoRA parameters: {expected - observed}")
++    return sum(trainable.values())
++
++
++def arguments():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--train-file", type=Path, default=ROOT / "data/sft/pilot_train.jsonl")
++    parser.add_argument("--validation-file", type=Path, default=ROOT / "data/sft/pilot_val.jsonl")
++    parser.add_argument("--output-dir", type=Path, default=ROOT / "outputs/qlora_pilot")
++    parser.add_argument("--model", default=MODEL, help="Qwen model using the Qwen2.5 chat format")
++    parser.add_argument("--revision", help="Hugging Face revision (defaults to the pinned 3B revision)")
++    parser.add_argument("--max-length", type=int, default=1024)
++    parser.add_argument("--rank", type=int, default=8)
++    parser.add_argument("--alpha", type=int, default=16)
++    parser.add_argument("--dropout", type=float, default=0.05)
++    parser.add_argument("--learning-rate", type=float, default=2e-4)
++    parser.add_argument("--batch-size", type=int, default=1)
++    parser.add_argument("--gradient-accumulation", type=int, default=4)
++    parser.add_argument("--epochs", type=float, default=1)
++    parser.add_argument("--seed", type=int, default=42)
++    parser.add_argument("--check-data-only", action="store_true")
++    args = parser.parse_args()
++    if args.revision is None and args.model == MODEL:
++        args.revision = REVISION
++    return args
+ 
+ 
+ def main():
+-    """
+-    TODO (Teammate 2): Implement PEFT / SFTTrainer training loop.
+-    """
+-    print("[Teammate 2 Task] Implement LoRA training pipeline in src/models/train_lora.py")
+-    print("  Training Data: data/sft/nlp_sft_train.jsonl (240 curriculum pairs)")
+-    print("  Validation Data: data/sft/nlp_sft_val.jsonl (60 held-out pairs)")
++    args = arguments()
++    from transformers import AutoTokenizer
++
++    tokenizer = AutoTokenizer.from_pretrained(args.model, revision=args.revision, use_fast=True)
++    if tokenizer.eos_token != EOS or not tokenizer.is_fast:
++        raise ValueError("Expected a fast Qwen tokenizer with <|im_end|> as its EOS token")
++    datasets, data_stats = {}, {}
++    for split, path in (("train", args.train_file), ("validation", args.validation_file)):
++        raw = path.read_bytes()
++        rows = [json.loads(line) for line in raw.splitlines() if line.strip()]
++        datasets[split], stats = prepare_dataset(rows, tokenizer, args.max_length, split)
++        data_stats[split] = {**stats, "sha256": hashlib.sha256(raw).hexdigest()}
++    if args.check_data_only:
++        return
++
++    import torch
++    from datasets import Dataset
++    from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
++    from transformers import TrainerCallback, set_seed
++    from trl import SFTConfig, SFTTrainer
++
++    gpu = require_single_cuda(torch)
++    if args.output_dir.exists() and any(args.output_dir.iterdir()):
++        raise ValueError(f"Choose an empty --output-dir: {args.output_dir}")
++    set_seed(args.seed)
++    torch.cuda.reset_peak_memory_stats(0)
++    started = perf_counter()
++    model = load_base_model(args.model, args.revision)
++    model.config.use_cache = False
++    checkpointing = {"use_reentrant": False}
++    model = prepare_model_for_kbit_training(model, gradient_checkpointing_kwargs=checkpointing)
++    model = get_peft_model(model, LoraConfig(
++        task_type="CAUSAL_LM", target_modules=list(TARGETS), bias="none",
++        r=args.rank, lora_alpha=args.alpha, lora_dropout=args.dropout,
++        revision=args.revision,
++    ))
++    trainable = check_trainable_parameters(model)
++    model.print_trainable_parameters()
++
++    class CountUpdates(TrainerCallback):
++        successful = 0
++
++        def on_optimizer_step(self, args, state, control, optimizer=None, **kwargs):
++            if not optimizer.step_was_skipped:
++                self.successful += 1
++
++    updates = CountUpdates()
++    trainer = SFTTrainer(
++        model=model, processing_class=tokenizer, callbacks=[updates],
++        train_dataset=Dataset.from_list(datasets["train"]),
++        eval_dataset=Dataset.from_list(datasets["validation"]),
++        args=SFTConfig(
++            output_dir=str(args.output_dir), dataset_kwargs={"skip_prepare_dataset": True},
++            packing=False, completion_only_loss=False, max_length=args.max_length,
++            per_device_train_batch_size=args.batch_size, per_device_eval_batch_size=args.batch_size,
++            gradient_accumulation_steps=args.gradient_accumulation, num_train_epochs=args.epochs,
++            learning_rate=args.learning_rate, fp16=True, bf16=False, optim="adamw_torch",
++            gradient_checkpointing=True, gradient_checkpointing_kwargs=checkpointing,
++            eos_token=EOS, seed=args.seed, data_seed=args.seed, logging_steps=1,
++            logging_nan_inf_filter=False,
++            save_strategy="no", report_to="none", eval_strategy="no",
++        ),
++    )
++    train_started = perf_counter()
++    trained = trainer.train()
++    torch.cuda.synchronize()
++    train_seconds = perf_counter() - train_started
++    evaluated = trainer.evaluate()
++    torch.cuda.synchronize()
++    if not updates.successful or not all(math.isfinite(loss) for loss in
++                                         (trained.training_loss, evaluated["eval_loss"])):
++        raise RuntimeError("Training did not produce successful optimizer updates and finite losses")
++    adapter = args.output_dir / "adapter"
++    trainer.save_model(str(adapter))
++    tokenizer.save_pretrained(adapter)
++    metrics = {
++        "model": args.model, "revision": args.revision, "gpu": gpu,
++        "config": vars(args), "data": data_stats,
++        "versions": {name: version(name) for name in
++                     ("torch", "transformers", "trl", "peft", "accelerate", "bitsandbytes", "datasets")},
++        "trainable_parameters": trainable,
++        "training_loss": trained.training_loss, "validation_loss": evaluated["eval_loss"],
++        "optimizer_steps": updates.successful, "attempted_optimizer_steps": trained.global_step,
++        "training_seconds": train_seconds, "elapsed_seconds": perf_counter() - started,
++        "peak_allocated_mib": torch.cuda.max_memory_allocated(0) / 2**20,
++        "peak_reserved_mib": torch.cuda.max_memory_reserved(0) / 2**20,
++    }
++    result = json.dumps(metrics, indent=2, default=str, allow_nan=False)
++    (args.output_dir / "metrics.json").write_text(result + "\n", encoding="utf-8")
++    print(result)
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/src/models/verify_lora.py b/src/models/verify_lora.py
+new file mode 100644
+index 0000000..0b3c5f9
+--- /dev/null
++++ b/src/models/verify_lora.py
+@@ -0,0 +1,71 @@
++"""Reload a saved QLoRA adapter and generate an educational answer."""
++
++import argparse
++import json
++from pathlib import Path
++
++from .train_lora import EOS, ROOT, load_base_model
++
++
++PILOT_PROMPT = ("A language model assigns probability 1/64 to a sequence of "
++                "three tokens. What is its perplexity? Show the calculation.")
++DEFAULT_ADAPTER = ROOT / "outputs/qlora_pilot/adapter"
++
++
++def load_adapter(adapter_dir):
++    from peft import PeftConfig, PeftModel
++    from transformers import AutoTokenizer
++
++    config = PeftConfig.from_pretrained(adapter_dir)
++    tokenizer = AutoTokenizer.from_pretrained(adapter_dir)
++    if tokenizer.eos_token != EOS:
++        raise ValueError("Expected the saved Qwen tokenizer with its chat EOS token")
++    base = load_base_model(config.base_model_name_or_path, config.revision)
++    model = PeftModel.from_pretrained(base, adapter_dir, is_trainable=False)
++    model.eval()
++    if model.active_adapter not in model.peft_config:
++        raise RuntimeError("Expected a loaded, active adapter")
++    return model, tokenizer
++
++
++def generate_answer(model, tokenizer, prompt, max_new_tokens):
++    import torch
++
++    inputs = tokenizer.apply_chat_template(
++        [{"role": "system", "content": "You are the Specialized AI Tutor for the ENSIA Natural Language "
++                                       "Processing course. You provide rigorous mathematical derivations, "
++                                       "explain code debugging with PyTorch tensor shapes, and grade "
++                                       "submissions against marking rubrics."},
++         {"role": "user", "content": prompt}],
++        add_generation_prompt=True, tokenize=True, return_dict=True, return_tensors="pt",
++    ).to(model.device)
++    with torch.inference_mode():
++        output = model.generate(**inputs, do_sample=False, max_new_tokens=max_new_tokens,
++                                eos_token_id=tokenizer.eos_token_id, pad_token_id=tokenizer.pad_token_id,
++                                use_cache=True)
++    generated = output[0, inputs["input_ids"].shape[1]:]
++    answer = tokenizer.decode(generated, skip_special_tokens=True).strip()
++    if not answer:
++        raise RuntimeError("The model produced no answer")
++    return {
++        "answer": answer,
++        "generated_tokens": generated.numel(),
++        "ended_with_eos": generated[-1].item() == tokenizer.eos_token_id,
++    }
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--adapter-dir", type=Path, default=DEFAULT_ADAPTER)
++    parser.add_argument("--prompt", default=PILOT_PROMPT)
++    parser.add_argument("--max-new-tokens", type=int, default=192)
++    args = parser.parse_args()
++    model, tokenizer = load_adapter(args.adapter_dir)
++    generated = generate_answer(model, tokenizer, args.prompt, args.max_new_tokens)
++    result = json.dumps({"prompt": args.prompt, "answer": generated["answer"]}, indent=2, ensure_ascii=False)
++    (args.adapter_dir.parent / "verification.json").write_text(result + "\n", encoding="utf-8")
++    print(result)
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/tests/test_train_lora.py b/tests/test_train_lora.py
+new file mode 100644
+index 0000000..a239512
+--- /dev/null
++++ b/tests/test_train_lora.py
+@@ -0,0 +1,112 @@
++import json
++import os
++import re
++from collections import Counter
++from copy import deepcopy
++from types import SimpleNamespace
++
++import pytest
++
++from src.models.train_lora import EOS, ROOT, TARGETS, check_trainable_parameters, prepare_dataset
++
++
++def read_subset(name):
++    path = ROOT / "data/sft" / f"pilot_{name}.jsonl"
++    return [json.loads(line) for line in path.read_text().splitlines()]
++
++
++def test_pilot_split_integrity():
++    train, val = read_subset("train"), read_subset("val")
++    assert (len(train), len(val)) == (32, 8)
++    rows = train + val
++    assert len({x["id"] for x in rows}) == 40
++    assert len({x["messages"][1]["content"] for x in rows}) == 40
++    assert len({json.dumps(x["messages"], sort_keys=True) for x in rows}) == 40
++    for split in (train, val):
++        answers = Counter()
++        for row in split:
++            assert [m["role"] for m in row["messages"]] == ["system", "user", "assistant"]
++            question, answer = (m["content"] for m in row["messages"][1:])
++            correct = re.match(r"\*\*Correct Answer:\*\* ([A-D])", answer)
++            if correct:
++                options = dict(re.findall(r"^([A-D])\. (.+)$", question, re.MULTILINE))
++                assert len(set(options.values())) == 4
++                assert correct[1] in options
++                answers[correct[1]] += 1
++        assert len(answers) == 4 and max(answers.values()) - min(answers.values()) <= 1
++
++
++def test_trainable_guard_rejects_base_weights():
++    parameter = SimpleNamespace(requires_grad=True, numel=lambda: 2)
++    names = [f"layers.0.{target}.lora_{factor}.default.weight"
++             for target in TARGETS for factor in ("A", "B")]
++    model = SimpleNamespace(named_parameters=lambda: [(name, parameter) for name in names])
++    assert check_trainable_parameters(model) == 16
++    names.append("layers.0.q_proj.base_layer.weight")
++    with pytest.raises(RuntimeError, match="Unexpected trainable"):
++        check_trainable_parameters(model)
++
++
++@pytest.fixture(scope="module")
++def qwen_tokenizer():
++    location = os.environ.get("QWEN_TEST_TOKENIZER")
++    if not location:
++        pytest.skip("Set QWEN_TEST_TOKENIZER to a local Qwen2.5-3B-Instruct tokenizer snapshot")
++    return pytest.importorskip("transformers").AutoTokenizer.from_pretrained(location, use_fast=True)
++
++
++def test_real_qwen_mask_boundaries_and_length_guard(qwen_tokenizer):
++    rows = read_subset("train") + read_subset("val")
++    encoded, stats = prepare_dataset(rows, qwen_tokenizer, 1024, "test")
++    for row, tokens in zip(rows, encoded, strict=True):
++        labels = tokens["labels"]
++        offset = next(i for i, label in enumerate(labels) if label != -100)
++        assert qwen_tokenizer.decode(tokens["input_ids"][:offset]).endswith("<|im_start|>assistant\n")
++        assert qwen_tokenizer.decode([x for x in labels if x != -100]) == row["messages"][-1]["content"] + EOS
++        assert labels[-1] == -100
++    with pytest.raises(ValueError, match="no truncation"):
++        prepare_dataset(rows, qwen_tokenizer, stats["max_tokens"] - 1, "test")
++
++
++def test_sft_trainer_preserves_labels_in_cpu_step(qwen_tokenizer, tmp_path):
++    torch = pytest.importorskip("torch")
++    from datasets import Dataset
++    from peft import LoraConfig, PeftModel, get_peft_model
++    from transformers import Qwen2Config, Qwen2ForCausalLM
++    from trl import SFTConfig, SFTTrainer
++
++    rows = read_subset("train")[:2]
++    encoded, _ = prepare_dataset(rows, qwen_tokenizer, 1024, "test")
++    dataset = Dataset.from_list(encoded)
++    model = Qwen2ForCausalLM(Qwen2Config(
++        vocab_size=len(qwen_tokenizer), hidden_size=8, intermediate_size=16,
++        num_hidden_layers=1, num_attention_heads=2, num_key_value_heads=1,
++    ))
++    base = deepcopy(model)
++    model = get_peft_model(model, LoraConfig(task_type="CAUSAL_LM", target_modules=list(TARGETS), r=2))
++    assert check_trainable_parameters(model) > 0
++    trainer = SFTTrainer(
++        model=model, processing_class=qwen_tokenizer, train_dataset=dataset, eval_dataset=dataset,
++        args=SFTConfig(output_dir=str(tmp_path), dataset_kwargs={"skip_prepare_dataset": True},
++                       use_cpu=True, bf16=False, report_to="none", save_strategy="no",
++                       max_steps=1, per_device_train_batch_size=2, completion_only_loss=False),
++    )
++    batch = trainer.data_collator(encoded)
++    for i, sample in enumerate(encoded):
++        length = len(sample["labels"])
++        assert batch["labels"][i, :length].tolist() == sample["labels"]
++        assert (batch["labels"][i, length:] == -100).all()
++    result = trainer.train()
++    assert result.global_step == 1 and result.training_loss > 0
++    assert torch.isfinite(torch.tensor(trainer.evaluate()["eval_loss"]))
++    adapter_dir = tmp_path / "adapter"
++    trainer.save_model(str(adapter_dir))
++    restored = PeftModel.from_pretrained(base, adapter_dir, is_trainable=False)
++    assert restored.active_adapter in restored.peft_config
++    assert not any(parameter.requires_grad for parameter in restored.parameters())
++    trained_adapters = {name: parameter for name, parameter in model.named_parameters()
++                        if parameter.requires_grad}
++    for name, parameter in restored.named_parameters():
++        if name in trained_adapters:
++            torch.testing.assert_close(parameter, trained_adapters.pop(name))
++    assert not trained_adapters
+-- 
+2.47.3
+

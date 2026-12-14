@@ -89,6 +89,20 @@ export interface ExecutionResult {
 export interface SandboxResponse {
   execution: ExecutionResult;
   ai_diagnosis?: string | null;
+  /** Intrusion-detection verdict for this submission (null when clean analysis unavailable). */
+  intrusion?: IntrusionResult | null;
+}
+
+export interface IntrusionResult {
+  flagged: boolean;
+  severity: 'critical' | 'high' | 'medium' | 'low' | 'none';
+  categories: string[];
+  violations: { line: number | null; kind: string; target: string; category: string; severity: string; message: string }[];
+  offense_count_total: number;
+  offense_count_window: number;
+  rate_limited: boolean;
+  blocked: boolean;
+  message: string;
 }
 
 export interface KnowledgeChunk {

@@ -8,6 +8,7 @@ from typing import Optional, List, Dict, Any
 import ollama
 
 from src.evaluator.sandbox_runner import CodeSandboxRunner, TASKS
+from src.evaluator.intrusion import IntrusionDetector, DEFAULT_DB_PATH
 from src.evaluator.coding_tasks.task_01_bpe import STARTER_CODE as BPE_STARTER
 from src.evaluator.coding_tasks.task_02_attention import STARTER_CODE as ATTN_STARTER
 from src.evaluator.coding_tasks.task_03_perplexity import STARTER_CODE as PERP_STARTER
@@ -19,6 +20,10 @@ router = APIRouter(prefix="/sandbox", tags=["Sandbox"])
 
 runner = CodeSandboxRunner(timeout_seconds=6.0)
 engine = LearnerEngine()
+
+# Shared intrusion detector (same SQLite file as the learner engine so the
+# Instructor Dashboard sees security_alerts + SecurityViolation events).
+intrusion_detector = IntrusionDetector(db_path=DEFAULT_DB_PATH)
 
 TASK_METADATA = {
     "task_01_bpe": {
@@ -72,6 +77,14 @@ async def get_task(task_id: str):
 @router.post("/run")
 async def run_code(req: RunCodeRequest):
     try:
+        # Intrusion analysis BEFORE execution: static check + offence history.
+        intrusion = None
+        try:
+            intrusion = intrusion_detector.analyze_submission(
+                req.student_id or "default_student", req.code, req.task_id)
+        except Exception:
+            intrusion = None
+
         run_res = runner.run_submission(req.task_id, req.code)
         
         # If code failed and AI diagnosis is requested, call local coder model
@@ -118,7 +131,8 @@ async def run_code(req: RunCodeRequest):
                 task_id=req.task_id,
                 passed_tests=run_res.get("passed", 0),
                 total_tests=run_res.get("total", 0),
-                is_success=run_res.get("success", False)
+                is_success=run_res.get("success", False),
+                error_type=run_res.get("error_type")
             )
         except Exception:
             pass
@@ -126,7 +140,8 @@ async def run_code(req: RunCodeRequest):
         return {
             "execution": run_res,
             "ai_diagnosis": ai_diagnosis,
-            "mastery_update": mastery_update
+            "mastery_update": mastery_update,
+            "intrusion": intrusion,
         }
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

@@ -1,0 +1,603 @@
+{
+  "metadata": {
+    "Title": "NLP Quiz 1",
+    "Exam_Type": "Quiz 1",
+    "Academic_Year": "Unknown",
+    "Date": null,
+    "Duration": null,
+    "Total_Points": null,
+    "Marks_Table": {},
+    "Source_Type": "Quiz",
+    "Linked_File": "Quiz questions with answers.pdf"
+  },
+  "items": [
+    {
+      "id": "Quiz questions with answers::preamble",
+      "item_id": "preamble",
+      "level": "preamble",
+      "label": "Instructions / header",
+      "exercise": null,
+      "part": null,
+      "question": null,
+      "sub": null,
+      "points": null,
+      "points_source": null,
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "**Natural Language Processing Quiz 1 30 minutes**\n\n- 1. The quiz duration is 30 minutes.\n- 2. Some of the following questions are marked out of 1 point and the others out of 0.5.\n- 3. Each incorrect answer is penalised half assigned point (or 1/2 point). You may leave questions unanswered.\n- 4. For any question, there is ONLY ONE CORRECT ANSWER. If in doubt and you want to answer any question, select the most correct one.\n- 5. N.B.: The questions will probably appear to you in a different order than your classmates.",
+      "answer_md": "",
+      "unverified_figures_md": "",
+      "pages": [
+        1
+      ],
+      "exam_type": "Quiz 1",
+      "academic_year": "Unknown",
+      "source_file": "Quiz questions with answers.pdf"
+    },
+    {
+      "id": "Quiz questions with answers::general/q1",
+      "item_id": "general/q1",
+      "level": "question",
+      "label": "Question 1",
+      "exercise": null,
+      "part": null,
+      "question": "1",
+      "sub": null,
+      "points": 0.5,
+      "points_source": "heading",
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "**Question 1: Word normalization often includes processes like: 0.5 pts (A) Lemmatization and stemming (B) Tokenization and segmentation**\n\n(C) Frequency analysis(D) Part-of-speech tagging",
+      "answer_md": "****Answer:** (A) Lemmatization and stemming**",
+      "unverified_figures_md": "",
+      "pages": [
+        1
+      ],
+      "exam_type": "Quiz 1",
+      "academic_year": "Unknown",
+      "source_file": "Quiz questions with answers.pdf"
+    },
+    {
+      "id": "Quiz questions with answers::general/q2",
+      "item_id": "general/q2",
+      "level": "question",
+      "label": "Question 2",
+      "exercise": null,
+      "part": null,
+      "question": "2",
+      "sub": null,
+      "points": 0.5,
+      "points_source": "heading",
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "**Question 2: What distinguishes lemmatization from stemming? 0.5 pts (A) Lemmatization removes suffixes, while stemming does not (B) Lemmatization returns the base form of a word, while stemming cuts off derivational affixes**\n\n(C) Stemming is more computationally expensive than lemmatization (D) Lemmatization requires a dictionary, while stemming does not",
+      "answer_md": "**Answer: (B) Lemmatization returns the base form of a word, while stemming cuts off derivational affixes**",
+      "unverified_figures_md": "",
+      "pages": [
+        1
+      ],
+      "exam_type": "Quiz 1",
+      "academic_year": "Unknown",
+      "source_file": "Quiz questions with answers.pdf"
+    },
+    {
+      "id": "Quiz questions with answers::general/q3",
+      "item_id": "general/q3",
+      "level": "question",
+      "label": "Question 3",
+      "exercise": null,
+      "part": null,
+      "question": "3",
+      "sub": null,
+      "points": 0.5,
+      "points_source": "heading",
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "**Question 3: Which of the following is NOT a technique used in word normalization? 0.5 pts (A) Stemming (B) Lowercasing**\n\n(C) Tokenization(D) Lemmatization",
+      "answer_md": "****Answer:** (C) Tokenization**",
+      "unverified_figures_md": "",
+      "pages": [
+        1
+      ],
+      "exam_type": "Quiz 1",
+      "academic_year": "Unknown",
+      "source_file": "Quiz questions with answers.pdf"
+    },
+    {
+      "id": "Quiz questions with answers::general/q4",
+      "item_id": "general/q4",
+      "level": "question",
+      "label": "Question 4",
+      "exercise": null,
+      "part": null,
+      "question": "4",
+      "sub": null,
+      "points": 1.0,
+      "points_source": "rubric_sum",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "1 pt",
+          "points": 1.0
+        }
+      ],
+      "question_md": "```\nQuestion 4: Given a language model that predicts a sequence of words with a combined probability of\n0.001, and the sequence consists of 5 words, what is the perplexity of this model? (Select the closest\ninteger to the actual perplexity.) 1 pt\n        (A) 2\n        (B) 4\n```\n\n(C) 8 (D) 12",
+      "answer_md": "Answer: B) 4 **Explanation:** For a probability P of a sequence of words consisting of N words, the perplexity is given\n\nby: PP=P( $w_1, w_2, ..., w_N$ )<sup>-1/N</sup>\n\nSo if P = 0.001 and N = 5:  $PP=0.001^{-1/5}=(10^{-3})^{-1/5}=10^{3/5}\\approx3.98$",
+      "unverified_figures_md": "",
+      "pages": [
+        1
+      ],
+      "exam_type": "Quiz 1",
+      "academic_year": "Unknown",
+      "source_file": "Quiz questions with answers.pdf"
+    },
+    {
+      "id": "Quiz questions with answers::general/q5",
+      "item_id": "general/q5",
+      "level": "question",
+      "label": "Question 5",
+      "exercise": null,
+      "part": null,
+      "question": "5",
+      "sub": null,
+      "points": 0.5,
+      "points_source": "rubric_sum",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "0.5 pts",
+          "points": 0.5
+        }
+      ],
+      "question_md": "**Question 5: Which of the following strategies can help reduce overfitting in a language model? (A) Increasing the size of the training dataset 0.5 pts (B) Decreasing the model complexity**\n\n(C) Using regularization techniques\n\n(D) All of the above(E) None of the above",
+      "answer_md": "****Answer:** D) All of the above**",
+      "unverified_figures_md": "",
+      "pages": [
+        2
+      ],
+      "exam_type": "Quiz 1",
+      "academic_year": "Unknown",
+      "source_file": "Quiz questions with answers.pdf"
+    },
+    {
+      "id": "Quiz questions with answers::general/q6",
+      "item_id": "general/q6",
+      "level": "question",
+      "label": "Question 6",
+      "exercise": null,
+      "part": null,
+      "question": "6",
+      "sub": null,
+      "points": 0.5,
+      "points_source": "rubric_sum",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "0.5 pts",
+          "points": 0.5
+        }
+      ],
+      "question_md": "****Question 6:** In interpolation for n-gram language models, what is combined to estimate the probability of a word sequence? 0.5 pts (A) Only the unigram probabilities**\n\n(B) N-gram probabilities with equal weights(C) N-gram probabilities with different weights\n\n(D) The training data only",
+      "answer_md": "**Answer: C) N-gram probabilities with different weights**",
+      "unverified_figures_md": "",
+      "pages": [
+        2
+      ],
+      "exam_type": "Quiz 1",
+      "academic_year": "Unknown",
+      "source_file": "Quiz questions with answers.pdf"
+    },
+    {
+      "id": "Quiz questions with answers::general/q7",
+      "item_id": "general/q7",
+      "level": "question",
+      "label": "Question 7",
+      "exercise": null,
+      "part": null,
+      "question": "7",
+      "sub": null,
+      "points": 0.5,
+      "points_source": "rubric_sum",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "0.5 pts",
+          "points": 0.5
+        }
+      ],
+      "question_md": "****Question 7:** Which statement best describes the backoff technique in n-gram language modeling? (A) It combines probabilities of different n-grams to smooth the model 0.5 pts (B) It skips longer n-grams if they are not found and falls back to shorter ones**\n\n- (C) It creates a new model with larger n-grams\n- (D) It reduces the number of unique n-grams in the model",
+      "answer_md": "**Answer: B) It skips longer n-grams if they are not found and falls back to shorter ones**",
+      "unverified_figures_md": "",
+      "pages": [
+        2
+      ],
+      "exam_type": "Quiz 1",
+      "academic_year": "Unknown",
+      "source_file": "Quiz questions with answers.pdf"
+    },
+    {
+      "id": "Quiz questions with answers::general/q8",
+      "item_id": "general/q8",
+      "level": "question",
+      "label": "Question 8",
+      "exercise": null,
+      "part": null,
+      "question": "8",
+      "sub": null,
+      "points": 1.0,
+      "points_source": "rubric_sum",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "1 pt",
+          "points": 1.0
+        }
+      ],
+      "question_md": "**Question 8:** If a model predicts a sequence with a probability of 0.025, what would be the perplexity for this sequence, assuming it consists of 7 words? Select the closest integer to the actual perplexity.) 1 pt (A) 10 (B) 5\n\n> (C) 2 (D) 1",
+      "answer_md": "**Answer: C) 2**\n\nPerplexity =  $(1/P(w))^{1/N}$ ; here P(w) = 0.025 and N=7\n\nSo PP(W) =  $(1/0.025)^{(1/7)}$  = 1.69  $\\approx$  2",
+      "unverified_figures_md": "",
+      "pages": [
+        2
+      ],
+      "exam_type": "Quiz 1",
+      "academic_year": "Unknown",
+      "source_file": "Quiz questions with answers.pdf"
+    },
+    {
+      "id": "Quiz questions with answers::general/q9",
+      "item_id": "general/q9",
+      "level": "question",
+      "label": "Question 9",
+      "exercise": null,
+      "part": null,
+      "question": "9",
+      "sub": null,
+      "points": 1.0,
+      "points_source": "rubric_sum",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "1 pt",
+          "points": 1.0
+        }
+      ],
+      "question_md": "**Question 9:** During training of a Naive Bayes classifier, a specific word appears 5 times in the positive class and 3 times in the negative class. There are a total of 50 occurrences of other words in the positive class. Assuming Laplace smoothing with k=1 and a vocabulary size |V|=1000, what is the probability of encountering this word given the positive class? (Select the closest number to the actual result.) 1 pt\n\n(A) 0.005\n\n(B) 0.006 (C) 0.007 (D) 0.008",
+      "answer_md": "****Answer: B) 0.006** (The closest option)**\n\n- Calculation: Occurrences of the word in the positive class:  $C(w, C_{positive}) = 5$ \n  - 2. Total word occurrences in the positive class:  $C(C_{positive}) = 50 + 5 = 55$\n\n $P(w|C_{positive}) = (C(w, C_{positive}) + 1) / (C(C_{positive}) + |V|) = (5+1)/(55+1000) = 6/1055 \\approx 0.00568$ \n\nUsing Laplace smoothing:\n\nVocabulary size: |V| = 1000",
+      "unverified_figures_md": "",
+      "pages": [
+        2
+      ],
+      "exam_type": "Quiz 1",
+      "academic_year": "Unknown",
+      "source_file": "Quiz questions with answers.pdf"
+    },
+    {
+      "id": "Quiz questions with answers::general/q10",
+      "item_id": "general/q10",
+      "level": "question",
+      "label": "Question 10",
+      "exercise": null,
+      "part": null,
+      "question": "10",
+      "sub": null,
+      "points": 0.5,
+      "points_source": "rubric_sum",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "0.5 pts",
+          "points": 0.5
+        }
+      ],
+      "question_md": "**Question 10: Which of the following techniques is commonly used to optimize a Naive Bayes classifier specifically for sentiment analysis? 0.5 pts (A) Increasing the vocabulary size (B) Feature selection to include only sentiment-bearing words**\n\n(C) Using complex feature engineering\n\n(D) All of the above(E) None of the above",
+      "answer_md": "****Answer:** D) All of the above**",
+      "unverified_figures_md": "",
+      "pages": [
+        3
+      ],
+      "exam_type": "Quiz 1",
+      "academic_year": "Unknown",
+      "source_file": "Quiz questions with answers.pdf"
+    },
+    {
+      "id": "Quiz questions with answers::general/q11",
+      "item_id": "general/q11",
+      "level": "question",
+      "label": "Question 11",
+      "exercise": null,
+      "part": null,
+      "question": "11",
+      "sub": null,
+      "points": 0.5,
+      "points_source": "rubric_sum",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "0.5 pts",
+          "points": 0.5
+        }
+      ],
+      "question_md": "**Question 11: Which of the following strategies is crucial for avoiding biases in classification models? 0.5 pts (A) Using balanced datasets (B) Including diverse feature sets**\n\n(C) Regularly updating the model\n\n(D) All of the above(E) None of the above",
+      "answer_md": "****Answer:** D) All of the above**",
+      "unverified_figures_md": "",
+      "pages": [
+        3
+      ],
+      "exam_type": "Quiz 1",
+      "academic_year": "Unknown",
+      "source_file": "Quiz questions with answers.pdf"
+    },
+    {
+      "id": "Quiz questions with answers::general/q12",
+      "item_id": "general/q12",
+      "level": "question",
+      "label": "Question 12",
+      "exercise": null,
+      "part": null,
+      "question": "12",
+      "sub": null,
+      "points": 1.0,
+      "points_source": "rubric_sum",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "1 pt",
+          "points": 1.0
+        }
+      ],
+      "question_md": "**Question 12:** In a multi-class classification problem, the following confusion matrix is given:\n\n|          | Predicted A | Predicted B | Predicted C |\n|----------|-------------|-------------|-------------|\n| Actual A | 50          | 2           | 1           |\n| Actual B | 5           | 45          | 5           |\n| Actual C | 0           | 3           | 47          |\n\nWhat is the micro-averaged precision for this model? (Select the closest number to the result.) 1 pt (A) 0.857(B) 0.899\n\n(C) 0.912\n\n(D) 0.940",
+      "answer_md": "****Answer:** B) 0.899**\n\n- **Explanation: True Positives (TP)** = 50 + 45 + 47 = 142\n\n**False Positives (FP)** = 5 + 5 + 6 = 16\n\n**Micro-averaged Precision** = TP/(TP + FP) = 142/(142 + 16) = 142/158 = 0.899.",
+      "unverified_figures_md": "",
+      "pages": [
+        3
+      ],
+      "exam_type": "Quiz 1",
+      "academic_year": "Unknown",
+      "source_file": "Quiz questions with answers.pdf"
+    },
+    {
+      "id": "Quiz questions with answers::general/q13",
+      "item_id": "general/q13",
+      "level": "question",
+      "label": "Question 13",
+      "exercise": null,
+      "part": null,
+      "question": "13",
+      "sub": null,
+      "points": 1.0,
+      "points_source": "rubric_sum",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "1 pt",
+          "points": 1.0
+        }
+      ],
+      "question_md": "Question 13: Using the same confusion matrix from MCQ 1, what is the micro-averaged recall for this model? 1 pt\n(A) 0.857\n(B) 0.899\n\n(C) 0.912 (D) 0.940",
+      "answer_md": "****Answer:** B) 0.899**\n\n- **Explanation:**\n\n**False Negatives (FN)** = 3 + 10 + 3 = 16\n\n**Micro-averaged Recall** = TP / (TP + FN) = 142 / (142 + 16) = 0.899.",
+      "unverified_figures_md": "",
+      "pages": [
+        3
+      ],
+      "exam_type": "Quiz 1",
+      "academic_year": "Unknown",
+      "source_file": "Quiz questions with answers.pdf"
+    },
+    {
+      "id": "Quiz questions with answers::general/q14",
+      "item_id": "general/q14",
+      "level": "question",
+      "label": "Question 14",
+      "exercise": null,
+      "part": null,
+      "question": "14",
+      "sub": null,
+      "points": 1.0,
+      "points_source": "heading",
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "**Question 14: For the same confusion matrix, what is the macro-averaged precision for the model? 1 pt (A) 0.797 (B) 0.852**\n\n(C) 0.899 (D) 0.940",
+      "answer_md": "****Answer: C)** 0.899**\n\n- **Explanation:**\n\n**Macro-averaged Precision** = (0.909 + 0.900 + 0.887) / 3 = 0.8987.\n\n- **Precision for A** = 50 / (50 + 5 + 0) = 50 / 55 = 0.909\n- **Precision for B** = 45 / (45 + 2 + 3) = 45 / 50 = 0.900\n- **Precision for C** = 47/(47+1+5) = 47/53 = 0.887",
+      "unverified_figures_md": "",
+      "pages": [
+        4
+      ],
+      "exam_type": "Quiz 1",
+      "academic_year": "Unknown",
+      "source_file": "Quiz questions with answers.pdf"
+    },
+    {
+      "id": "Quiz questions with answers::general/q15",
+      "item_id": "general/q15",
+      "level": "question",
+      "label": "Question 15",
+      "exercise": null,
+      "part": null,
+      "question": "15",
+      "sub": null,
+      "points": 1.0,
+      "points_source": "rubric_sum",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "1 pt",
+          "points": 1.0
+        }
+      ],
+      "question_md": "```\nQuestion 15: Given the following term frequency (TF) and document frequency (DF) information:\nDocument 1 (D1): \"cat cat dog\"\nDocument 2 (D2): \"dog dog cat\"\nDocument 3 (D3): \"dog cat cat\"\nFor the term \"cat\", compute the TF-IDF for Document 1, given that the total number of documents is 3.\n```\n\n(recall that TF-IDF = TF x log(N/DF)) 1 pt\n\n(A) 0 (B) 0.176 (C) 0.301 (D) 0.477",
+      "answer_md": "**Answer: A) 0**\n\n**Explanation:**\n\nThe TF (term frequency) of \"cat\" in Document 1 is:\n\nTF-IDF= $(2/3) \\times 0 = 0$ \n\nTF=count of \"cat\" in D1 / total words in D1 = 2/3\n\nIn this case, the term \"cat\" appears in all 3 documents, so the document frequency (DF) for \"cat\" is 3. The total number of documents N is 3. Thus, we can calculate the IDF (Inverse Document Frequency) as: IDF=log(3/3)=log(1)=0",
+      "unverified_figures_md": "",
+      "pages": [
+        4
+      ],
+      "exam_type": "Quiz 1",
+      "academic_year": "Unknown",
+      "source_file": "Quiz questions with answers.pdf"
+    },
+    {
+      "id": "Quiz questions with answers::general/q16",
+      "item_id": "general/q16",
+      "level": "question",
+      "label": "Question 16",
+      "exercise": null,
+      "part": null,
+      "question": "16",
+      "sub": null,
+      "points": 1.0,
+      "points_source": "rubric_sum",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "1 pt",
+          "points": 1.0
+        }
+      ],
+      "question_md": "Ouestion 16: In the Continuous Bag-of-Words (CBOW) model of Word2Vec, given the context words \"cat\" and \"dog\" with vector representations: Context word \"cat\" has a vector [0.1, 0.2, 0.3] Context word \"dog\" has a vector [0.4, 0.5, 0.6]\n\nThe output vector corresponding to the target word is [0.3, 0.4, 0.5]. What is the cosine similarity using mean pooling, of the context vectors and the output vector? (select the\n\n(A) 0.999\n\nclosest answer.) 1 pt\n\n(B) 0.855 (C) 0.878(D) 0.754",
+      "answer_md": "**Answer: A) 0.999**\n\n**Explanation:**\n\n1. Average Context Vector:\n\nAverage Context = ([0.1, 0.2, 0.3] + [0.4, 0.5, 0.6]) / 2 = [0.25, 0.35, 0.45]\n\n2. Cosine Similarity:\n\nCosine Similarity = ([0.25, 0.35, 0.45], [0.3, 0.4, 0.5]) / (||[0.25, 0.35, 0.45]|| x ||[0.3, 0.4, 0.5]||)\n\nDot product:  $(0.25 \\times 0.3) + (0.35 \\times 0.4) + (0.45 \\times 0.5) = 0.075 + 0.14 + 0.225 = 0.44$ Magnitudes:\n\n$\\|[0.25,0.35,0.45]\\| = 0.25^2 + 0.35^2 + 0.45^2 = 0.6225$  $\\|[0.3,0.4,0.5]\\| = 0.3^2 + 0.4^2 + 0.5^2 = 0.707$ Now, compute cosine similarity:\n\nCosine Similarity=  $0.44 / (0.6225 \\times 0.707) \\approx 0.9998$",
+      "unverified_figures_md": "",
+      "pages": [
+        4,
+        5
+      ],
+      "exam_type": "Quiz 1",
+      "academic_year": "Unknown",
+      "source_file": "Quiz questions with answers.pdf"
+    },
+    {
+      "id": "Quiz questions with answers::general/q17",
+      "item_id": "general/q17",
+      "level": "question",
+      "label": "Question 17",
+      "exercise": null,
+      "part": null,
+      "question": "17",
+      "sub": null,
+      "points": 0.5,
+      "points_source": "heading",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "pts",
+          "points": null
+        }
+      ],
+      "question_md": "**Question 17: What is the purpose of the forget gate in a Long Short-Term Memory (LSTM) cell? 0.5 pts (A) To decide which information from the previous hidden state should be passed forward. (B) To determine how much of the current input should be remembered.**\n\n(C) To decide which parts of the memory cell should be discarded.(D) To update the weights of the memory cell based on the loss function.",
+      "answer_md": "**Answer: C) To decide which parts of the memory cell should be discarded.**\n\n**Explanation**: The **forget gate** in an LSTM is responsible for deciding what information from the previous memory state (cell state) should be discarded, allowing the network to focus on relevant information and prevent the problem of vanishing gradients.",
+      "unverified_figures_md": "",
+      "pages": [
+        5
+      ],
+      "exam_type": "Quiz 1",
+      "academic_year": "Unknown",
+      "source_file": "Quiz questions with answers.pdf"
+    },
+    {
+      "id": "Quiz questions with answers::general/q18",
+      "item_id": "general/q18",
+      "level": "question",
+      "label": "Question 18",
+      "exercise": null,
+      "part": null,
+      "question": "18",
+      "sub": null,
+      "points": 0.5,
+      "points_source": "heading",
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "**Question 18:** What is the key benefit of using stacked RNNs over a single-layer RNN? 0.5 pts (A) They improve the ability to capture long-range dependencies by introducing additional non-\n\n(D) They increase the complexity of the model, helping to prevent overfitting.\n\n- linearity. (B) They speed up training by adding extra layers to the model.\n- (C) They reduce the number of parameters, making the model more efficient.",
+      "answer_md": "**Answer: A) They improve the ability to capture long-range dependencies by introducing additional non-linearity.**\n\n**Explanation**: Stacked RNNs, or multi-layer RNNs, are used to capture more complex patterns and dependencies. Adding extra layers increases the model's capacity to capture higher-level features and long-range dependencies.",
+      "unverified_figures_md": "",
+      "pages": [
+        5
+      ],
+      "exam_type": "Quiz 1",
+      "academic_year": "Unknown",
+      "source_file": "Quiz questions with answers.pdf"
+    },
+    {
+      "id": "Quiz questions with answers::general/q19",
+      "item_id": "general/q19",
+      "level": "question",
+      "label": "Question 19",
+      "exercise": null,
+      "part": null,
+      "question": "19",
+      "sub": null,
+      "points": 0.5,
+      "points_source": "rubric_sum",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "0.5 pts",
+          "points": 0.5
+        }
+      ],
+      "question_md": "**Question 19: In an Encoder-Decoder model with RNNs (commonly used for tasks like machine translation), what is the role of the decoder? 0.5 pts (A) It processes the input sequence and generates the fixed-length representation used for prediction.**\n\n(B) It generates the output sequence based on the encoded representation from the encoder.\n\n(C) It generates the attention weights based on the encoder outputs.(D) It provides feedback to the encoder to improve the representation.",
+      "answer_md": "Answer: B) It generates the output sequence based on the encoded representation from the encoder.\n\nsequence, such as in machine translation.\n\n**Explanation**: In an encoder-decoder architecture, the encoder processes the input sequence and produces a context vector (or hidden state), and the decoder uses this context vector to generate the output",
+      "unverified_figures_md": "",
+      "pages": [
+        5
+      ],
+      "exam_type": "Quiz 1",
+      "academic_year": "Unknown",
+      "source_file": "Quiz questions with answers.pdf"
+    },
+    {
+      "id": "Quiz questions with answers::general/q20",
+      "item_id": "general/q20",
+      "level": "question",
+      "label": "Question 20",
+      "exercise": null,
+      "part": null,
+      "question": "20",
+      "sub": null,
+      "points": 0.5,
+      "points_source": "rubric_sum",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "0.5 pts",
+          "points": 0.5
+        }
+      ],
+      "question_md": "- Question 20: Which of the following best describes the role of the attention mechanism in sequence-to-sequence models? 0.5 pts\n\n  (A) It enables the model to focus on the most relevant parts of the input sequence when\n  - generating the output.\n\n    (B) It allows the model to generate the output sequence in parallel, speeding up computation.\n\n    (C) It reduces the need for deep LSTMs by compressing the input sequence into a single context\n    - vector.\n\n      (D) It allows the decoder to predict the next word without the need for any context from the encoder.",
+      "answer_md": "Answer: A) It enables the model to focus on the most relevant parts of the input sequence when generating the output.\n\n**Explanation**: The attention mechanism allows the decoder to focus on different parts of the input sequence at each time step, providing dynamic weighting of the encoder's hidden states to produce more accurate predictions.",
+      "unverified_figures_md": "",
+      "pages": [
+        5,
+        6
+      ],
+      "exam_type": "Quiz 1",
+      "academic_year": "Unknown",
+      "source_file": "Quiz questions with answers.pdf"
+    },
+    {
+      "id": "Quiz questions with answers::general/q21",
+      "item_id": "general/q21",
+      "level": "question",
+      "label": "Question 21",
+      "exercise": null,
+      "part": null,
+      "question": "21",
+      "sub": null,
+      "points": 1.0,
+      "points_source": "rubric_sum",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "1 pt",
+          "points": 1.0
+        }
+      ],
+      "question_md": "**Question 21:** In a scaled dot-product attention mechanism, you are given the following: Query vector Q = [0.5, 0.3]Key vector K = [0.4, 0.2]What is the attention score between the query and key? 1 pt\n\n(A) 0.169 (B) 0.183 (C) 0.352 (D) 0.487",
+      "answer_md": "**Answer: B) 0.183**\n\nAttention Score =  $(Q \\cdot K) / \\operatorname{sqrt}(d_k)$ \n\nAttention Score =  $0.26 / \\text{sqrt}(2) \\approx 0.183$ \n\n $Q \\cdot K = (0.5 \\times 0.4) + (0.3 \\times 0.2) = 0.20 + 0.06 = 0.26$ \n\n**Explanation**: The attention score is calculated as the scaled dot product between the query and key:",
+      "unverified_figures_md": "",
+      "pages": [
+        6
+      ],
+      "exam_type": "Quiz 1",
+      "academic_year": "Unknown",
+      "source_file": "Quiz questions with answers.pdf"
+    }
+  ]
+}

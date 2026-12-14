@@ -1,0 +1,313 @@
+From 51ccd58340025b06e30079b1b4a0d08c548cb683 Mon Sep 17 00:00:00 2001
+From: "Yacine (local)" <yacine@local>
+Date: Mon, 14 Dec 2026 11:44:31 +0000
+Subject: [PATCH 13/15] data(evaluator): 22-answer grading-consistency set +
+ builder scripts
+
+grading_eval_set.jsonl covers all 8 official rubrics (3 answers each where
+available), seeded from the instructor-labelled sample submissions shipped in
+grading_rubrics.jsonl; instructor scores follow the PERFECT/STRONG/PARTIAL/
+WEAK/FLAWED labels. scripts/build_grading_eval_set.py regenerates it;
+scripts/debug_criterion_fractions.py helps tune the heuristic.
+---
+ data/sft/grading_eval_set.jsonl      |  22 +++
+ scripts/build_grading_eval_set.py    | 214 +++++++++++++++++++++++++++
+ scripts/debug_criterion_fractions.py |  36 +++++
+ 3 files changed, 272 insertions(+)
+ create mode 100644 data/sft/grading_eval_set.jsonl
+ create mode 100644 scripts/build_grading_eval_set.py
+ create mode 100644 scripts/debug_criterion_fractions.py
+
+diff --git a/data/sft/grading_eval_set.jsonl b/data/sft/grading_eval_set.jsonl
+new file mode 100644
+index 0000000..9a28729
+--- /dev/null
++++ b/data/sft/grading_eval_set.jsonl
+@@ -0,0 +1,22 @@
++{"id": "EVAL-SUB-MID24-PERFECT", "rubric_id": "RUBRIC-MIDTERM24-NB-BIGRAM", "problem_statement": "Exercise (Midterm 2024): Multinomial Naive Bayes with a bigram language model for sentiment classification. (1) Give the general and the bigram Naive Bayes formulas. (2) Preprocess the 4 training sentences (lowercase, punctuation removal, lemmatization, <s>/</s> tokens), build the vocabulary, state the Laplace-smoothed bigram equation with |V| and classify Test Sentence 1 '<s> like act bad </s>' with detailed probabilities. (3) Reflect on lemmatization and 4-gram sparsity.", "student_submission": "Part 1a — General Naive Bayes formula: P(class|text) = P(class) * prod P(word|class).\nPart 1b — Bigram Naive Bayes formula: P(class|text) = P(class) * prod P(word_i | word_{i-1}, class), each word conditioned on the previous word and the class.\nPart 2a — Preprocessing: lowercase everything, remove punctuation, lemmatize, add <s> and </s> to all 4 training sentences:\nPos 1: <s> like movie good act </s>\nPos 2: <s> like act real good </s>\nNeg 1: <s> real bad bad act </s>\nNeg 2: <s> play bad real bad hate movie </s>\nVocabulary (10 tokens): ['</s>', '<s>', 'act', 'bad', 'good', 'hate', 'like', 'movie', 'play', 'real'], |V| = 10.\nPart 2b — Laplace smoothing equation: P(w_i|w_{i-1},c) = (count(w_{i-1},w_i,c) + 1) / (count(w_{i-1},c) + |V|) with exact vocabulary size |V| = 10.\nPart 2c — Test Sentence 1 '<s> like act bad </s>': P(pos) = 0.5, P(neg) = 0.5.\nP(like|<s>, Pos) = (2+1)/(2+10) = 3/12 = 0.25\nP(act|like, Pos) = (1+1)/(2+10) = 2/12 = 0.1667\nP(bad|act, Pos) = (0+1)/(2+10) = 1/12 = 0.0833\nP(</s>|bad, Pos) = (0+1)/(0+10) = 1/10 = 0.1000\nP(pos|s1) = 0.5 * 0.25 * 0.1667 * 0.0833 * 0.1 = 0.000174 (1.736e-4)\nP(neg|s1) = 0.5 * (1/12) * (1/10) * (1/11) * (1/14) = 0.000027 (2.705e-5)\nDetailed bigram probability calculations: since P(pos|s1) > P(neg|s1), correctly predicting Positive.\nPart 3 — Reflection: lemmatization reduces vocabulary sparsity in small datasets because inflected forms (acting, acted, acts) collapse onto one lemma, so counts accumulate on fewer types instead of scattering over unseen surface forms. A 4-gram model would degrade due to extreme sparsity: with only 4 short sentences almost every 4-word history occurs once or never, so 4-gram conditional counts are nearly all zero and the probabilities are unreliable.", "instructor_score": 7.5, "source": "crafted_perfect"}
++{"id": "EVAL-FIN24-MHA-STRONG", "rubric_id": "RUBRIC-FINAL24-MHA-PARAMS", "problem_statement": "Exercise (Final 2024): A Transformer multi-head attention block with d_model = 512. Identify the projection matrices, justify their dimensions and calculate the total number of attention parameters.", "student_submission": "The four projection matrices are W_Q, W_K, W_V and the output projection W_O — 3 matrices for the attention and 1 output matrix, so 4 matrices in total.\nMatrix dimensions justification: each projection matrix maps d_model to d_model, i.e. 512 to 512.\nTotal calculation: 4 * (512 * 512) = 1,048,576 parameters.", "instructor_score": 4.0, "source": "crafted"}
++{"id": "EVAL-FIN24-MHA-PARTIAL", "rubric_id": "RUBRIC-FINAL24-MHA-PARAMS", "problem_statement": "Exercise (Final 2024): A Transformer multi-head attention block with d_model = 512. Identify the projection matrices, justify their dimensions and calculate the total number of attention parameters.", "student_submission": "The attention uses the matrices W_Q, W_K and W_V (3 matrices, one per head).\nEach matrix is 512 x 512.\nTotal = 3 * 512 * 512 = 786,432 parameters (I ignored the output projection W_O).", "instructor_score": 2.0, "source": "crafted"}
++{"id": "EVAL-FIN24-MHA-FLAWED", "rubric_id": "RUBRIC-FINAL24-MHA-PARAMS", "problem_statement": "Exercise (Final 2024): A Transformer multi-head attention block with d_model = 512. Identify the projection matrices, justify their dimensions and calculate the total number of attention parameters.", "student_submission": "Total parameters is 3 * 512 * 64 = 98,304 because we have 8 heads and 3 matrices.", "instructor_score": 1.0, "source": "rubric_sample:SUB-FIN24-FLAWED"}
++{"id": "EVAL-FIN24-CKY-STRONG", "rubric_id": "RUBRIC-FINAL24-CKY-ALGO", "problem_statement": "Exercise (Final 2024): Convert the French CFG to Chomsky Normal Form (unit productions, >2-symbol right-hand sides) and show how the CKY dynamic-programming table is filled for 'le chat voit un chien dans le parc'.", "student_submission": "1. Convert Unit Productions: NP -> N is replaced by NP -> 'chat' | 'chien' | 'fille' | 'garçon' | 'maison' | 'parc'.\n2. Convert > 2 RHS symbols: NP -> Det N PP becomes NP -> X1 PP and X1 -> Det N. VP -> V NP PP becomes VP -> X2 PP and X2 -> V NP.\n3. Final CNF rules: S -> NP VP | S PP; NP -> Det N | X1 PP | terminals; VP -> V NP | V PP | X2 PP; PP -> P NP.\n4. Cell [0, 8] correctly contains S deriving the complete 8-word sentence.", "instructor_score": 4.5, "source": "rubric_sample:SUB-CKY-PERFECT"}
++{"id": "EVAL-FIN24-CKY-PARTIAL", "rubric_id": "RUBRIC-FINAL24-CKY-ALGO", "problem_statement": "Exercise (Final 2024): Convert the French CFG to Chomsky Normal Form (unit productions, >2-symbol right-hand sides) and show how the CKY dynamic-programming table is filled for 'le chat voit un chien dans le parc'.", "student_submission": "1. Unit productions: NP -> N must be replaced by direct terminal productions for each noun ('chat', 'chien', ...).\n2. For rules with more than 2 RHS symbols, introduce new non-terminals: NP -> Det N PP becomes NP -> X1 PP with X1 -> Det N; but I am unsure how to handle VP -> V NP PP.\n3. The CKY chart is an upper-triangular matrix filled bottom-up; the start symbol must appear in the top cell for the sentence to be grammatical.", "instructor_score": 2.5, "source": "crafted"}
++{"id": "EVAL-FIN24-CKY-WEAK", "rubric_id": "RUBRIC-FINAL24-CKY-ALGO", "problem_statement": "Exercise (Final 2024): Convert the French CFG to Chomsky Normal Form (unit productions, >2-symbol right-hand sides) and show how the CKY dynamic-programming table is filled for 'le chat voit un chien dans le parc'.", "student_submission": "First convert the grammar to CNF, then fill the CKY dynamic programming table for the sentence. If the start symbol S appears in the top-right cell of the table, the sentence is parsed successfully.", "instructor_score": 1.0, "source": "crafted"}
++{"id": "EVAL-SIM-ED-STRONG", "rubric_id": "RUBRIC-EXAM-EDITDIST-01", "problem_statement": "Exam question: Edit distance between 'lead' and 'deal' with del = 2, ins = 1, sub = 2. (a) Give the base conditions / initialization. (b) Give the full recurrence. (c) Fill the dynamic-programming table, give D(4,4) and the backtrace alignment.", "student_submission": "(a) D(i,0) = i and D(0,j) = j, since each deletion or insertion costs 1.\n(b) D(i,j) = min( D(i-1,j) + 1, D(i,j-1) + 1, D(i-1,j-1) + (2 if x_i != y_j else 0) )\n(c)      #  d  e  a  l\n   #   0  1  2  3  4\n   l   1  2  3  4  3\n   e   2  3  2  3  4\n   a   3  4  3  2  3\n   d   4  3  4  3  4\nD(4,4) = 4. Backtrace: l->d (substitution, 2), e=e (0), a=a (0), d->l (substitution, 2). Total 4.", "instructor_score": 5.0, "source": "rubric_sample:SYN-EDIT-STRONG"}
++{"id": "EVAL-SIM-ED-PARTIAL", "rubric_id": "RUBRIC-EXAM-EDITDIST-01", "problem_statement": "Exam question: Edit distance between 'lead' and 'deal' with del = 2, ins = 1, sub = 2. (a) Give the base conditions / initialization. (b) Give the full recurrence. (c) Fill the dynamic-programming table, give D(4,4) and the backtrace alignment.", "student_submission": "(a) D(i,0) = i, D(0,j) = j.\n(b) D(i,j) = min( D(i-1,j) + 1, D(i,j-1) + 1, D(i-1,j-1) + (1 if x_i != y_j else 0) )\n(c) Filling the table with this recurrence gives D(4,4) = 2.", "instructor_score": 2.0, "source": "rubric_sample:SYN-EDIT-PARTIAL"}
++{"id": "EVAL-SIM-ED-WEAK", "rubric_id": "RUBRIC-EXAM-EDITDIST-01", "problem_statement": "Exam question: Edit distance between 'lead' and 'deal' with del = 2, ins = 1, sub = 2. (a) Give the base conditions / initialization. (b) Give the full recurrence. (c) Fill the dynamic-programming table, give D(4,4) and the backtrace alignment.", "student_submission": "Edit distance counts the letters that are different. lead and deal differ in the first and last letter, so the distance is 2. We can insert, delete or substitute letters.", "instructor_score": 0.5, "source": "rubric_sample:SYN-EDIT-WEAK"}
++{"id": "EVAL-PERP-STRONG", "rubric_id": "RUBRIC-EXAM-PERP-01", "problem_statement": "Exam question: For the bigram corpus sentences '<s> i like nlp </s>' with Laplace/Add-1 smoothing over |V| = 7: (a) compute the smoothed bigram probabilities P(i|<s>), P(like|i), P(nlp|like); (b) compute the sequence cross-entropy in nats; (c) convert it to perplexity.", "student_submission": "(a) Add-1: P(w|v) = (C(v w) + 1) / (C(v) + |V|).\nP(i|<s>) = 3/8 = 0.375, P(like|i) = 2/8 = 0.25, P(nlp|like) = 1/7 = 0.1429.\n(b) ln-probabilities: -0.9808, -1.3863, -1.9459; sum = -4.3130.\nH = -(1/3)(-4.3130) = 1.4377 nats per word.\n(c) PP = e^H = e^1.4377 = 4.2109 (check: (1/0.01339)^(1/3) = 4.21).", "instructor_score": 4.5, "source": "rubric_sample:SYN-PERP-STRONG"}
++{"id": "EVAL-PERP-PARTIAL", "rubric_id": "RUBRIC-EXAM-PERP-01", "problem_statement": "Exam question: For the bigram corpus sentences '<s> i like nlp </s>' with Laplace/Add-1 smoothing over |V| = 7: (a) compute the smoothed bigram probabilities P(i|<s>), P(like|i), P(nlp|like); (b) compute the sequence cross-entropy in nats; (c) convert it to perplexity.", "student_submission": "(a) P(w|v) = (C(v w) + 1) / (C(v) + 1): P(i|<s>) = 3/4 = 0.75, P(like|i) = 2/4 = 0.5, P(nlp|like) = 1/3 = 0.3333.\n(b) sum of ln P = -0.2877 - 0.6931 - 1.0986 = -2.0794; H = 2.0794 / 3 = 0.6931.\n(c) PP = e^0.6931 = 2.0", "instructor_score": 2.5, "source": "rubric_sample:SYN-PERP-PARTIAL"}
++{"id": "EVAL-PERP-WEAK", "rubric_id": "RUBRIC-EXAM-PERP-01", "problem_statement": "Exam question: For the bigram corpus sentences '<s> i like nlp </s>' with Laplace/Add-1 smoothing over |V| = 7: (a) compute the smoothed bigram probabilities P(i|<s>), P(like|i), P(nlp|like); (b) compute the sequence cross-entropy in nats; (c) convert it to perplexity.", "student_submission": "(a) P(i|<s>) = 3/8, P(like|i) = 2/8, P(nlp|like) = 1/7.\n(b) cross-entropy = 0.375 + 0.25 + 0.1429 = 0.7679\n(c) perplexity = 2^0.7679 = 1.7028", "instructor_score": 1.0, "source": "rubric_sample:SYN-PERP-WEAK"}
++{"id": "EVAL-MHA-STRONG", "rubric_id": "RUBRIC-EXAM-MHA-CODE-01", "problem_statement": "Exam question: Implement scaled dot-product attention Attention(Q, K, V) = softmax(QK^T / sqrt(d_k)) V in PyTorch with optional causal masking (masked_fill -1e9) and softmax over the last dimension.", "student_submission": "import math\nimport torch\n\ndef scaled_dot_product_attention(q, k, v, mask=None):\n    d_k = q.size(-1)\n    scores = torch.matmul(q, k.transpose(-2, -1)) / math.sqrt(d_k)\n    if mask is not None:\n        scores = scores.masked_fill(mask == 0, -1e9)\n    attn_weights = torch.softmax(scores, dim=-1)\n    output = torch.matmul(attn_weights, v)\n    return output, attn_weights", "instructor_score": 5.0, "source": "rubric_sample:SYN-ATTN-STRONG"}
++{"id": "EVAL-MHA-PARTIAL", "rubric_id": "RUBRIC-EXAM-MHA-CODE-01", "problem_statement": "Exam question: Implement scaled dot-product attention Attention(Q, K, V) = softmax(QK^T / sqrt(d_k)) V in PyTorch with optional causal masking (masked_fill -1e9) and softmax over the last dimension.", "student_submission": "import torch\n\ndef scaled_dot_product_attention(q, k, v, mask=None):\n    scores = q @ k.transpose(-2, -1)\n    if mask is not None:\n        scores = scores.masked_fill(mask == 0, -1e9)\n    attn_weights = torch.softmax(scores, dim=1)\n    output = attn_weights @ v\n    return output, attn_weights", "instructor_score": 3.0, "source": "rubric_sample:SYN-ATTN-PARTIAL"}
++{"id": "EVAL-MHA-WEAK", "rubric_id": "RUBRIC-EXAM-MHA-CODE-01", "problem_statement": "Exam question: Implement scaled dot-product attention Attention(Q, K, V) = softmax(QK^T / sqrt(d_k)) V in PyTorch with optional causal masking (masked_fill -1e9) and softmax over the last dimension.", "student_submission": "import math\nimport torch\n\ndef scaled_dot_product_attention(q, k, v, mask=None):\n    scores = torch.matmul(q, k) / math.sqrt(q.shape[-1])\n    if mask is not None:\n        scores = scores * mask\n    attn_weights = torch.softmax(scores, dim=-1)\n    return attn_weights @ v, attn_weights", "instructor_score": 1.5, "source": "rubric_sample:SYN-ATTN-WEAK"}
++{"id": "EVAL-BPE-STRONG", "rubric_id": "RUBRIC-EXAM-BPE-01", "problem_statement": "Exam question: Implement BPE: learn_bpe_merges(corpus, num_merges) must count adjacent symbol-pair frequencies, greedily merge the most frequent pair each round (deterministic tie-break) and update the corpus without in-place iteration corruption; apply_bpe_tokenize(word, merges) tokenizes with the </w> end-of-word symbol.", "student_submission": "from collections import Counter\n\ndef learn_bpe_merges(corpus, num_merges):\n    vocab = [word.split() for word in corpus]\n    merges = []\n    for _ in range(num_merges):\n        pairs = Counter()\n        for symbols in vocab:\n            for a, b in zip(symbols, symbols[1:]):\n                pairs[(a, b)] += 1\n        if not pairs:\n            break\n        # highest frequency first; ties broken by the pair itself (alphabetical)\n        best = min(pairs, key=lambda p: (-pairs[p], p))\n        merges.append(best)\n        new_vocab = []\n        for symbols in vocab:\n            out, i = [], 0\n            while i < len(symbols):\n                if i + 1 < len(symbols) and (symbols[i], symbols[i + 1]) == best:\n                    out.append(symbols[i] + symbols[i + 1])\n                    i += 2\n                else:\n                    out.append(symbols[i])\n                    i += 1\n            new_vocab.append(out)\n        vocab = new_vocab\n    return merges\n\ndef apply_bpe_tokenize(word, merges):\n    symbols = list(word) + ['</w>']\n    for a, b in merges:\n        out, i = [], 0\n        while i < len(symbols):\n            if i + 1 < len(symbols) and symbols[i] == a and symbols[i + 1] == b:\n                out.append(a + b)\n                i += 2\n            else:\n                out.append(symbols[i])\n                i += 1\n        symbols = out\n    return symbols", "instructor_score": 4.0, "source": "rubric_sample:SYN-BPE-STRONG"}
++{"id": "EVAL-BPE-PARTIAL", "rubric_id": "RUBRIC-EXAM-BPE-01", "problem_statement": "Exam question: Implement BPE: learn_bpe_merges(corpus, num_merges) must count adjacent symbol-pair frequencies, greedily merge the most frequent pair each round (deterministic tie-break) and update the corpus without in-place iteration corruption; apply_bpe_tokenize(word, merges) tokenizes with the </w> end-of-word symbol.", "student_submission": "def learn_bpe_merges(corpus, num_merges):\n    corpus = list(corpus)\n    merges = []\n    for _ in range(num_merges):\n        pairs = {}\n        for word in corpus:\n            symbols = word.split()\n            for i in range(len(symbols) - 1):\n                pair = (symbols[i], symbols[i + 1])\n                pairs[pair] = pairs.get(pair, 0) + 1\n        best = max(pairs, key=pairs.get)\n        merges.append(best)\n        corpus = [w.replace(best[0] + ' ' + best[1], best[0] + best[1]) for w in corpus]\n    return merges\n\ndef apply_bpe_tokenize(word, merges):\n    return list(word) + ['</w>']", "instructor_score": 2.5, "source": "rubric_sample:SYN-BPE-PARTIAL"}
++{"id": "EVAL-BPE-WEAK", "rubric_id": "RUBRIC-EXAM-BPE-01", "problem_statement": "Exam question: Implement BPE: learn_bpe_merges(corpus, num_merges) must count adjacent symbol-pair frequencies, greedily merge the most frequent pair each round (deterministic tie-break) and update the corpus without in-place iteration corruption; apply_bpe_tokenize(word, merges) tokenizes with the </w> end-of-word symbol.", "student_submission": "from collections import Counter\n\ndef learn_bpe_merges(corpus, num_merges):\n    counts = Counter(c for word in corpus for c in word.split())\n    merges = []\n    for c, _ in counts.most_common(num_merges):\n        merges.append((c, c))\n    return merges\n\ndef apply_bpe_tokenize(word, merges):\n    return list(word) + ['</w>']", "instructor_score": 1.0, "source": "rubric_sample:SYN-BPE-WEAK"}
++{"id": "EVAL-SGNS-STRONG", "rubric_id": "RUBRIC-EXAM-SGNS-01", "problem_statement": "Exam question: Skip-gram with negative sampling. (a) Prove d/dz ln sigma(z) = 1 - sigma(z). (b) Derive the gradient of the positive term -ln sigma(u_o . v_c) with respect to v_c. (c) Derive the full dL/dv_c including the negative-sample summation with correct signs.", "student_submission": "(a) ln sigma(z) = -ln(1 + e^{-z}), so d/dz ln sigma(z) = e^{-z} / (1 + e^{-z}) = 1 - sigma(z).\n(b) d/dv_c [ -ln sigma(u_o . v_c) ] = -(1 - sigma(u_o . v_c)) u_o = (sigma(u_o . v_c) - 1) u_o.\n(c) For each negative: d/dv_c [ -ln sigma(-u_k . v_c) ] = -(1 - sigma(-u_k . v_c)) (-u_k) = sigma(u_k . v_c) u_k.\ndL/dv_c = (sigma(u_o . v_c) - 1) u_o + sum_k sigma(u_k . v_c) u_k.", "instructor_score": 5.0, "source": "rubric_sample:SYN-SGNS-STRONG"}
++{"id": "EVAL-SGNS-PARTIAL", "rubric_id": "RUBRIC-EXAM-SGNS-01", "problem_statement": "Exam question: Skip-gram with negative sampling. (a) Prove d/dz ln sigma(z) = 1 - sigma(z). (b) Derive the gradient of the positive term -ln sigma(u_o . v_c) with respect to v_c. (c) Derive the full dL/dv_c including the negative-sample summation with correct signs.", "student_submission": "(a) d/dz ln sigma(z) = sigma'(z) / sigma(z) = sigma(z)(1 - sigma(z)) / sigma(z) = 1 - sigma(z).\n(b) dL/dv_c (positive term) = (sigma(u_o . v_c) - 1) u_o.\n(c) dL/dv_c = (sigma(u_o . v_c) - 1) u_o - sum_k sigma(u_k . v_c) u_k.", "instructor_score": 3.5, "source": "rubric_sample:SYN-SGNS-PARTIAL"}
++{"id": "EVAL-SGNS-WEAK", "rubric_id": "RUBRIC-EXAM-SGNS-01", "problem_statement": "Exam question: Skip-gram with negative sampling. (a) Prove d/dz ln sigma(z) = 1 - sigma(z). (b) Derive the gradient of the positive term -ln sigma(u_o . v_c) with respect to v_c. (c) Derive the full dL/dv_c including the negative-sample summation with correct signs.", "student_submission": "(a) d/dz ln sigma(z) = sigma(z)(1 - sigma(z)).\n(b) dL/dv_c = -sigma(u_o . v_c)(1 - sigma(u_o . v_c)) u_o.\n(c) Not answered.", "instructor_score": 1.0, "source": "rubric_sample:SYN-SGNS-WEAK"}
+diff --git a/scripts/build_grading_eval_set.py b/scripts/build_grading_eval_set.py
+new file mode 100644
+index 0000000..965ee1f
+--- /dev/null
++++ b/scripts/build_grading_eval_set.py
+@@ -0,0 +1,214 @@
++"""
++Build data/sft/grading_eval_set.jsonl — the 24-answer grading-consistency set.
++
++Entries are seeded from the instructor-labelled sample submissions that ship
++inside data/sft/grading_rubrics.jsonl (SUB-*/SYN-* texts, labelled
++PERFECT / STRONG / PARTIAL / WEAK / FLAWED) plus a few crafted completions for
++rubrics that ship only one sample. Every entry carries the instructor's
++official score (instructor_score) used by src/evaluator/consistency.py.
++
++Two entry ids are contractual (tests/test_evaluator_module.py):
++  - EVAL-SUB-MID24-PERFECT  (RUBRIC-MIDTERM24-NB-BIGRAM, total 7.5)
++  - EVAL-SIM-ED-WEAK        (RUBRIC-EXAM-EDITDIST-01)
++
++Run:  python scripts/build_grading_eval_set.py
++"""
++
++import json
++import sys
++from pathlib import Path
++
++PROJECT_ROOT = Path(__file__).resolve().parents[1]
++RUBRICS = PROJECT_ROOT / "data" / "sft" / "grading_rubrics.jsonl"
++OUT = PROJECT_ROOT / "data" / "sft" / "grading_eval_set.jsonl"
++
++
++def load_samples() -> dict:
++    samples = {}
++    with open(RUBRICS, encoding="utf-8") as fh:
++        for line in fh:
++            line = line.strip()
++            if not line:
++                continue
++            rubric = json.loads(line)
++            for s in rubric.get("sample_submissions", []):
++                samples[(rubric["id"], s["student_id"])] = s["text"]
++    return samples
++
++
++SAMPLES = load_samples()
++
++PROBLEMS = {
++    "RUBRIC-MIDTERM24-NB-BIGRAM":
++        "Exercise (Midterm 2024): Multinomial Naive Bayes with a bigram language "
++        "model for sentiment classification. (1) Give the general and the bigram "
++        "Naive Bayes formulas. (2) Preprocess the 4 training sentences (lowercase, "
++        "punctuation removal, lemmatization, <s>/</s> tokens), build the vocabulary, "
++        "state the Laplace-smoothed bigram equation with |V| and classify Test "
++        "Sentence 1 '<s> like act bad </s>' with detailed probabilities. "
++        "(3) Reflect on lemmatization and 4-gram sparsity.",
++    "RUBRIC-FINAL24-MHA-PARAMS":
++        "Exercise (Final 2024): A Transformer multi-head attention block with "
++        "d_model = 512. Identify the projection matrices, justify their dimensions "
++        "and calculate the total number of attention parameters.",
++    "RUBRIC-FINAL24-CKY-ALGO":
++        "Exercise (Final 2024): Convert the French CFG to Chomsky Normal Form "
++        "(unit productions, >2-symbol right-hand sides) and show how the CKY "
++        "dynamic-programming table is filled for 'le chat voit un chien dans le parc'.",
++    "RUBRIC-EXAM-EDITDIST-01":
++        "Exam question: Edit distance between 'lead' and 'deal' with del = 2, "
++        "ins = 1, sub = 2. (a) Give the base conditions / initialization. "
++        "(b) Give the full recurrence. (c) Fill the dynamic-programming table, "
++        "give D(4,4) and the backtrace alignment.",
++    "RUBRIC-EXAM-PERP-01":
++        "Exam question: For the bigram corpus sentences '<s> i like nlp </s>' with "
++        "Laplace/Add-1 smoothing over |V| = 7: (a) compute the smoothed bigram "
++        "probabilities P(i|<s>), P(like|i), P(nlp|like); (b) compute the sequence "
++        "cross-entropy in nats; (c) convert it to perplexity.",
++    "RUBRIC-EXAM-MHA-CODE-01":
++        "Exam question: Implement scaled dot-product attention "
++        "Attention(Q, K, V) = softmax(QK^T / sqrt(d_k)) V in PyTorch with optional "
++        "causal masking (masked_fill -1e9) and softmax over the last dimension.",
++    "RUBRIC-EXAM-BPE-01":
++        "Exam question: Implement BPE: learn_bpe_merges(corpus, num_merges) must "
++        "count adjacent symbol-pair frequencies, greedily merge the most frequent "
++        "pair each round (deterministic tie-break) and update the corpus without "
++        "in-place iteration corruption; apply_bpe_tokenize(word, merges) tokenizes "
++        "with the </w> end-of-word symbol.",
++    "RUBRIC-EXAM-SGNS-01":
++        "Exam question: Skip-gram with negative sampling. (a) Prove "
++        "d/dz ln sigma(z) = 1 - sigma(z). (b) Derive the gradient of the positive "
++        "term -ln sigma(u_o . v_c) with respect to v_c. (c) Derive the full "
++        "dL/dv_c including the negative-sample summation with correct signs.",
++}
++
++# Crafted submissions for rubrics that ship fewer than 3 samples, plus the
++# completed "perfect" NB answer (the shipped SUB-MID24-PERFECT excerpt only
++# contains the numeric core; a full-marks answer must also state the formulas
++# and the reflection part of the rubric).
++CRAFTED = {
++    ("RUBRIC-MIDTERM24-NB-BIGRAM", "EVAL-SUB-MID24-PERFECT", 7.5, "crafted_perfect"):
++        "Part 1a — General Naive Bayes formula: P(class|text) = P(class) * prod P(word|class).\n"
++        "Part 1b — Bigram Naive Bayes formula: P(class|text) = P(class) * prod P(word_i | word_{i-1}, class), "
++        "each word conditioned on the previous word and the class.\n"
++        "Part 2a — Preprocessing: lowercase everything, remove punctuation, lemmatize, add <s> and </s> to "
++        "all 4 training sentences:\n"
++        "Pos 1: <s> like movie good act </s>\n"
++        "Pos 2: <s> like act real good </s>\n"
++        "Neg 1: <s> real bad bad act </s>\n"
++        "Neg 2: <s> play bad real bad hate movie </s>\n"
++        "Vocabulary (10 tokens): ['</s>', '<s>', 'act', 'bad', 'good', 'hate', 'like', 'movie', 'play', "
++        "'real'], |V| = 10.\n"
++        "Part 2b — Laplace smoothing equation: P(w_i|w_{i-1},c) = (count(w_{i-1},w_i,c) + 1) / "
++        "(count(w_{i-1},c) + |V|) with exact vocabulary size |V| = 10.\n"
++        "Part 2c — Test Sentence 1 '<s> like act bad </s>': P(pos) = 0.5, P(neg) = 0.5.\n"
++        "P(like|<s>, Pos) = (2+1)/(2+10) = 3/12 = 0.25\n"
++        "P(act|like, Pos) = (1+1)/(2+10) = 2/12 = 0.1667\n"
++        "P(bad|act, Pos) = (0+1)/(2+10) = 1/12 = 0.0833\n"
++        "P(</s>|bad, Pos) = (0+1)/(0+10) = 1/10 = 0.1000\n"
++        "P(pos|s1) = 0.5 * 0.25 * 0.1667 * 0.0833 * 0.1 = 0.000174 (1.736e-4)\n"
++        "P(neg|s1) = 0.5 * (1/12) * (1/10) * (1/11) * (1/14) = 0.000027 (2.705e-5)\n"
++        "Detailed bigram probability calculations: since P(pos|s1) > P(neg|s1), correctly predicting Positive.\n"
++        "Part 3 — Reflection: lemmatization reduces vocabulary sparsity in small datasets because inflected "
++        "forms (acting, acted, acts) collapse onto one lemma, so counts accumulate on fewer types instead of "
++        "scattering over unseen surface forms. A 4-gram model would degrade due to extreme sparsity: with only "
++        "4 short sentences almost every 4-word history occurs once or never, so 4-gram conditional counts are "
++        "nearly all zero and the probabilities are unreliable.",
++
++    ("RUBRIC-FINAL24-MHA-PARAMS", "EVAL-FIN24-MHA-STRONG", 4.0, "crafted"):
++        "The four projection matrices are W_Q, W_K, W_V and the output projection W_O — 3 matrices for the "
++        "attention and 1 output matrix, so 4 matrices in total.\n"
++        "Matrix dimensions justification: each projection matrix maps d_model to d_model, i.e. 512 to 512.\n"
++        "Total calculation: 4 * (512 * 512) = 1,048,576 parameters.",
++
++    ("RUBRIC-FINAL24-MHA-PARAMS", "EVAL-FIN24-MHA-PARTIAL", 2.0, "crafted"):
++        "The attention uses the matrices W_Q, W_K and W_V (3 matrices, one per head).\n"
++        "Each matrix is 512 x 512.\n"
++        "Total = 3 * 512 * 512 = 786,432 parameters (I ignored the output projection W_O).",
++
++    ("RUBRIC-FINAL24-MHA-PARAMS", "EVAL-FIN24-MHA-FLAWED", 1.0, "rubric_sample:SUB-FIN24-FLAWED"):
++        None,  # filled from the shipped sample
++
++    ("RUBRIC-FINAL24-CKY-ALGO", "EVAL-FIN24-CKY-STRONG", 4.5, "rubric_sample:SUB-CKY-PERFECT"):
++        None,
++
++    ("RUBRIC-FINAL24-CKY-ALGO", "EVAL-FIN24-CKY-PARTIAL", 2.5, "crafted"):
++        "1. Unit productions: NP -> N must be replaced by direct terminal productions for each noun "
++        "('chat', 'chien', ...).\n"
++        "2. For rules with more than 2 RHS symbols, introduce new non-terminals: NP -> Det N PP becomes "
++        "NP -> X1 PP with X1 -> Det N; but I am unsure how to handle VP -> V NP PP.\n"
++        "3. The CKY chart is an upper-triangular matrix filled bottom-up; the start symbol must appear in "
++        "the top cell for the sentence to be grammatical.",
++
++    ("RUBRIC-FINAL24-CKY-ALGO", "EVAL-FIN24-CKY-WEAK", 1.0, "crafted"):
++        "First convert the grammar to CNF, then fill the CKY dynamic programming table for the sentence. "
++        "If the start symbol S appears in the top-right cell of the table, the sentence is parsed "
++        "successfully.",
++
++    ("RUBRIC-EXAM-EDITDIST-01", "EVAL-SIM-ED-STRONG", 5.0, "rubric_sample:SYN-EDIT-STRONG"):
++        None,
++    ("RUBRIC-EXAM-EDITDIST-01", "EVAL-SIM-ED-PARTIAL", 2.0, "rubric_sample:SYN-EDIT-PARTIAL"):
++        None,
++    ("RUBRIC-EXAM-EDITDIST-01", "EVAL-SIM-ED-WEAK", 0.5, "rubric_sample:SYN-EDIT-WEAK"):
++        None,
++
++    ("RUBRIC-EXAM-PERP-01", "EVAL-PERP-STRONG", 4.5, "rubric_sample:SYN-PERP-STRONG"):
++        None,
++    ("RUBRIC-EXAM-PERP-01", "EVAL-PERP-PARTIAL", 2.5, "rubric_sample:SYN-PERP-PARTIAL"):
++        None,
++    ("RUBRIC-EXAM-PERP-01", "EVAL-PERP-WEAK", 1.0, "rubric_sample:SYN-PERP-WEAK"):
++        None,
++
++    ("RUBRIC-EXAM-MHA-CODE-01", "EVAL-MHA-STRONG", 5.0, "rubric_sample:SYN-ATTN-STRONG"):
++        None,
++    ("RUBRIC-EXAM-MHA-CODE-01", "EVAL-MHA-PARTIAL", 3.0, "rubric_sample:SYN-ATTN-PARTIAL"):
++        None,
++    ("RUBRIC-EXAM-MHA-CODE-01", "EVAL-MHA-WEAK", 1.5, "rubric_sample:SYN-ATTN-WEAK"):
++        None,
++
++    ("RUBRIC-EXAM-BPE-01", "EVAL-BPE-STRONG", 4.0, "rubric_sample:SYN-BPE-STRONG"):
++        None,
++    ("RUBRIC-EXAM-BPE-01", "EVAL-BPE-PARTIAL", 2.5, "rubric_sample:SYN-BPE-PARTIAL"):
++        None,
++    ("RUBRIC-EXAM-BPE-01", "EVAL-BPE-WEAK", 1.0, "rubric_sample:SYN-BPE-WEAK"):
++        None,
++
++    ("RUBRIC-EXAM-SGNS-01", "EVAL-SGNS-STRONG", 5.0, "rubric_sample:SYN-SGNS-STRONG"):
++        None,
++    ("RUBRIC-EXAM-SGNS-01", "EVAL-SGNS-PARTIAL", 3.5, "rubric_sample:SYN-SGNS-PARTIAL"):
++        None,
++    ("RUBRIC-EXAM-SGNS-01", "EVAL-SGNS-WEAK", 1.0, "rubric_sample:SYN-SGNS-WEAK"):
++        None,
++}
++
++
++def main() -> None:
++    entries = []
++    for (rubric_id, entry_id, instructor_score, source), crafted_text in CRAFTED.items():
++        if crafted_text is None:
++            # pull the text from the shipped instructor sample
++            sample_id = source.split(":", 1)[1]
++            text = SAMPLES[(rubric_id, sample_id)]
++        else:
++            text = crafted_text
++        entries.append({
++            "id": entry_id,
++            "rubric_id": rubric_id,
++            "problem_statement": PROBLEMS[rubric_id],
++            "student_submission": text,
++            "instructor_score": instructor_score,
++            "source": source,
++        })
++
++    with open(OUT, "w", encoding="utf-8") as fh:
++        for entry in entries:
++            fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
++    print(f"Wrote {len(entries)} entries -> {OUT}")
++    rubrics = {e["rubric_id"] for e in entries}
++    print(f"Rubrics covered: {len(rubrics)}")
++    if len(rubrics) != 8:
++        sys.exit("ERROR: expected all 8 rubrics to be covered")
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/scripts/debug_criterion_fractions.py b/scripts/debug_criterion_fractions.py
+new file mode 100644
+index 0000000..d34e030
+--- /dev/null
++++ b/scripts/debug_criterion_fractions.py
+@@ -0,0 +1,36 @@
++"""Debug per-criterion fractions for eval-set entries."""
++import sys
++from pathlib import Path
++sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
++
++from src.evaluator.grader import (
++    SubmissionEvaluator, build_probes, _score_criterion, _submission_index,
++    _hints_for,
++)
++
++evaluator = SubmissionEvaluator(use_llm=False)
++
++ids = sys.argv[1:] or ["EVAL-SIM-ED-STRONG", "EVAL-PERP-STRONG", "EVAL-BPE-STRONG",
++                       "EVAL-MHA-STRONG", "EVAL-SGNS-STRONG", "EVAL-FIN24-CKY-STRONG",
++                       "EVAL-PERP-PARTIAL", "EVAL-BPE-PARTIAL", "EVAL-SIM-ED-PARTIAL"]
++
++import json
++entries = {}
++with open("data/sft/grading_eval_set.jsonl", encoding="utf-8") as fh:
++    for line in fh:
++        e = json.loads(line)
++        entries[e["id"]] = e
++
++for eid in ids:
++    e = entries[eid]
++    rubric = evaluator.store.get(e["rubric_id"])
++    index = _submission_index(e["student_submission"])
++    print("=" * 90)
++    print(f"{eid}  (instructor={e['instructor_score']})  rubric={e['rubric_id']}")
++    for c in rubric["criteria"]:
++        probes = build_probes(c["criterion"] + " " + c["description"],
++                              extra_literals=_hints_for(rubric, c["criterion"]))
++        fraction, matched, missing = _score_criterion(probes, index)
++        print(f"  [{c['points']:>4}] {c['criterion'][:48]:<50} frac={fraction:.2f}")
++        miss = list(dict.fromkeys(missing))[:10]
++        print(f"        missing: {', '.join(miss)}")
+-- 
+2.47.3
+

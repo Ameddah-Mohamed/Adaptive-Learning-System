@@ -1,0 +1,1025 @@
+{
+  "metadata": {
+    "Title": "NLP Midterm 2025-2026",
+    "Exam_Type": "Midterm",
+    "Academic_Year": "2025-2026",
+    "Date": "13/11/2025",
+    "Duration": "2 hours",
+    "Total_Points": 20.0,
+    "Marks_Table": {
+      "Exercise 1": 10.0,
+      "Exercise 2": 10.0
+    },
+    "Source_Type": "Past_Exam",
+    "Linked_File": "NLP midterm exam with answers 2025-2026.pdf"
+  },
+  "items": [
+    {
+      "id": "NLP midterm exam with answers 2025-2026::preamble",
+      "item_id": "preamble",
+      "level": "preamble",
+      "label": "Instructions / header",
+      "exercise": null,
+      "part": null,
+      "question": null,
+      "sub": null,
+      "points": null,
+      "points_source": null,
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "| The National Higher School of Artificial Intelligence Natural Language Processing Midterm Exam 13/11/2025                                         | Exercise 1 Exercise 2 | /10 |\n|---------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------|-----|\n| Duration: 2 hours  In the two exercises, you need to make sure you justify your answers and calculations, stating any formulas before using them. | TOTAL                 | /20 |",
+      "answer_md": "",
+      "unverified_figures_md": "",
+      "pages": [
+        1
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2025-2026",
+      "source_file": "NLP midterm exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2025-2026::ex1",
+      "item_id": "ex1",
+      "level": "exercise",
+      "label": "Exercise 1",
+      "exercise": "1",
+      "part": null,
+      "question": null,
+      "sub": null,
+      "points": 10.0,
+      "points_source": "marks_table",
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "**Exercise 1**\n\nlow\n\nlow lower new lower\n\nYou are given the following training corpus:",
+      "answer_md": "",
+      "unverified_figures_md": "",
+      "pages": [
+        1
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2025-2026",
+      "source_file": "NLP midterm exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2025-2026::ex1/part1",
+      "item_id": "ex1/part1",
+      "level": "part",
+      "label": "Exercise 1 › Part 1",
+      "exercise": "1",
+      "part": "1",
+      "question": null,
+      "sub": null,
+      "points": null,
+      "points_source": null,
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "**Part 1: Byte Pair Encoding (BPE)**\n\nWe want to apply Byte Pair Encoding (BPE) to the corpus above. Complete the following\n\ntasks:",
+      "answer_md": "**Part 1: Byte Pair Encoding (BPE)**",
+      "unverified_figures_md": "",
+      "pages": [
+        1,
+        2
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2025-2026",
+      "source_file": "NLP midterm exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2025-2026::ex1/part1/q1",
+      "item_id": "ex1/part1/q1",
+      "level": "question",
+      "label": "Exercise 1 › Part 1 › Question 1",
+      "exercise": "1",
+      "part": "1",
+      "question": "1",
+      "sub": null,
+      "points": 0.5,
+      "points_source": "rubric_sum",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "0.5 pts",
+          "points": 0.5
+        }
+      ],
+      "question_md": "1. Provide the **initial vocabulary**, making sure to include all necessary boundary markers (e.g., word-end symbols).",
+      "answer_md": "**1. Initial Vocabulary: 0.5 pts {</w>, e, l, n, o, r, w}**",
+      "unverified_figures_md": "",
+      "pages": [
+        1,
+        2
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2025-2026",
+      "source_file": "NLP midterm exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2025-2026::ex1/part1/q2",
+      "item_id": "ex1/part1/q2",
+      "level": "question",
+      "label": "Exercise 1 › Part 1 › Question 2",
+      "exercise": "1",
+      "part": "1",
+      "question": "2",
+      "sub": null,
+      "points": 1.25,
+      "points_source": "rubric_sum",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "1.25 pts",
+          "points": 1.25
+        }
+      ],
+      "question_md": "- 2. Determine the **top 5 BPE merges**.\n  - If two merges have the same frequency, choose the one that comes first in alphabetical order. (Assume that any non-alphabetical character is ordered after the alphabetical ones.)",
+      "answer_md": "| 2. Top 5 BPE Merges: does \"space low\" come alphabetically before or after \"e r\"? If                       |\n|-----------------------------------------------------------------------------------------------------------|\n| we make the assumption I have stated with the question, there will be no doubt and                        |\n| the $3^{rd}$ merge will be $e \\rightarrow r$ . But, to be consistent with this, Merge 5 will be different |\n| (as indicated below)                                                                                      |\n\n| (M. M.) | ,                          |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |          |  |\n|---------|----------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------|--|\n| -       | Merge 1: $I \\rightarrow o$ | Frequency: 4                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 1.25 pts |  |\n|         | Merge 2: lo → w            | Frequency: 4                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 1.13 613 |  |\n| -       | Merge 3: $e \\rightarrow r$ | Frequency: 2                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |          |  |\n|         |                            | The same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the same of the sa |          |  |\n\nMerge 4: er  $\\rightarrow$  </w> Frequency: 2\n\nMerge 5: low  $\\rightarrow$  </w> Frequency: 2 To be consistent with the\n\nassumption, it should be  $low \\rightarrow er</w>$",
+      "unverified_figures_md": "",
+      "pages": [
+        1,
+        2
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2025-2026",
+      "source_file": "NLP midterm exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2025-2026::ex1/part1/q3",
+      "item_id": "ex1/part1/q3",
+      "level": "question",
+      "label": "Exercise 1 › Part 1 › Question 3",
+      "exercise": "1",
+      "part": "1",
+      "question": "3",
+      "sub": null,
+      "points": 0.5,
+      "points_source": "rubric_sum",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "0.5 pts",
+          "points": 0.5
+        }
+      ],
+      "question_md": "3. Show the **final vocabulary** after performing the 5 merges.",
+      "answer_md": "**3**\n\n```\n3. Final Vocabulary:\n                                             0.5 pts\n{</w>, e, er</w>, low, low</w>, n, w}\n```",
+      "unverified_figures_md": "",
+      "pages": [
+        1,
+        2
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2025-2026",
+      "source_file": "NLP midterm exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2025-2026::ex1/part1/q4",
+      "item_id": "ex1/part1/q4",
+      "level": "question",
+      "label": "Exercise 1 › Part 1 › Question 4",
+      "exercise": "1",
+      "part": "1",
+      "question": "4",
+      "sub": null,
+      "points": 0.75,
+      "points_source": "rubric_sum",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "0.75 pts",
+          "points": 0.75
+        }
+      ],
+      "question_md": "4. Using the learned 5 merges, segment the sentence:\n\nnew lower",
+      "answer_md": "**4. Segmentation of \"new lower\": 0.75 pts n e w </w > low er</w>**",
+      "unverified_figures_md": "",
+      "pages": [
+        1,
+        2
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2025-2026",
+      "source_file": "NLP midterm exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2025-2026::ex1/part2",
+      "item_id": "ex1/part2",
+      "level": "part",
+      "label": "Exercise 1 › Part 2",
+      "exercise": "1",
+      "part": "2",
+      "question": null,
+      "sub": null,
+      "points": 4.25,
+      "points_source": "heading",
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "Part 2: Language Modeling",
+      "answer_md": "**Part 2: Language Modeling 4.25 pts**",
+      "unverified_figures_md": "",
+      "pages": [
+        1,
+        2
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2025-2026",
+      "source_file": "NLP midterm exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2025-2026::ex1/part2/q1",
+      "item_id": "ex1/part2/q1",
+      "level": "question",
+      "label": "Exercise 1 › Part 2 › Question 1",
+      "exercise": "1",
+      "part": "2",
+      "question": "1",
+      "sub": null,
+      "points": 0.25,
+      "points_source": "rubric_sum",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "0.25 pts",
+          "points": 0.25
+        }
+      ],
+      "question_md": "**he lov ed stud ing**\n\n**1. Recall the formula for computing the conditional probability of a word under the**\n\ntrigram Markov assumption.",
+      "answer_md": "The conditional probability of a word,  $w_i$ , given the two preceding words,  $w_{i-2}$  and  $w_{i-1}$ . under the trigram Markov assumption is calculated using the following Maximum **Likelihood Estimation (MLE)** formula:\n\n$count(w_{i-2}, w_{i-1}, w_i)$ \n\n $\\overline{\\operatorname{count}(w_{i-2},w_{i-1})}$ \n\n $P(w_i \\mid w_{i-2}, w_{i-1}) =$",
+      "unverified_figures_md": "",
+      "pages": [
+        1,
+        3
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2025-2026",
+      "source_file": "NLP midterm exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2025-2026::ex1/part2/q2",
+      "item_id": "ex1/part2/q2",
+      "level": "question",
+      "label": "Exercise 1 › Part 2 › Question 2",
+      "exercise": "1",
+      "part": "2",
+      "question": "2",
+      "sub": null,
+      "points": 2.75,
+      "points_source": "rubric_sum",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "0.5 pts",
+          "points": 0.5
+        },
+        {
+          "text": "0.75 pts 0.75 pts 0.75 pts",
+          "points": 2.25
+        }
+      ],
+      "question_md": "2. he is a stud ent Answer the following questions:\n\n2. After adding the needed markers for trigram language model, provide the vocabulary and its size.",
+      "answer_md": "2. The vocabulary (V) is the set of all unique tokens, including the start (<s>) and end (</s>) markers needed for language modeling. Since the trigram model needs two preceding words, we must use two start markers: (s)(s)\n\nThe sentences are\n\n```\n<s> <s> he lov ed stud ing <s>\n<s> <s> he is a stud ent <s>\n```\n\n- **Vocabulary (V):** { <s>, </s>, he, lov, ed, stud, ing, is, a, ent }\n- **Vocabulary Size: 10**\n\n**0.5 pts**\n\n**2. Unigram, bigram and trigram counts and conditional probabilities (MLE)**\n\n| Count Type                                                     | Token(s)                 | Count  |\n|----------------------------------------------------------------|--------------------------|--------|\n| Unigram (C(w <sub>i</sub> ))                                   | <b>(s)</b>               | 4      |\n|                                                                | ⟨/s⟩                     | 2      |\n|                                                                | he                       | 2      |\n|                                                                | lov, ed, ing, is, a, ent | 1 each |\n| Bigram (C(w <sub>i-1</sub> w <sub>i</sub> ))                   | (s)(s)                   | 2      |\n|                                                                | (s) he                   | 2      |\n|                                                                | he lov                   | 1      |\n|                                                                | he is                    | 1      |\n|                                                                | stud ent                 | 1      |\n|                                                                | stud ing                 | 1      |\n|                                                                | ent (/s)                 | 1      |\n|                                                                | ing (/s)                 | 1      |\n| Trigram (C(w <sub>i-2</sub> w <sub>i-1</sub> w <sub>i</sub> )) | (s)(s) he                | 2      |\n|                                                                | (s) he lov               | 1      |\n|                                                                | (s) he is                | 1      |\n|                                                                | a stud ent               | 1      |\n|                                                                | stud ent (/s)            | 1      |\n\nUnigram probabilities: (N = 16) \n$$P(w_i) = \\frac{\\text{Count}(w_i)}{\\sum_{i} \\text{Count}(w_i)} = \\frac{\\text{Count}(w_i)}{N}$$\n\nBigram probabilities: \n$$P(w_i|w_{i-1}) = \\frac{\\text{Count}(w_{i-1}w_i)}{\\text{Count}(w_{i-1})}$$\n\nTrigram probabilities: \n$$P(w_i|w_{i-2}w_{i-1}) = \\frac{\\operatorname{Count}(w_{i-2}w_{i-1}w_i)}{\\operatorname{Count}(w_{i-2}w_{i-1})}$$\n\n| P( $\\langle s \\rangle$ ) = 0.2500 P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P( $he$ ) P | m Probabilities:<br>  <s>  = 0.5000<br/>  he   = 0.5000<br/>  he   = 0.5000<br/>  lov   = 1.0000<br/>  d   ed   = 1.0000<br/>  stud   = 0.5000<br/>  ing   = 1.0000<br/>  e   = 0.5000<br/>  s   = 1.0000<br/>  stud   = 0.5000<br/>  stud   = 0.5000<br/>  e   = 0.5000</s> | Trigram Probabilities:  P(he  <s>,<s>) = 1.0000  P(lov <s>,he) = 0.5000  P(ed he,lov) = 1.0000  P(stud lov,ed) = 1.0000  P(ing ed,stud) = 1.0000  P(</s> stud,ing) = 1.0000  P(s <s>,he) = 0.5000  P(a he,is) = 1.0000  P(stud is,a) = 1.0000  P(ent a,stud) = 1.0000  P(</s> stud,ent) = 1.0000</s></s> |\n|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|\n|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|",
+      "unverified_figures_md": "",
+      "pages": [
+        1,
+        3,
+        4
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2025-2026",
+      "source_file": "NLP midterm exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2025-2026::ex1/part2/q3",
+      "item_id": "ex1/part2/q3",
+      "level": "question",
+      "label": "Exercise 1 › Part 2 › Question 3",
+      "exercise": "1",
+      "part": "2",
+      "question": "3",
+      "sub": null,
+      "points": null,
+      "points_source": null,
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "3. Calculate all unigram, bigram, and trigram conditional probabilities for the provided corpus.",
+      "answer_md": "",
+      "unverified_figures_md": "",
+      "pages": [
+        1
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2025-2026",
+      "source_file": "NLP midterm exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2025-2026::ex1/part2/q4",
+      "item_id": "ex1/part2/q4",
+      "level": "question",
+      "label": "Exercise 1 › Part 2 › Question 4",
+      "exercise": "1",
+      "part": "2",
+      "question": "4",
+      "sub": null,
+      "points": 1.25,
+      "points_source": "rubric_sum",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "0.5 pts",
+          "points": 0.5
+        },
+        {
+          "text": "0.5 pts",
+          "points": 0.5
+        },
+        {
+          "text": "0.25 pts",
+          "points": 0.25
+        }
+      ],
+      "question_md": "- 4. Calculate the probability of each of the following sentences using the trigram\n  - language model with additive smoothing (k = 0.5).\n\nhe is a stud ent\n\nstud ent is home",
+      "answer_md": "4. Additive smoothing (Laplace variant) with k=0.5\n\nAdditive Smoothing Formula (Trigram):  $P_k(w_i|w_{i-2}w_{i-1}) = \\frac{\\text{Count}(w_{i-2}w_{i-1}w_i) + k}{\\text{Count}(w_{i-2}w_{i-1}w_i)}$ \n\n $Count(w_{i-2}w_{i-1})+k|V|$\n\n| P(·<br>P(i<br>P(i | ( <s> <s> he) = 0.3571<br/>(<s> he is) = 0.2143<br/>(he is a) = 0.2500<br/>(is a stud) = 0.2500</s></s></s> | P( <s> <s> stud) = 0.0714<br/>P(<s> stud ent) = 0.1000<br/>P(stud ent is) = 0.0833<br/>P(ent is home) = 0.1000</s></s></s> |\n|-------------------|-------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------|\n| ,                 | (is a stud) = 0.2500<br>(a stud ent) = 0.2500                                                               | P(ent is home) = 0.1000<br>P(is home ) = 0.1000                                                                            |\n\n**Most Plausible Sentence: 0.25 pts**\n\nSentence 1 is more plausible - it appears in the training corpus with all observed trigrams.\n\nThe second sentence contains an OOV token home, which drastically reduces probability even with smoothing.\n\nThis is meant to be concluded after calculations.",
+      "unverified_figures_md": "",
+      "pages": [
+        2,
+        4
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2025-2026",
+      "source_file": "NLP midterm exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2025-2026::ex1/part2/q5",
+      "item_id": "ex1/part2/q5",
+      "level": "question",
+      "label": "Exercise 1 › Part 2 › Question 5",
+      "exercise": "1",
+      "part": "2",
+      "question": "5",
+      "sub": null,
+      "points": null,
+      "points_source": null,
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "- 5. Based on your results, determine which sentence is more linguistically plausible\n- under the smoothed trigram language model. Justify your answer.",
+      "answer_md": "",
+      "unverified_figures_md": "",
+      "pages": [
+        2
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2025-2026",
+      "source_file": "NLP midterm exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2025-2026::ex1/part3",
+      "item_id": "ex1/part3",
+      "level": "part",
+      "label": "Exercise 1 › Part 3",
+      "exercise": "1",
+      "part": "3",
+      "question": null,
+      "sub": null,
+      "points": 1.75,
+      "points_source": "heading",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "0.25 pts",
+          "points": 0.25
+        },
+        {
+          "text": "1 pts",
+          "points": 1.0
+        },
+        {
+          "text": "0.25 pts",
+          "points": 0.25
+        },
+        {
+          "text": "0.25 pts",
+          "points": 0.25
+        }
+      ],
+      "question_md": "**Part 3: EM Algorithm**\n\nWe want to estimate the  $\\lambda$  (lambda) parameters for the unigram, bigram and trigram language models using the same tokenized training corpus used in the previous part.\n\n- What are the initial  $\\lambda$  (lambda) parameters of the algorithm.\n- Perform one iteration of the Expectation-Maximization (EM) algorithm and compute the updated lambda values.\n\nWhat do the obtained results indicate?",
+      "answer_md": "**Solution:**\n\n| Part 3: EM Algorithm           | 1.75 pts |  |  |\n|--------------------------------|----------|--|--|\n| Initial λ Parameters:          |          |  |  |\n| $\\lambda_1$ (unigram) = 0.3333 |          |  |  |\n| $\\lambda_2$ (bigram) = 0.3333  | 0.25 pts |  |  |\n\n0.25 pts\n\n$$\\lambda_3$$\n (trigram) = 0.3333  \nExpected Counts (E-step):\n\n**E-step (compute responsibilities) and M-step (update λ)**\n\nProcedure (standard EM for mixture of experts at each trigram position):\n\n• For each trigram position t (every predicted token in training positions), compute:\n\n$$\\gamma_{t,1} = \\frac{\\lambda_1^{(0)} P_{uni}(w_t)}{\\sum_{j=1}^3 \\lambda_j^{(0)} P_j(w_t \\mid \\text{history})}$$\n\nsimilarly  $\\gamma_{t,2}$  for bigram term and  $\\gamma_{t,3}$  for trigram term.\n\n$$E[C_1] = 0.6474$$\n  \n $E[C_2] = 5.0486$   \n $E[C_3] = 6.3040$ \n\n1 pts\n\nUpdated λ Parameters (M-step):\n\n $\\lambda_1$  (unigram) = 0.0539\n\n0.25 pts  $\\lambda_2$  (bigram) = 0.4207\n\n $\\lambda_3$  (trigram) = 0.5253\n\n0.25 pts Interpretation:\n\nTrigram model receives highest weight, indicating it's most predictive. The EM algorithm learns appropriate interpolation weights. Higher  $\\lambda$  values indicate that model order is more reliable given the training data.",
+      "unverified_figures_md": "",
+      "pages": [
+        2,
+        4,
+        5
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2025-2026",
+      "source_file": "NLP midterm exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2025-2026::ex2",
+      "item_id": "ex2",
+      "level": "exercise",
+      "label": "Exercise 2",
+      "exercise": "2",
+      "part": null,
+      "question": null,
+      "sub": null,
+      "points": 10.0,
+      "points_source": "marks_table",
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "Exercise 2: Multinomial Sentiment Analysis (Three-Way Movie Review Classification) In this exercise,\n\nYou are tasked with classifying short movie reviews into three classes: **Positive (Cpps)**. **Negative (Cpps)**.\n\nthem.\n\nand Neutral (Cneu).\n\nyou need to make sure you justify your answers and calculations, stating any formulas before using\n\n****Training Corpus:****\n\n| Document              | Review Text                   | True Class       |\n|-----------------------|-------------------------------|------------------|\n| D <sub>1</sub>        | great movie to watch          | C <sub>pos</sub> |\n| D <sub>2</sub>        | bad acting not worth watching | C <sub>neg</sub> |\n| D <sub>3</sub>        | movie plot is fine            | C <sub>neu</sub> |\n| D <sub>4</sub>        | not a great movie             | C <sub>neg</sub> |\n| <b>D</b> <sub>5</sub> | great acting plot fine        | C <sub>pos</sub> |\n| D <sub>6</sub>        | acting is not great           | C <sub>neu</sub> |\n\n**Test Document (D**<sub>test</sub>): 'plot is fine but not great'\n\nAssume that preprocessing includes:\n\n- Lowercasing.\n- Removing punctuation.\n- Tokenization (splitting on whitespace).\n- No stop word removal or stemming.\n- Vocabulary V is large, but we only focus on the words present in the training corpus and test set for calculations. Vocabulary Size |V| = 16.",
+      "answer_md": "",
+      "unverified_figures_md": "",
+      "pages": [
+        5,
+        6
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2025-2026",
+      "source_file": "NLP midterm exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2025-2026::ex2/part1",
+      "item_id": "ex2/part1",
+      "level": "part",
+      "label": "Exercise 2 › Part 1",
+      "exercise": "2",
+      "part": "1",
+      "question": null,
+      "sub": null,
+      "points": null,
+      "points_source": null,
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "**Part 1: Multinomial Naive Bayes Classifier (Approx. 10 minutes)**",
+      "answer_md": "",
+      "unverified_figures_md": "",
+      "pages": [
+        6
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2025-2026",
+      "source_file": "NLP midterm exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2025-2026::ex2/part1/q1.1",
+      "item_id": "ex2/part1/q1.1",
+      "level": "question",
+      "label": "Exercise 2 › Part 1 › Question 1.1",
+      "exercise": "2",
+      "part": "1",
+      "question": "1.1",
+      "sub": null,
+      "points": 2.5,
+      "points_source": "heading",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "Total for Questition 1.1 2.5pts",
+          "points": null
+        }
+      ],
+      "question_md": "**Question 1.1: Total for Question 1.1 2.5pts**",
+      "answer_md": "",
+      "unverified_figures_md": "",
+      "pages": [
+        6
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2025-2026",
+      "source_file": "NLP midterm exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2025-2026::ex2/part1/q1.1/a",
+      "item_id": "ex2/part1/q1.1/a",
+      "level": "subquestion",
+      "label": "Exercise 2 › Part 1 › Question 1.1 › (a)",
+      "exercise": "2",
+      "part": "1",
+      "question": "1.1",
+      "sub": "a",
+      "points": 0.75,
+      "points_source": "rubric_sum",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "0.75",
+          "points": 0.75
+        }
+      ],
+      "question_md": "a. Calculate the Maximum Likelihood (ML) Estimates for  $P(C_{nos})$ ,  $P(C_{neg})$ ,  $P(C_{neu})$ .  $3 \\times 0.25 =$",
+      "answer_md": "Priors: N = 6,  $N_{pos} = 2$ ,  $N_{neg} = 2$ ,  $N_{neu} = 2$  $P(C_{pos}) = P(C_{nea}) = P(C_{neu}) = 2/6 = 1/3$",
+      "unverified_figures_md": "",
+      "pages": [
+        6
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2025-2026",
+      "source_file": "NLP midterm exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2025-2026::ex2/part1/q1.1/b",
+      "item_id": "ex2/part1/q1.1/b",
+      "level": "subquestion",
+      "label": "Exercise 2 › Part 1 › Question 1.1 › (b)",
+      "exercise": "2",
+      "part": "1",
+      "question": "1.1",
+      "sub": "b",
+      "points": 1.75,
+      "points_source": "rubric_sum",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "0.25pts for the formula.",
+          "points": 0.25
+        },
+        {
+          "text": "In the table: a totally correct row gets 0.5; 2 answers correct in a row get 0.25; otherwise; 0",
+          "points": null
+        },
+        {
+          "text": "(Max total for table 1.5 pts)",
+          "points": 1.5
+        }
+      ],
+      "question_md": "Calculate Laplace-smoothed (add-1) conditional probabilities P(w|C) for words 'great', 'fine', 'not' for all classes by filling in the following table.\n\n- $\\hat{P}(w_i \\mid c) = \\frac{count(w_i, c)}{\\Box (count(w, c))}$\n\n $w \\square V$",
+      "answer_md": "$$Add-1\\ conditional\\ proba = \\frac{N_w + 1}{N_{tokens,c} + |\\mathcal{V}|}.$$\n\n$$\\bullet \\ \\ N_{tokens,pos} = 8 \\ \\ N_{tokens,neg} = 9 \\ \\ N_{tokens,neu} = 8$$\n\n| Word (w) | $Count(C_{pos})$ | $P(w C_{pos})$   | $Count(C_{neg})$ | $P(w C_{neg}$    | $Count(C_{neu})$ | $(w C_{neu})$    |\n|----------|------------------|------------------|------------------|------------------|------------------|------------------|\n| 'great'  | 2                | 3/24 ≈<br>0.125  | 1                | 2/25 =<br>0.0800 | 1                | 2/24 ≈<br>0.0833 |\n| 'fine'   | 1                | 2/24 ≈<br>0.0833 | 0                | 1/25 =<br>0.0400 | 1                | 2/24 =<br>0.0833 |\n| 'not'    | 0                | 1/24 ≈<br>0.0417 | 2                | 3/25 =<br>0.1200 | 1                | 2/24 ≈<br>0.0833 |",
+      "unverified_figures_md": "",
+      "pages": [
+        6,
+        7
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2025-2026",
+      "source_file": "NLP midterm exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2025-2026::ex2/part1/q1.2",
+      "item_id": "ex2/part1/q1.2",
+      "level": "question",
+      "label": "Exercise 2 › Part 1 › Question 1.2",
+      "exercise": "2",
+      "part": "1",
+      "question": "1.2",
+      "sub": null,
+      "points": 3.0,
+      "points_source": "heading",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "Total for Questition 1.2 3pts",
+          "points": null
+        }
+      ],
+      "question_md": "**Question 1.2: Total for Question 1.2 3pts**",
+      "answer_md": "",
+      "unverified_figures_md": "",
+      "pages": [
+        7
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2025-2026",
+      "source_file": "NLP midterm exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2025-2026::ex2/part1/q1.2/a",
+      "item_id": "ex2/part1/q1.2/a",
+      "level": "subquestion",
+      "label": "Exercise 2 › Part 1 › Question 1.2 › (a)",
+      "exercise": "2",
+      "part": "1",
+      "question": "1.2",
+      "sub": "a",
+      "points": 2.5,
+      "points_source": "rubric_sum",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "statiting the formula 0.25",
+          "points": null
+        },
+        {
+          "text": "In this table: a totally correct row gets 0.25; otherwise; 0 (Max total for table 1.5 pts)",
+          "points": 1.5
+        },
+        {
+          "text": "0.25",
+          "points": 0.25
+        },
+        {
+          "text": "0.25",
+          "points": 0.25
+        },
+        {
+          "text": "0.25",
+          "points": 0.25
+        },
+        {
+          "text": "0.25",
+          "points": 0.25
+        }
+      ],
+      "question_md": "a. Classify  $D_{test}$  using Multinomial Naive Bayes with log probabilities. Show the details of the work in the following table and then give the final predicted class.",
+      "answer_md": "1.  $D_{test} = \\{\\text{'plot','is','fine','but','not','great'}\\}$\n\n- We need P('plot'|C), P('is'|C), P('but'|C). (Counts: 'plot': pos=1, neg=1, neu=1; 'is': pos=0, neg=0, neu=2; 'but': pos=0, neg=0, neu=0).\n- Log probabilities table:\n\nIn this table: a totally correct row gets 0.25; otherwise; 0 (Max total for table 1.5 pts)\n\n|         |                             | 1                           |                             |\n|---------|-----------------------------|-----------------------------|-----------------------------|\n| Word    | In P(w   C <sub>pos</sub> ) | In P(w   C <sub>neg</sub> ) | In P(w   C <sub>neu</sub> ) |\n| 'plot'  | $ln(2/24) \\approx -2.49$    | ln(1/25) ≈ -3.22            | $ln(2/24) \\approx -2.49$    |\n| 'is'    | $ln(1/24) \\approx -3.18$    | $ln(1/25) \\approx -3.22$    | $ln(3/24) \\approx -2.08$    |\n| 'fine'  | $ln(2/24) \\approx -2.49$    | ln(1/25) ≈ -3.22            | ln(2/24) ≈ -2.49            |\n| 'but'   | $ln(1/24) \\approx -3.18$    | ln(1/25) ≈ -3.22            | $ln(1/24) \\approx -3.18$    |\n| 'not'   | ln(1/24) ≈ -3.18            | ln(3/25) ≈ -2.19            | ln(2/24) ≈ -2.49            |\n| 'great' | ln(3/24) ≈ -2.08            | In(2/25) ≈ -2.53            | ln(2/24) ≈ -2.49            |\n\nThe priors for the 3 classes are all the same  $ln(1/3) \\approx -1.10$ \n\nScore<sub>pos</sub> \n$$\\approx -1.10 + (-2.49 - 3.18 - 2.49 - 3.18 - 3.18 - 2.08) \\approx -17.7$$\n 0.25\n\n- **Score**<sub>neg</sub>  $\\approx -1.10 + (-3.22 3.22 3.22 3.22 2.19 2.53) \\approx -18.7$  0.25\n- Score<sub>neu</sub>  $\\approx -1.10 + (-2.49 2.08 2.49 3.18 2.49 2.49) \\approx -16.32 0.25$\n\n$$Score_{pos} \\approx -17.7$$\n,  $Score_{neg} \\approx -18.7$ ,  $Score_{neu} \\approx -16.32$ \n\nPredicted class:  $C_{neu}$  (Neutral), as -16.32 is the highest score. 0.25",
+      "unverified_figures_md": "",
+      "pages": [
+        7
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2025-2026",
+      "source_file": "NLP midterm exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2025-2026::ex2/part1/q1.2/b",
+      "item_id": "ex2/part1/q1.2/b",
+      "level": "subquestion",
+      "label": "Exercise 2 › Part 1 › Question 1.2 › (b)",
+      "exercise": "2",
+      "part": "1",
+      "question": "1.2",
+      "sub": "b",
+      "points": 0.25,
+      "points_source": "heading",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "(0.25 for correct answer and meaningful explanatition; otherwise, 0)",
+          "points": null
+        }
+      ],
+      "question_md": "b. Which class is most penalized by the word 'not' and why? 0.25",
+      "answer_md": "The class most penalized by the word 'not' is  $C_{pos}$  (Positive). This is because  $P('not'|C_{pos}) \\approx$ 0.0435 is the **lowest** conditional probability estimate for 'not' among the three classes (the other two being 0.125 for C<sub>neg</sub> and 0.087 for C<sub>neu</sub>). Since Naive Bayes multiplies these probabilities, a small probability results in the largest negative log probability (most penalizing evidence) for C<sub>oos</sub>,",
+      "unverified_figures_md": "",
+      "pages": [
+        7,
+        8
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2025-2026",
+      "source_file": "NLP midterm exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2025-2026::ex2/part2",
+      "item_id": "ex2/part2",
+      "level": "part",
+      "label": "Exercise 2 › Part 2",
+      "exercise": "2",
+      "part": "2",
+      "question": null,
+      "sub": null,
+      "points": null,
+      "points_source": null,
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "**Part 2: Multinomial Logistic Regression (Approx. 20 minutes)**\n\nWe now switch to a Multinomial Logistic Regression model. We use  $\\mathcal{C}_{nev}$  as the reference class (omitted class). The model learns two sets of weights:  $w_{pos}$  for  $C_{pos}$  and  $w_{neg}$  for  $C_{neg}$ .\n\nThe Probability for class  $c \\in \\{C_{nos}, C_{nea}\\}$  is:\n\nThe Probability for class \n$$c \\in \\{C_{pos}, C_{neg}\\}$$\n is: \n$$P(c|\\mathbf{x}) = \\frac{e^{w_c \\cdot \\mathbf{x} + b_c}}{1 + \\sum_{c' \\in C_{pos}, C_{neg}} e^{w_{c'} \\cdot \\mathbf{x} + b_{c'}}}$$",
+      "answer_md": "",
+      "unverified_figures_md": "",
+      "pages": [
+        8
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2025-2026",
+      "source_file": "NLP midterm exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2025-2026::ex2/part2/q2.1",
+      "item_id": "ex2/part2/q2.1",
+      "level": "question",
+      "label": "Exercise 2 › Part 2 › Question 2.1",
+      "exercise": "2",
+      "part": "2",
+      "question": "2.1",
+      "sub": null,
+      "points": 0.75,
+      "points_source": "total_for",
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "**Question 2.1: Model Interpretation and Classification**\n\nAssume the following partially trained weights (focusing only on relevant features):\n\n| Feature  | $w_{pos}$ | $w_{neg}$ |\n|----------|-----------|-----------|\n| Bias (b) | -0.2      | -0.1      |\n| 'great'  | 1.8       | -0.5      |\n| 'fine'   | 0.1       | -0.2      |\n| 'not'    | -1.2      | 1.5       |\n| 'plot'   | 0.3       | 0.0       |",
+      "answer_md": "",
+      "unverified_figures_md": "",
+      "pages": [
+        8
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2025-2026",
+      "source_file": "NLP midterm exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2025-2026::ex2/part2/q2.1/1",
+      "item_id": "ex2/part2/q2.1/1",
+      "level": "subquestion",
+      "label": "Exercise 2 › Part 2 › Question 2.1 › (1)",
+      "exercise": "2",
+      "part": "2",
+      "question": "2.1",
+      "sub": "1",
+      "points": 0.5,
+      "points_source": "rubric_sum",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "Max total for A2.1: 0.75 pt",
+          "points": null
+        },
+        {
+          "text": "0.25",
+          "points": 0.25
+        },
+        {
+          "text": "0.25",
+          "points": 0.25
+        }
+      ],
+      "question_md": "1. Calculate the **raw scores**  $z_{nos}$  and  $z_{nea}$  for the Test Document ( $D_{test}$ ): 'plot is fine but not great'. (Assume 'is' and 'but' have weights of 0).",
+      "answer_md": "$x = \\{\\text{'plot'}: 1, \\text{'is'}: 1, \\text{'fine'}: 1, \\text{'but'}: 1, \\text{'not'}: 1, \\text{'great'}: 1\\}.$ \n\nD<sub>test</sub> = {'plot', 'is', 'fine', 'but', 'not', 'great'}. (Features with zero weights are ignored.)\n\nRaw scores  $(z = w \\cdot x + b)$ :\n\n$$z_{pos} = b_{pos} + w_{pos,'great'} + w_{pos,'fine'} + w_{pos,'not'} + w_{pos,'plot'}$$\n$$z_{pos} = (-0.2) + (+1.8) + (+0.1) + (-1.2) + (+0.3) = 0.8$$\n 0.25\n\n$$z_{pos} = (-0.2) + (+1.8) + (+0.1) + (-1.2) + (+0.3) = 0.8$$\n 0.25   \n $Z_{neg} = b_{neg} + w_{neg,'areat'} + w_{neg,'fine'} + w_{neg,'not'} + neg_{'plot'}$ \n\n $z_{neg} = (-0.1) + (-0.5) + (-0.2) + (+1.5) + (+0.0) = 0.7$  0.25",
+      "unverified_figures_md": "",
+      "pages": [
+        8
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2025-2026",
+      "source_file": "NLP midterm exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2025-2026::ex2/part2/q2.1/2",
+      "item_id": "ex2/part2/q2.1/2",
+      "level": "subquestion",
+      "label": "Exercise 2 › Part 2 › Question 2.1 › (2)",
+      "exercise": "2",
+      "part": "2",
+      "question": "2.1",
+      "sub": "2",
+      "points": 0.25,
+      "points_source": "rubric_sum",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "0.25",
+          "points": 0.25
+        }
+      ],
+      "question_md": "2. Calculate the **predicted probability** for the neutral class  $P(C_{neu}|D_{test})$ . (Recall that  $C_{neu}$  is used as the **reference class**).",
+      "answer_md": "P(C<sub>neu</sub>|D<sub>test</sub>) (Reference class probability): \n$$P(C_{neu}|x) = \\frac{1}{1 + e^{z_{pos}} + e^{z_{neg}}}$$\n\n $P(C_{neu}|\\mathbf{x}) = \\frac{1}{1 + e^{0.8} + e^{0.7}} \\approx 0.191$  0.25",
+      "unverified_figures_md": "",
+      "pages": [
+        8
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2025-2026",
+      "source_file": "NLP midterm exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2025-2026::ex2/part2/q2.2",
+      "item_id": "ex2/part2/q2.2",
+      "level": "question",
+      "label": "Exercise 2 › Part 2 › Question 2.2",
+      "exercise": "2",
+      "part": "2",
+      "question": "2.2",
+      "sub": null,
+      "points": 2.25,
+      "points_source": "total_for",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "Max total for A2.2: 2.25 pts",
+          "points": null
+        }
+      ],
+      "question_md": "**Question 2.2: Gradient Descent and Loss Calculation**\n\nAssume the following partial scores before update:\n\n•  $w_{nos} \\cdot x_1 + b_{nos} = z_{nos} = 1.0$ •  $w_{neg} \\cdot x_1 + b_{neg} = z_{neg} = -0.5$  $w_{pos,'great'}(current\\ value) = 1.8$ \n\nWe focus on the weight update for \n$$w_{\\text{toroid}}$$\n under the  $C_{\\text{mos}}$  se\n\nWe focus on the weight update for \n$$w_{\\prime great^{\\prime}}$$\n under the  $\\mathcal{C}_{pos}$  se\n\nWe focus on the weight update for  $w_{lareat'}$  under the  $C_{pos}$  set of weights, denoted  $w_{pos,lareatl}$ .\n\nWe focus on the weight update for \n$$w_{tareat'}$$\n under the  $\\mathcal{C}_{pos}$  set\n\nWe focus on the weight update for \n$$w_{target}$$\n under the  $C_{nos}$  set of\n\nConsider a single training example,  $D_1$ : 'great movie to watch', with true class  $y = C_{nos}$ .",
+      "answer_md": "We use  $D_1$ : 'great movie to watch'  $(y = [1, 0, 0] \\text{ for } C_{pos})$ . Scores:  $z_{\\text{nos}} = 1.0$ ,  $z_{\\text{neg}} = -0.5$ . (These values are used because GD is performed during training. and so the partial scores are used.)",
+      "unverified_figures_md": "",
+      "pages": [
+        8,
+        9
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2025-2026",
+      "source_file": "NLP midterm exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2025-2026::ex2/part2/q2.2/1",
+      "item_id": "ex2/part2/q2.2/1",
+      "level": "subquestion",
+      "label": "Exercise 2 › Part 2 › Question 2.2 › (1)",
+      "exercise": "2",
+      "part": "2",
+      "question": "2.2",
+      "sub": "1",
+      "points": 0.25,
+      "points_source": "rubric_sum",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "Stating the formula 0.25 and (0.25 pts for each of the 3 correct answers)",
+          "points": 0.25
+        }
+      ],
+      "question_md": "1. Calculate Probabilities  $\\widehat{P}(C|D1)$  for the 3 classes. (Recall: y is a one-hot vector [1, 0, 0] for  $C_{pos}$ .)",
+      "answer_md": "$$\\frac{e^{1.0}}{1 + e^{1.0} + e^{-0.5}} \\approx \\frac{2.718}{1 + 2.718 + 0.606} \\approx \\frac{2.718}{4.324} \\approx 0.6286$$\n\n$$P_{neg} \\approx \\frac{e^{-0.5}}{4.324} \\approx 0.1401,$$\n\n$$P_{neu} \\approx \\frac{1}{4.324} \\approx 0.2313$$\n\n.",
+      "unverified_figures_md": "",
+      "pages": [
+        9
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2025-2026",
+      "source_file": "NLP midterm exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2025-2026::ex2/part2/q2.2/2",
+      "item_id": "ex2/part2/q2.2/2",
+      "level": "subquestion",
+      "label": "Exercise 2 › Part 2 › Question 2.2 › (2)",
+      "exercise": "2",
+      "part": "2",
+      "question": "2.2",
+      "sub": "2",
+      "points": 0.25,
+      "points_source": "rubric_sum",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "0.25 pts",
+          "points": 0.25
+        }
+      ],
+      "question_md": "**2. Calculate the Cross-Entropy Loss ( $L_{CE}$ ):**",
+      "answer_md": "Cross-Entropy Loss (\n$$L_{CE}$$\n): The true class is  $C_{pos}$  ( $y_{pos}$  = 1). \n$$L_{CE} = -\\sum_{k=1}^{K} y_k \\ln(\\hat{P}(c_k|D_1)) = -y_{pos} \\ln(P_{pos}) = -(1) \\ln(0.6286) \\approx 0.4643$$\n 0.25 pts",
+      "unverified_figures_md": "",
+      "pages": [
+        9
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2025-2026",
+      "source_file": "NLP midterm exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2025-2026::ex2/part2/q2.2/3",
+      "item_id": "ex2/part2/q2.2/3",
+      "level": "subquestion",
+      "label": "Exercise 2 › Part 2 › Question 2.2 › (3)",
+      "exercise": "2",
+      "part": "2",
+      "question": "2.2",
+      "sub": "3",
+      "points": 0.25,
+      "points_source": "rubric_sum",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "stating the formula 0.25; and 0.25 pts for the correct answer",
+          "points": 0.25
+        }
+      ],
+      "question_md": "3. Gradient Calculation: The gradient component for the positive weight of 'great' is:\n\nCalculate this gradient component for  $D_1$ .\n\n$$\\partial L_{CF}$$\n\n $\\frac{\\partial L_{CE}}{\\partial w_{pos,'great'}} = (\\hat{P}(C_{pos}|D_1) - y_{pos}) \\cdot x_{'great'}$",
+      "answer_md": "Gradient Calculation  $\\frac{\\partial L_{CE}}{\\partial w_{pos,'areat'}}$ : The gradient term for a weight  $w_k$  is\n\n(Predicted Probability - True Probability) \\* Feature Count.\n\n- $\\frac{\\partial L_{CE}}{\\partial w_{pos,'great'}} = (\\hat{P}(C_{pos}|D_1) y_{pos}) \\cdot x_{'great'} = (0.6286 1) \\cdot 1 = -0.3714$",
+      "unverified_figures_md": "",
+      "pages": [
+        9
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2025-2026",
+      "source_file": "NLP midterm exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2025-2026::ex2/part2/q2.2/4",
+      "item_id": "ex2/part2/q2.2/4",
+      "level": "subquestion",
+      "label": "Exercise 2 › Part 2 › Question 2.2 › (4)",
+      "exercise": "2",
+      "part": "2",
+      "question": "2.2",
+      "sub": "4",
+      "points": 0.25,
+      "points_source": "rubric_sum",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "stating the formula 0.25; and 0.25 pts for the correct answer",
+          "points": 0.25
+        }
+      ],
+      "question_md": "4. Perform one step of Gradient Descent to update  $w_{pos,'great'}$  using a learning rate of  $\\eta = 0.1$ . What is the new weight value?",
+      "answer_md": "Weight update ( $\\eta = 0.1$ ):\n\ntrue class) stronger.\n\nstating the formula 0.25; and 0.25 pts for the correct answer The weight increased, moving towards the direction that correctly makes the prediction for  $C_{nos}$  (the\n\n**$W_{pos.'areat',new} = 1.8 - 0.1 * (-0.3714) \\approx 1.8371$**\n\n $w_{new} = w_{old} - \\eta \\cdot \\frac{\\partial L_{CE}}{\\partial w_{old}}$",
+      "unverified_figures_md": "",
+      "pages": [
+        9
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2025-2026",
+      "source_file": "NLP midterm exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2025-2026::ex2/part3",
+      "item_id": "ex2/part3",
+      "level": "part",
+      "label": "Exercise 2 › Part 3",
+      "exercise": "2",
+      "part": "3",
+      "question": null,
+      "sub": null,
+      "points": null,
+      "points_source": null,
+      "points_breakdown": [],
+      "rubric": [],
+      "question_md": "**Part 3: Comparison and Evaluation (Approx. 5 minutes)**",
+      "answer_md": "",
+      "unverified_figures_md": "",
+      "pages": [
+        9
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2025-2026",
+      "source_file": "NLP midterm exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2025-2026::ex2/part3/q3.2",
+      "item_id": "ex2/part3/q3.2",
+      "level": "question",
+      "label": "Exercise 2 › Part 3 › Question 3.2",
+      "exercise": "2",
+      "part": "3",
+      "question": "3.2",
+      "sub": null,
+      "points": 0.5,
+      "points_source": "total_for",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "Max total for A3.2: 0.5 pts",
+          "points": null
+        },
+        {
+          "text": "0.25 pts",
+          "points": 0.25
+        },
+        {
+          "text": "0.25 pts",
+          "points": 0.25
+        }
+      ],
+      "question_md": "**Question 3.2: Error Analysis and Evaluation**\n\nSuppose your final Multinomial Classifier achieves the following confusion matrix on a test set (Actual/Gold × Predicted):\n\n| Predicted → | $C_{pos}$ | $C_{neg}$ | $C_{neu}$ | Total Actual |\n|-------------|-----------|-----------|-----------|--------------|\n| Actual C    | 40        | 5         | 5         | 50           |\n\n| Actual $C_{neg}$ | 0  | 45 | 5  | 50  |   |\n|------------------|----|----|----|-----|---|\n| Actual Cneu      | 10 | 10 | 30 | 50  |   |\n| Total Predicted  | 50 | 60 | 40 | 150 | 1 |",
+      "answer_md": "- Recall for  $C_{new}$  (How many actual Neutral reviews were correctly identified):  $Recall(C_{neu}) = \\frac{\\text{True Neutrals}}{\\text{Total Actual Neutrals}} = \\frac{30}{50} = 0.60$ 0.25 pts\n\n• Precision for  $C_{pos}$  (*How many reviews predicted as Positive were actually Positive*):\n\nPrecision for \n$$C_{pos}$$\n (How many reviews predicted as Positive were actually Positive):\n$$Precision(C_{pos}) = \\frac{\\text{True Positives}}{\\text{Total Predicted Positives}} = \\frac{40}{50} = 0.80 \\quad \\textbf{0.25 pts}$$",
+      "unverified_figures_md": "",
+      "pages": [
+        9,
+        10
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2025-2026",
+      "source_file": "NLP midterm exam with answers 2025-2026.pdf"
+    },
+    {
+      "id": "NLP midterm exam with answers 2025-2026::ex2/part3/q3.3",
+      "item_id": "ex2/part3/q3.3",
+      "level": "question",
+      "label": "Exercise 2 › Part 3 › Question 3.3",
+      "exercise": "2",
+      "part": "3",
+      "question": "3.3",
+      "sub": null,
+      "points": 1.0,
+      "points_source": "total_for",
+      "points_breakdown": [],
+      "rubric": [
+        {
+          "text": "Max total for A3.3: 1 pt",
+          "points": null
+        },
+        {
+          "text": "0.5 pts (including all the",
+          "points": 0.5
+        },
+        {
+          "text": "calculations that lead to it, Sum of TP, etc.)",
+          "points": null
+        },
+        {
+          "text": "This questition was dropped at the last minute; it does not appear in the",
+          "points": null
+        },
+        {
+          "text": "exam statement so as not to make it too long.",
+          "points": null
+        },
+        {
+          "text": "0.5 pts (including all the calculations that",
+          "points": 0.5
+        },
+        {
+          "text": "lead to it, Sum of TP, etc.)",
+          "points": null
+        }
+      ],
+      "question_md": "Question 3.3: Microaveraging and Macroaveraging\n\nUsing the confusion matrix from Question 3.2, calculate the overall performance of the classifier by\n\ndetermining the Micro-Averaged F1-score and the Macro-Averaged F1-score.",
+      "answer_md": "First, we need the True Positives (TP), False Positives (FP), and False Negatives (FN) for each class \\$c\\$:\n\n| Class (c) TP <sub>c</sub>  |    | <b>FP</b> <sub>c</sub> | FNc      |  |\n|----------------------------|----|------------------------|----------|--|\n| $C_{pos}$                  | 40 | 0+10 = 10              | 5+5 = 10 |  |\n| $C_{neg}$                  | 45 | 5+10 = 15              | 0+5 = 5  |  |\n| <i>C</i> <sub>neu</sub> 30 |    | 5+5 = 10               | 10+10=20 |  |\n\n**1. Macro-Averaged F1-score**\n\nMacro-averaging calculates metrics for each class individually and then averages the results. This treats all classes equally, regardless of their size.\n\n$$P_c = \\frac{TP_c}{TP_c + FP_c}$$\n  $R_c = \\frac{TP_c}{TP_c + FN_c}$   $F1_c = \\frac{2.P_c.R_c}{P_c + R_c}$ \n\nC<sub>pos</sub> Metrics:\n\n$$Precision_{pos} = \\frac{40}{40 + 10} = 0.80$$\n\n$$Recall_{pos} = \\frac{40}{40 + 10} = 0.80$$\n\n$$F1_{pos} = \\frac{2 * 0.80 * 0.80}{0.80 + 0.80} = 0.80$$\n\nCneg Metrics:\n\n$$Precision_{neg} = \\frac{45}{45 + 15} = 0.75$$\n\n$$Recall_{neg} = \\frac{45}{45 + 5} = 0.90$$\n\n$$F1_{neg} = \\frac{2 * 0.75 * 0.90}{0.75 + 0.90} \\approx 0.8182$$\n\n• Cneu Metrics:\n\n$$Precision_{neu} = \\frac{30}{30 + 10} = 0.75$$\n\n$$Recall_{neu} = \\frac{30}{30 + 20} = 0.60$$\n\n$$F1_{neu} = \\frac{2 * 0.75 * 0.60}{0.75 + 0.60} = 0.6667$$\n\n $Macro-Recall=\\frac{Recall_{pos}+Recall_{neg}+Recall_{neu}}{3}=\\frac{0.80+0.90+0.60}{3}\\approx 0.767\\,$  0.5 pts (including all the calculations that lead to it, Sum of TP, etc.)\n\n$$Macro - F1 = \\frac{F1_{pos} + F1_{neg} + F1_{neu}}{3} = \\frac{0.80 + 0.8182 + 0.6667}{3} \\approx 0.7616$$\n\n**2.** Micro-Averaged F1-score This question was dropped at the last minute; it does not appear in the exam statement so as not to make it too long.\n\nMicro-averaging sums the individual TPs, FPs, and FNs across all classes to calculate a single overall Precision and Recall. This method is dominated by the performance on the largest classes.\n\n$$\\sum TP = 40 + 45 + 30 = 115$$\n\n$$\\sum FP = 10 + 15 + 10 = 35$$\n\n$$\\sum FN = 10 + 5 + 20 = 35$$\n\n$$Micro - Precision = \\frac{\\sum TP}{\\sum TP + \\sum FP} = \\frac{115}{115 + 35} = 0.7667$$\n 0.5 pts (including all the calculations that lead to it, Sum of TP, etc.)\n$$Micro - Recall = \\frac{\\sum TP}{\\sum TP + \\sum FN} = \\frac{115}{115 + 35} = 0.7667$$\n\n$$Micro - F1 = \\frac{2. Micro - Precision \\cdot Micro - Recall}{Micro - Precision + Micro - Recall} = \\frac{2 * 0.7667 * 0.7667}{0.7667 + 0.7667} = 0.7667$$",
+      "unverified_figures_md": "",
+      "pages": [
+        10,
+        11
+      ],
+      "exam_type": "Midterm",
+      "academic_year": "2025-2026",
+      "source_file": "NLP midterm exam with answers 2025-2026.pdf"
+    }
+  ]
+}

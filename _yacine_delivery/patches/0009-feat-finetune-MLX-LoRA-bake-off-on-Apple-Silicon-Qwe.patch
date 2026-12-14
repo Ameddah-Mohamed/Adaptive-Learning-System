@@ -1,0 +1,495 @@
+From db386be951b645c72734285c22022dc4fa778f53 Mon Sep 17 00:00:00 2001
+From: many <amani.haichour@ensia.edu.dz>
+Date: Sat, 12 Dec 2026 19:31:15 +0100
+Subject: [PATCH 09/15] feat(finetune): MLX LoRA bake-off on Apple Silicon
+ (Qwen2.5-3B vs Phi-4-mini, answer- vs reason-first)
+
+Same data and settings as the Kaggle QLoRA run. Fine-tuning on the data as
+written (answer line first) lowers val loss but not MCQ accuracy; putting the
+explanation first raises it for both models (Qwen 25->29/54, Phi 21->27/54).
+Results and reproduction steps in docs/MLX_BAKEOFF.md.
+---
+ docs/MLX_BAKEOFF.md     |  72 ++++++++++
+ src/models/train_mlx.py | 306 ++++++++++++++++++++++++++++++++++++++++
+ tests/test_train_mlx.py |  77 ++++++++++
+ 3 files changed, 455 insertions(+)
+ create mode 100644 docs/MLX_BAKEOFF.md
+ create mode 100644 src/models/train_mlx.py
+ create mode 100644 tests/test_train_mlx.py
+
+diff --git a/docs/MLX_BAKEOFF.md b/docs/MLX_BAKEOFF.md
+new file mode 100644
+index 0000000..ed2f309
+--- /dev/null
++++ b/docs/MLX_BAKEOFF.md
+@@ -0,0 +1,72 @@
++# Fine-tuning bake-off on Apple Silicon (MLX)
++
++Owner: Amani. Run on Dec 12, 2026 on a MacBook Pro (Apple M5 Pro), mlx 0.32.5 and mlx-lm 0.32.2.
++Script: `src/models/train_mlx.py`; tests: `tests/test_train_mlx.py`.
++
++## Question
++
++Housseme fine-tuned Qwen2.5-3B-Instruct with QLoRA on Kaggle. This bake-off asks two things:
++
++1. Does a different model family do better on our data? (Microsoft Phi-4-mini, 3.8B)
++2. Does the **layout of the training answers** matter? Every multiple-choice answer in our SFT data
++   starts with `**Correct Answer:** X` and explains afterwards (answer-first). The reason-first
++   variant uses the same examples with the explanation first and the answer line last.
++
++Everything else is held fixed: the cleaned, group-split data (249 train / 62 validation) and
++Housseme's settings. Those are LoRA rank 8, alpha 16, dropout 0.05 on the attention projections
++of every layer; AdamW with lr 2e-4 decaying linearly to 0, no warmup, no weight decay; batch 1 × 4
++gradient accumulation; 1 epoch; max length 1024; loss on answer tokens only; seed 42. The base
++models are the 4-bit MLX builds (`mlx-community/...-4bit`).
++
++## Results
++
++Validation set: 62 answers for loss; 54 multiple-choice questions for accuracy (greedy, 512 new tokens).
++
++| Model | Version | Val loss | Val PPL | MCQ right | No letter | s / answer | Train time |
++|---|---|---|---|---|---|---|---|
++| Qwen2.5-3B | base | 1.489 | 4.43 | 25/54 (46%) | 21 | 4.9 | - |
++| Qwen2.5-3B | fine-tuned, answer-first | **0.590** | **1.80** | 25/54 (46%) | 0 | **1.3** | 2.5 min |
++| Qwen2.5-3B | fine-tuned, reason-first | 0.592 | 1.81 | **29/54 (54%)** | 3 | 1.9 | 2.4 min |
++| Phi-4-mini | base | 1.852 | 6.37 | 23/54 (43%) | 23 | 5.9 | - |
++| Phi-4-mini | fine-tuned, answer-first | 0.730 | 2.08 | 21/54 (39%) | 0 | 1.7 | 2.9 min |
++| Phi-4-mini | fine-tuned, reason-first | 0.760 | 2.14 | 27/54 (50%) | 4 | 1.7 | 2.8 min |
++
++"No letter" means the output never named an option. These answers count as wrong. For the base
++models they are mostly long explanations cut off at 512 tokens.
++
++## Findings
++
++1. **Qwen2.5-3B beats Phi-4-mini on every measure**, before and after fine-tuning. Keep Qwen2.5-3B.
++2. **Fine-tuning as the data stands teaches the format, not the answers.** After fine-tuning,
++   validation loss drops by more than half. Every answer then names a letter, and answers come
++   3–4× faster. But accuracy does not rise (Qwen 25 → 25, Phi 23 → 21).
++3. **Answer-first training makes the model commit before it reasons.** On the 31–33 questions
++   where the base model reasoned through to a letter, it was right 74–76% of the time. The
++   answer-first fine-tuned models get only 39–48% of those same questions right.
++4. **Reason-first helps both models.** It adds +4 right answers for Qwen and +6 for Phi, at the
++   same validation loss. Question by question, it fixes 26 answers and breaks 16 (both models
++   pooled; exact McNemar p = 0.16). The direction holds for both models, but 54 questions are
++   too few to prove it.
++
++## Recommendations
++
++- Put the explanation before `**Correct Answer:**` in the SFT data (or train with
++  `--layout reason-first`), for the Kaggle QLoRA run as well. This doesn't change the content,
++  only the order.
++- Report MCQ accuracy next to validation loss: loss alone rewards the answer-first format.
++- Grow the validation MCQ set before claiming a winner between layouts. About 200 questions
++  would make a 5-point difference measurable.
++
++## Reproduce
++
++```bash
++python -m venv ~/.venvs/mlx && ~/.venvs/mlx/bin/pip install mlx-lm pyyaml
++PY=~/.venvs/mlx/bin/python
++$PY -m src.models.train_mlx prepare                           # and: prepare --layout reason-first
++$PY -m src.models.train_mlx train qwen2.5-3b                  # add --layout reason-first for the variant
++$PY -m src.models.train_mlx eval qwen2.5-3b                   # base and fine-tuned; cached answers reused
++$PY -m src.models.train_mlx report                            # outputs/mlx/BAKEOFF.md
++```
++
++Outputs (gitignored) go to `outputs/mlx/<model>[-reason-first]/`: the adapter, train.log,
++lora_config.yaml, metrics.json and every generated answer (`generations_*.jsonl`).
+diff --git a/src/models/train_mlx.py b/src/models/train_mlx.py
+new file mode 100644
+index 0000000..674c2ee
+--- /dev/null
++++ b/src/models/train_mlx.py
+@@ -0,0 +1,306 @@
++"""Fine-tuning bake-off on Apple Silicon with MLX (LoRA on 4-bit base models).
++
++Trains every model with the same data and the same settings as Housseme's QLoRA run
++(src/models/train_lora.py), so the base model is the only thing that changes:
++
++    data        data/sft/nlp_sft_train.jsonl / nlp_sft_val.jsonl (cleaned, group-split)
++    LoRA        rank 8, alpha 16 (scale 2.0), dropout 0.05, attention projections, all layers
++    optimizer   AdamW (bias correction, no weight decay), lr 2e-4 linear decay to 0, no warmup
++    batch       1 x 4 gradient-accumulation steps, 1 epoch, max length 1024, loss on answers only
++    seed        42
++
++Metrics per model, for the base model and for the fine-tuned adapter:
++    val_loss / val_ppl   on the validation answers (assistant tokens only)
++    mcq_accuracy         greedy answer letter vs the gold letter on the validation MCQs
++    generations          every validation answer, saved for side-by-side reading
++
++Usage (with the MLX venv, e.g. ~/.venvs/mlx/bin/python):
++    python -m src.models.train_mlx prepare
++    python -m src.models.train_mlx train phi4-mini
++    python -m src.models.train_mlx eval phi4-mini            # base and adapter
++    python -m src.models.train_mlx report                    # outputs/mlx/BAKEOFF.md
++
++Layouts (--layout on prepare/train/eval):
++    answer-first   the SFT data as written: "**Correct Answer:** X" first, explanation after
++    reason-first   same examples, explanation first and the answer line last, so the model
++                   works the problem before it commits to a letter (outputs/mlx/<model>-reason-first)
++"""
++
++from __future__ import annotations
++
++import argparse
++import json
++import math
++import re
++import subprocess
++import sys
++import time
++from pathlib import Path
++from typing import Any, Dict, List, Optional
++
++ROOT = Path(__file__).resolve().parents[2]
++TRAIN_FILE = ROOT / "data/sft/nlp_sft_train.jsonl"
++VAL_FILE = ROOT / "data/sft/nlp_sft_val.jsonl"
++OUT = ROOT / "outputs/mlx"
++DATA_DIR = OUT / "data"
++
++MODELS: Dict[str, Dict[str, Any]] = {
++    "qwen2.5-3b": {"repo": "mlx-community/Qwen2.5-3B-Instruct-4bit",
++                   "keys": ["self_attn.q_proj", "self_attn.k_proj", "self_attn.v_proj", "self_attn.o_proj"],
++                   "note": "Housseme's base model (baseline)"},
++    "phi4-mini": {"repo": "mlx-community/Phi-4-mini-instruct-4bit",
++                  "keys": ["self_attn.qkv_proj", "self_attn.o_proj"],     # q, k, v are fused in Phi-3/4
++                  "note": "Microsoft Phi-4-mini 3.8B, different family"},
++    "qwen3-4b": {"repo": "mlx-community/Qwen3-4B-Instruct-2507-4bit",
++                 "keys": ["self_attn.q_proj", "self_attn.k_proj", "self_attn.v_proj", "self_attn.o_proj"],
++                 "note": "newer Qwen generation, 4B"},
++}
++
++HP = {"rank": 8, "alpha": 16, "dropout": 0.05, "learning_rate": 2e-4, "batch_size": 1,
++      "grad_accumulation_steps": 4, "epochs": 1, "max_seq_length": 1024, "seed": 42}
++
++LAYOUTS = ("answer-first", "reason-first")
++_ANSWER_FIRST_RE = re.compile(r"(\*\*Correct Answer:\*\*[^\n]*)\n+(\*\*Step-by-Step Explanation:\*\*.*)\Z", re.S)
++
++GOLD_RE = re.compile(r"\*\*Correct Answer:\*\*\s*\(?([A-D])\b")
++PRED_RES = [   # letters are upper case only, so "the answer is a probability" is not "A"
++    re.compile(r"\*\*Correct Answer:\*\*\s*\(?([A-D])\b"),
++    re.compile(r"(?i:(?:correct\s+)?(?:answer|option)(?:\s+is)?\s*[:=]?)\s*\**\s*\(?([A-D])\b"),
++    re.compile(r"\A\s*\**\(?([A-D])\)?(?:[.):*]|\s*$)"),        # output starts with the letter
++]
++
++
++# ------------------------------------------------------------------ data
++
++def load_jsonl(path: Path) -> List[Dict[str, Any]]:
++    with path.open(encoding="utf-8") as f:
++        return [json.loads(line) for line in f if line.strip()]
++
++
++def data_dir_for(layout: str) -> Path:
++    return DATA_DIR if layout == "answer-first" else OUT / f"data-{layout}"
++
++
++def run_dir_for(key: str, layout: str) -> Path:
++    return OUT / key if layout == "answer-first" else OUT / f"{key}-{layout}"
++
++
++def reason_first(text: str) -> str:
++    """Move the answer line after the explanation; any other answer is returned unchanged."""
++    m = _ANSWER_FIRST_RE.match(text)
++    return f"{m.group(2).rstrip()}\n\n{m.group(1).strip()}" if m else text
++
++
++def apply_layout(messages: List[Dict[str, str]], layout: str) -> List[Dict[str, str]]:
++    if layout == "answer-first":
++        return messages
++    return messages[:-1] + [{**messages[-1], "content": reason_first(messages[-1]["content"])}]
++
++
++def prepare(data_dir: Optional[Path] = None, train_file: Path = TRAIN_FILE, val_file: Path = VAL_FILE,
++            layout: str = "answer-first") -> Dict[str, int]:
++    """MLX reads {train,valid,test}.jsonl with only a `messages` field; test = validation."""
++    data_dir = data_dir or data_dir_for(layout)
++    data_dir.mkdir(parents=True, exist_ok=True)
++    counts = {}
++    for name, src in (("train", train_file), ("valid", val_file), ("test", val_file)):
++        rows = load_jsonl(src)
++        for r in rows:
++            roles = [m["role"] for m in r["messages"]]
++            if roles != ["system", "user", "assistant"]:
++                raise ValueError(f"{r.get('id')}: expected system, user, assistant, got {roles}")
++        with (data_dir / f"{name}.jsonl").open("w", encoding="utf-8") as f:
++            for r in rows:
++                f.write(json.dumps({"messages": apply_layout(r["messages"], layout)}, ensure_ascii=False) + "\n")
++        counts[name] = len(rows)
++    return counts
++
++
++def gold_letter(record: Dict[str, Any]) -> Optional[str]:
++    m = GOLD_RE.search(record["messages"][-1]["content"])
++    return m.group(1) if m else None
++
++
++def predicted_letter(text: str) -> Optional[str]:
++    text = re.sub(r"<think>.*?</think>", "", text, flags=re.S)
++    for pattern in PRED_RES:
++        m = pattern.search(text)
++        if m:
++            return m.group(1)
++    return None
++
++
++# ------------------------------------------------------------------ training
++
++def lora_config(key: str, n_train: int, layout: str = "answer-first") -> Dict[str, Any]:
++    spec = MODELS[key]
++    iters = math.ceil(n_train * HP["epochs"] / HP["batch_size"])
++    updates = math.ceil(iters / HP["grad_accumulation_steps"])
++    return {
++        "model": spec["repo"], "train": True, "data": str(data_dir_for(layout)), "fine_tune_type": "lora",
++        "mask_prompt": True, "num_layers": -1, "seed": HP["seed"],
++        "batch_size": HP["batch_size"], "grad_accumulation_steps": HP["grad_accumulation_steps"],
++        "iters": iters, "max_seq_length": HP["max_seq_length"],
++        "learning_rate": HP["learning_rate"],
++        "optimizer": "adamw",
++        "optimizer_config": {"adamw": {"weight_decay": 0.0, "bias_correction": True}},
++        "lr_schedule": {"name": "linear_schedule", "arguments": [HP["learning_rate"], 0.0, updates]},
++        "lora_parameters": {"rank": HP["rank"], "scale": HP["alpha"] / HP["rank"],
++                            "dropout": HP["dropout"], "keys": spec["keys"]},
++        "adapter_path": str(run_dir_for(key, layout) / "adapter"),
++        "steps_per_report": 10, "steps_per_eval": 1000, "val_batches": -1, "save_every": 1000,
++    }
++
++
++def train(key: str, layout: str = "answer-first") -> Path:
++    import yaml  # installed with mlx-lm
++    data_dir = data_dir_for(layout)
++    if not (data_dir / "train.jsonl").exists():
++        prepare(layout=layout)
++    n_train = sum(1 for _ in (data_dir / "train.jsonl").open())
++    run_dir = run_dir_for(key, layout)
++    run_dir.mkdir(parents=True, exist_ok=True)
++    cfg = lora_config(key, n_train, layout)
++    cfg_path = run_dir / "lora_config.yaml"
++    cfg_path.write_text(yaml.safe_dump(cfg, sort_keys=False))
++    started = time.perf_counter()
++    with (run_dir / "train.log").open("w") as log:
++        subprocess.run([sys.executable, "-m", "mlx_lm", "lora", "--config", str(cfg_path)],
++                       check=True, stdout=log, stderr=subprocess.STDOUT, cwd=ROOT)
++    (run_dir / "train_info.json").write_text(json.dumps(
++        {"model": MODELS[key]["repo"], "layout": layout, "train_seconds": round(time.perf_counter() - started, 1),
++         "hyperparameters": HP, "iters": cfg["iters"]}, indent=2))
++    return run_dir / "adapter"
++
++
++# ------------------------------------------------------------------ evaluation
++
++def val_loss(repo: str, adapter: Optional[Path], data_dir: Path = DATA_DIR) -> Dict[str, float]:
++    cmd = [sys.executable, "-m", "mlx_lm", "lora", "--model", repo, "--data", str(data_dir), "--test",
++           "--test-batches", "-1", "--batch-size", "1", "--mask-prompt",
++           "--max-seq-length", str(HP["max_seq_length"]), "--adapter-path", str(adapter) if adapter else ""]
++    out = subprocess.run(cmd, check=True, capture_output=True, text=True, cwd=ROOT).stdout
++    m = re.search(r"Test loss (\d+(?:\.\d+)?), Test ppl (\d+(?:\.\d+)?)", out)
++    if not m:
++        raise RuntimeError(f"could not read test loss from mlx_lm output:\n{out[-2000:]}")
++    return {"val_loss": float(m.group(1)), "val_ppl": float(m.group(2))}
++
++
++def generate_all(repo: str, adapter: Optional[Path], rows: List[Dict[str, Any]],
++                 max_tokens: int = 512) -> List[Dict[str, Any]]:
++    from mlx_lm import generate, load
++    model, tokenizer = load(repo, adapter_path=str(adapter) if adapter else None)
++    out = []
++    for r in rows:
++        prompt = tokenizer.apply_chat_template(r["messages"][:-1], add_generation_prompt=True, tokenize=False)
++        started = time.perf_counter()
++        text = generate(model, tokenizer, prompt=prompt, max_tokens=max_tokens, verbose=False)  # greedy
++        out.append({"id": r.get("id"), "category": r.get("category"), "gold": gold_letter(r),
++                    "predicted": predicted_letter(text), "seconds": round(time.perf_counter() - started, 2),
++                    "output": text, "reference": r["messages"][-1]["content"]})
++    return out
++
++
++def mcq_accuracy(gens: List[Dict[str, Any]]) -> Dict[str, Any]:
++    scored = [g for g in gens if g["gold"]]
++    correct = sum(g["predicted"] == g["gold"] for g in scored)
++    return {"mcq_n": len(scored), "mcq_correct": correct,
++            "mcq_accuracy": round(correct / len(scored), 4) if scored else None,
++            "mcq_unparsed": sum(g["predicted"] is None for g in scored)}
++
++
++def evaluate(key: str, which: str = "both", layout: str = "answer-first") -> Dict[str, Any]:
++    repo = MODELS[key]["repo"]
++    rows = load_jsonl(VAL_FILE)
++    data_dir = data_dir_for(layout)
++    if not (data_dir / "test.jsonl").exists():
++        prepare(layout=layout)
++    run_dir = run_dir_for(key, layout)
++    run_dir.mkdir(parents=True, exist_ok=True)
++    metrics_path = run_dir / "metrics.json"
++    metrics = json.loads(metrics_path.read_text()) if metrics_path.exists() else {"model": repo}
++    variants = {"base": None, "finetuned": run_dir / "adapter"}
++    for name, adapter in variants.items():
++        if which not in ("both", name):
++            continue
++        if adapter and not (adapter / "adapters.safetensors").exists():
++            raise FileNotFoundError(f"No trained adapter in {adapter}; run `train {key}` first")
++        gen_path = run_dir / f"generations_{name}.jsonl"
++        if name == "base" and not gen_path.exists() and (OUT / key / gen_path.name).exists():
++            gen_path = OUT / key / gen_path.name        # base answers do not depend on the layout
++        cached = load_jsonl(gen_path) if gen_path.exists() else []
++        if [g["id"] for g in cached] == [r.get("id") for r in rows]:     # same validation set: reuse
++            gens = cached
++        else:
++            gens = generate_all(repo, adapter, rows)
++            with gen_path.open("w", encoding="utf-8") as f:
++                for g in gens:
++                    f.write(json.dumps(g, ensure_ascii=False) + "\n")
++        metrics[name] = {**val_loss(repo, adapter, data_dir), **mcq_accuracy(gens),
++                         "seconds_per_answer": round(sum(g["seconds"] for g in gens) / len(gens), 2)}
++        metrics_path.write_text(json.dumps(metrics, indent=2))
++    return metrics
++
++
++def report() -> Path:
++    lines = ["# Fine-tuning bake-off (MLX, Apple Silicon)", "",
++             f"Same data ({TRAIN_FILE.name} / {VAL_FILE.name}) and settings for every model: "
++             + ", ".join(f"{k} {v}" for k, v in HP.items()) + ".", "",
++             "| Model | Variant | Val loss | Val PPL | MCQ accuracy | Unparsed | s / answer | Train time |",
++             "|---|---|---|---|---|---|---|---|"]
++    runs = [(key, layout) for key in MODELS for layout in LAYOUTS]
++    for key, layout in runs:
++        run_dir = run_dir_for(key, layout)
++        mpath = run_dir / "metrics.json"
++        if not mpath.exists():
++            continue
++        m = json.loads(mpath.read_text())
++        info_path = run_dir / "train_info.json"
++        train_s = json.loads(info_path.read_text())["train_seconds"] if info_path.exists() else None
++        for variant in ("base", "finetuned"):
++            v = m.get(variant)
++            if not v or (variant == "base" and layout != "answer-first"):
++                continue                                   # base answers are the same for every layout
++            acc = f"{v['mcq_correct']}/{v['mcq_n']} ({v['mcq_accuracy']:.0%})" if v.get("mcq_n") else "-"
++            label = variant if variant == "base" else f"finetuned ({layout})"
++            lines.append(f"| {key} | {label} | {v['val_loss']:.3f} | {v['val_ppl']:.2f} | {acc} | "
++                         f"{v['mcq_unparsed']} | {v['seconds_per_answer']} | "
++                         f"{f'{train_s / 60:.1f} min' if variant == 'finetuned' and train_s else '-'} |")
++    lines += ["", "How to read this:",
++              "- Val loss / PPL: on the validation answers only (prompt masked). Lower means closer to the "
++              "reference wording; it does not show whether answers are right.",
++              "- MCQ accuracy: greedy decoding, 512 new tokens, letter read from the output. An output "
++              "that names no letter (often a base model cut off mid-explanation) counts as wrong.",
++              "- answer-first trains on the data as written (\"**Correct Answer:** X\", then the explanation); "
++              "reason-first moves the answer line after the explanation.",
++              "- 54 questions: a difference of a few answers can be chance (about +/-13 points at 95%)."]
++    path = OUT / "BAKEOFF.md"
++    path.write_text("\n".join(lines) + "\n")
++    return path
++
++
++def main(argv: Optional[List[str]] = None) -> None:
++    p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
++    sub = p.add_subparsers(dest="cmd", required=True)
++    s = sub.add_parser("prepare")
++    s.add_argument("--layout", choices=LAYOUTS, default="answer-first")
++    for name in ("train", "eval"):
++        s = sub.add_parser(name)
++        s.add_argument("model", choices=sorted(MODELS))
++        s.add_argument("--layout", choices=LAYOUTS, default="answer-first")
++        if name == "eval":
++            s.add_argument("--which", choices=("both", "base", "finetuned"), default="both")
++    sub.add_parser("report")
++    args = p.parse_args(argv)
++    if args.cmd == "prepare":
++        print(prepare(layout=args.layout))
++    elif args.cmd == "train":
++        print(train(args.model, args.layout))
++    elif args.cmd == "eval":
++        print(json.dumps(evaluate(args.model, args.which, args.layout), indent=2))
++    else:
++        print(report())
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/tests/test_train_mlx.py b/tests/test_train_mlx.py
+new file mode 100644
+index 0000000..9b1d9c7
+--- /dev/null
++++ b/tests/test_train_mlx.py
+@@ -0,0 +1,77 @@
++"""Tests for the MLX bake-off helpers (no MLX needed)."""
++
++import json
++
++import pytest
++
++from src.models import train_mlx as t
++
++
++@pytest.mark.parametrize("text,letter", [
++    ("**Correct Answer:** C (2/3)\n\nExplanation...", "C"),
++    ("The correct answer is B because ...", "B"),
++    ("Answer: (D)", "D"),
++    ("C. 0.25\nBecause the count is ...", "C"),
++    ("<think>maybe A</think>**Correct Answer:** B", "B"),
++    ("The answer is a probability distribution.", None),
++    ("A bigram model conditions on one word.", None),
++    ("We compute P = 2/7, which is option-free.", None),
++])
++def test_predicted_letter(text, letter):
++    assert t.predicted_letter(text) == letter
++
++
++def test_gold_letter_from_builder_format():
++    rec = {"messages": [{"role": "system", "content": "s"}, {"role": "user", "content": "u"},
++                        {"role": "assistant", "content": "**Correct Answer:** A (0.5)\n\nbecause"}]}
++    assert t.gold_letter(rec) == "A"
++
++
++def test_every_validation_mcq_has_a_gold_letter():
++    rows = t.load_jsonl(t.VAL_FILE)
++    bank = [r for r in rows if r.get("category") == "exercise_bank"]
++    assert bank and all(t.gold_letter(r) for r in bank)
++
++
++def test_prepare_writes_messages_only(tmp_path):
++    src = tmp_path / "in.jsonl"
++    msgs = [{"role": "system", "content": "s"}, {"role": "user", "content": "u"},
++            {"role": "assistant", "content": "a"}]
++    src.write_text(json.dumps({"id": "x", "category": "c", "messages": msgs}) + "\n")
++    counts = t.prepare(tmp_path / "d", src, src)
++    assert counts == {"train": 1, "valid": 1, "test": 1}
++    assert json.loads((tmp_path / "d/train.jsonl").read_text()) == {"messages": msgs}
++
++
++def test_prepare_rejects_wrong_roles(tmp_path):
++    src = tmp_path / "in.jsonl"
++    src.write_text(json.dumps({"id": "x", "messages": [{"role": "user", "content": "u"}]}) + "\n")
++    with pytest.raises(ValueError):
++        t.prepare(tmp_path / "d", src, src)
++
++
++@pytest.mark.parametrize("key", sorted(t.MODELS))
++def test_config_matches_housseme_settings(key):
++    cfg = t.lora_config(key, n_train=249)
++    assert cfg["iters"] == 249 and cfg["grad_accumulation_steps"] == 4 and cfg["batch_size"] == 1
++    assert cfg["lr_schedule"]["arguments"] == [2e-4, 0.0, 63]           # one value per weight update
++    assert cfg["lora_parameters"]["rank"] == 8 and cfg["lora_parameters"]["scale"] == 2.0
++    assert cfg["lora_parameters"]["dropout"] == 0.05 and cfg["mask_prompt"] and cfg["num_layers"] == -1
++    assert cfg["optimizer_config"]["adamw"] == {"weight_decay": 0.0, "bias_correction": True}
++
++
++def test_reason_first_moves_answer_line_last():
++    text = "**Correct Answer:** B (0.25)\n\n**Step-by-Step Explanation:**\nP = 1/4 = 0.25."
++    out = t.reason_first(text)
++    assert out == "**Step-by-Step Explanation:**\nP = 1/4 = 0.25.\n\n**Correct Answer:** B (0.25)"
++    assert t.predicted_letter(out) == "B"
++    assert t.reason_first("A free-text answer.") == "A free-text answer."
++
++
++def test_prepare_reason_first_keeps_every_example(tmp_path):
++    counts = t.prepare(tmp_path, layout="reason-first")
++    rows = t.load_jsonl(tmp_path / "train.jsonl")
++    assert counts["train"] == len(t.load_jsonl(t.TRAIN_FILE))
++    mcq = [r["messages"][-1]["content"] for r in rows if "**Correct Answer:**" in r["messages"][-1]["content"]]
++    assert mcq and all(not t.startswith("**Correct Answer:**") for t in mcq)
++    assert all(t.rstrip().splitlines()[-1].startswith("**Correct Answer:**") for t in mcq)
+-- 
+2.47.3
+

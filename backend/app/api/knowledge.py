@@ -12,7 +12,6 @@ router = APIRouter(prefix="/knowledge", tags=["Knowledge"])
 
 course_retriever = CourseRetriever(collection_name=LECTURE_COLLECTION)
 ref_retriever = CourseRetriever(collection_name=REFERENCE_COLLECTION)
-eval_retriever = CourseRetriever(collection_name=EVAL_COLLECTION)
 
 
 class SearchRequest(BaseModel):
@@ -26,25 +25,24 @@ class SearchRequest(BaseModel):
 @router.get("/stats")
 async def get_stats():
     try:
-        lecture_count = course_retriever.collection.count()
-        ref_count = ref_retriever.collection.count()
-        eval_count = eval_retriever.collection.count()
-        total_count = lecture_count + ref_count + eval_count
-
+        st = course_retriever.stats()
+        c = st["collections"]
         return {
-            "total_chunks": total_count,
-            "lecture_chunks": lecture_count,
-            "reference_chunks": ref_count,
-            "eval_chunks": eval_count,
-            "collections": {
-                "nlp_course_kb": lecture_count,
-                "reference_kb": ref_count,
-                "instructor_eval_kb": eval_count
-            },
-            "embed_model": settings.EMBED_MODEL,
-            "vector_dimension": 2560,
-            "metric": "calibrated_cosine_similarity"
+            "total_chunks": st["total_chunks"],
+            "lecture_chunks": c.get(LECTURE_COLLECTION, 0),
+            "reference_chunks": c.get(REFERENCE_COLLECTION, 0),
+            "eval_chunks": c.get(EVAL_COLLECTION, 0),
+            "collections": c,
+            "embed_model": st["embed_model"] or settings.EMBED_MODEL,
+            "embed_backend": st["embed_backend"],
+            "vector_dimension": st["vector_dimension"],
+            "metric": "cosine",
+            "retrieval": st["retrieval"],
+            "min_similarity": st["min_similarity"],
+            "built_at": st["built_at"],
         }
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -59,6 +57,8 @@ async def search_knowledge_base(req: SearchRequest):
                 chapter=req.chapter_filter,
                 category=req.category_filter
             )
+        elif req.collection in ("instructor_eval_kb", EVAL_COLLECTION):
+            raise HTTPException(status_code=403, detail="instructor_eval_kb is not searchable from the student API")
         elif req.collection == "hierarchical":
             h_res = course_retriever.retrieve_hierarchical(
                 query=req.query,
@@ -80,5 +80,7 @@ async def search_knowledge_base(req: SearchRequest):
             "results_count": len(results),
             "results": results
         }
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

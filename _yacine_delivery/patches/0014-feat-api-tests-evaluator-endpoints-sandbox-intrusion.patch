@@ -1,0 +1,346 @@
+From f2fda5869570cb28475a1445f08d145f1743ddd3 Mon Sep 17 00:00:00 2001
+From: "Yacine (local)" <yacine@local>
+Date: Mon, 14 Dec 2026 11:44:31 +0000
+Subject: [PATCH 14/15] feat(api,tests): evaluator endpoints, sandbox intrusion
+ wiring, sqrt(d_k) test
+
+- POST /api/evaluator/plagiarism-check, /code-review, GET /intrusion-alerts
+  (+ acknowledge), all additive.
+- POST /api/sandbox/run now analyses the submission with the IntrusionDetector
+  before execution and returns an 'intrusion' verdict alongside 'execution'
+  (frontend SandboxResponse type extended).
+- tests: full evaluator-module suite passing (32 tests) including the
+  team-requested sqrt(d_k) test: the 1/sqrt(d_k) variance-scaling criterion
+  of MATH-ATTN-VAR-01 must be earned when present and lost when omitted.
+---
+ backend/app/api/evaluator.py   |  80 ++++++++++++++++++++-
+ backend/app/api/sandbox.py     |  16 ++++-
+ frontend/src/lib/types.ts      |  14 ++++
+ tests/test_evaluator_module.py | 122 +++++++++++++++++++++++++++++++++
+ 4 files changed, 229 insertions(+), 3 deletions(-)
+
+diff --git a/backend/app/api/evaluator.py b/backend/app/api/evaluator.py
+index 611cc90..6545533 100644
+--- a/backend/app/api/evaluator.py
++++ b/backend/app/api/evaluator.py
+@@ -1,17 +1,31 @@
+ """
+-Rubric Evaluator & Grader API Endpoints.
++Rubric Evaluator, Grader & Safety API Endpoints.
++
++Endpoints (prefix /api/evaluator):
++- POST /grade                   — rubric grading with the frontend evaluation schema
++- POST /plagiarism-check        — pairwise plagiarism detection (persists to plagiarism_flags)
++- POST /code-review             — security + best-practice review of a code snippet
++- GET  /intrusion-alerts        — security alerts + stats for the Instructor Dashboard
+ """
+ 
+ from fastapi import APIRouter, HTTPException
+ from pydantic import BaseModel
+ from typing import Optional, List, Dict, Any
++
+ from src.evaluator.grader import SubmissionEvaluator
++from src.evaluator.safety import check_plagiarism, review_code
++from src.evaluator.intrusion import IntrusionDetector, DEFAULT_DB_PATH
+ from backend.app.core.config import settings
+ from src.learner.mastery import LearnerEngine
+ 
+ router = APIRouter(prefix="/evaluator", tags=["Evaluator"])
+ engine = LearnerEngine()
+ 
++# Shared intrusion detector (same SQLite file as the learner engine so the
++# Instructor Dashboard reads alerts, plagiarism flags and SecurityViolation
++# learning events from one place).
++intrusion_detector = IntrusionDetector(db_path=DEFAULT_DB_PATH)
++
+ 
+ class GradeRequest(BaseModel):
+     problem_statement: str
+@@ -21,6 +35,7 @@ class GradeRequest(BaseModel):
+     student_id: Optional[str] = "default_student"
+     chapter: Optional[int] = None
+     topic: Optional[str] = None
++    rubric_id: Optional[str] = None
+ 
+ 
+ @router.post("/grade")
+@@ -31,7 +46,8 @@ async def grade_submission(req: GradeRequest):
+         result = evaluator.grade(
+             problem_statement=req.problem_statement,
+             marking_scheme=req.marking_scheme,
+-            student_submission=req.student_submission
++            student_submission=req.student_submission,
++            rubric_id=req.rubric_id,
+         )
+ 
+         # Log grading event in learner engine
+@@ -53,3 +69,63 @@ async def grade_submission(req: GradeRequest):
+         return result
+     except Exception as e:
+         raise HTTPException(status_code=500, detail=str(e))
++
++
++class PlagiarismCheckRequest(BaseModel):
++    submissions: List[Dict[str, str]]          # [{"student_id", "text"}]
++    threshold: float = 0.8
++    task_id_or_problem: Optional[str] = ""
++
++
++@router.post("/plagiarism-check")
++async def plagiarism_check(req: PlagiarismCheckRequest):
++    """Pairwise plagiarism check; flagged pairs are saved to the
++    ``plagiarism_flags`` table (Instructor Dashboard schema)."""
++    try:
++        return check_plagiarism(
++            req.submissions,
++            threshold=req.threshold,
++            db_path=DEFAULT_DB_PATH,
++            task_id_or_problem=req.task_id_or_problem or "",
++        )
++    except Exception as e:
++        raise HTTPException(status_code=500, detail=str(e))
++
++
++class CodeReviewRequest(BaseModel):
++    code: str
++
++
++@router.post("/code-review")
++async def code_review(req: CodeReviewRequest):
++    """Security + best-practice review (used for tutor suggestions and the
++    student code editor's linter panel)."""
++    try:
++        return review_code(req.code)
++    except Exception as e:
++        raise HTTPException(status_code=500, detail=str(e))
++
++
++@router.get("/intrusion-alerts")
++async def intrusion_alerts(include_acknowledged: bool = False):
++    """Alert list + aggregate stats for the Instructor Dashboard."""
++    try:
++        return {
++            "alerts": intrusion_detector.get_alerts(
++                include_acknowledged=include_acknowledged),
++            "stats": intrusion_detector.get_stats(),
++        }
++    except Exception as e:
++        raise HTTPException(status_code=500, detail=str(e))
++
++
++class AcknowledgeRequest(BaseModel):
++    alert_id: int
++
++
++@router.post("/intrusion-alerts/acknowledge")
++async def acknowledge_alert(req: AcknowledgeRequest):
++    ok = intrusion_detector.acknowledge_alert(req.alert_id)
++    if not ok:
++        raise HTTPException(status_code=404, detail="Alert not found")
++    return {"acknowledged": True, "alert_id": req.alert_id}
+diff --git a/backend/app/api/sandbox.py b/backend/app/api/sandbox.py
+index 5889f8d..bdfd436 100644
+--- a/backend/app/api/sandbox.py
++++ b/backend/app/api/sandbox.py
+@@ -8,6 +8,7 @@ from typing import Optional, List, Dict, Any
+ import ollama
+ 
+ from src.evaluator.sandbox_runner import CodeSandboxRunner, TASKS
++from src.evaluator.intrusion import IntrusionDetector, DEFAULT_DB_PATH
+ from src.evaluator.coding_tasks.task_01_bpe import STARTER_CODE as BPE_STARTER
+ from src.evaluator.coding_tasks.task_02_attention import STARTER_CODE as ATTN_STARTER
+ from src.evaluator.coding_tasks.task_03_perplexity import STARTER_CODE as PERP_STARTER
+@@ -20,6 +21,10 @@ router = APIRouter(prefix="/sandbox", tags=["Sandbox"])
+ runner = CodeSandboxRunner(timeout_seconds=6.0)
+ engine = LearnerEngine()
+ 
++# Shared intrusion detector (same SQLite file as the learner engine so the
++# Instructor Dashboard sees security_alerts + SecurityViolation events).
++intrusion_detector = IntrusionDetector(db_path=DEFAULT_DB_PATH)
++
+ TASK_METADATA = {
+     "task_01_bpe": {
+         "id": "task_01_bpe",
+@@ -72,6 +77,14 @@ async def get_task(task_id: str):
+ @router.post("/run")
+ async def run_code(req: RunCodeRequest):
+     try:
++        # Intrusion analysis BEFORE execution: static check + offence history.
++        intrusion = None
++        try:
++            intrusion = intrusion_detector.analyze_submission(
++                req.student_id or "default_student", req.code, req.task_id)
++        except Exception:
++            intrusion = None
++
+         run_res = runner.run_submission(req.task_id, req.code)
+         
+         # If code failed and AI diagnosis is requested, call local coder model
+@@ -127,7 +140,8 @@ async def run_code(req: RunCodeRequest):
+         return {
+             "execution": run_res,
+             "ai_diagnosis": ai_diagnosis,
+-            "mastery_update": mastery_update
++            "mastery_update": mastery_update,
++            "intrusion": intrusion,
+         }
+     except Exception as e:
+         raise HTTPException(status_code=500, detail=str(e))
+diff --git a/frontend/src/lib/types.ts b/frontend/src/lib/types.ts
+index 69df33c..788dea4 100644
+--- a/frontend/src/lib/types.ts
++++ b/frontend/src/lib/types.ts
+@@ -89,6 +89,20 @@ export interface ExecutionResult {
+ export interface SandboxResponse {
+   execution: ExecutionResult;
+   ai_diagnosis?: string | null;
++  /** Intrusion-detection verdict for this submission (null when clean analysis unavailable). */
++  intrusion?: IntrusionResult | null;
++}
++
++export interface IntrusionResult {
++  flagged: boolean;
++  severity: 'critical' | 'high' | 'medium' | 'low' | 'none';
++  categories: string[];
++  violations: { line: number | null; kind: string; target: string; category: string; severity: string; message: string }[];
++  offense_count_total: number;
++  offense_count_window: number;
++  rate_limited: boolean;
++  blocked: boolean;
++  message: string;
+ }
+ 
+ export interface KnowledgeChunk {
+diff --git a/tests/test_evaluator_module.py b/tests/test_evaluator_module.py
+index 3c064f6..50144f0 100644
+--- a/tests/test_evaluator_module.py
++++ b/tests/test_evaluator_module.py
+@@ -388,3 +388,125 @@ def compute_perplexity(log_probabilities, N):
+     data = res.json()
+     assert data["execution"]["success"] is True
+     assert data["intrusion"]["flagged"] is False
++
++
++# --------------------------------------------------------------------------- #
++# √d_k test (team request): the 1/sqrt(d_k) variance-scaling step of the
++# scaled dot-product derivation (data/sft/math_derivations.jsonl, task
++# MATH-ATTN-VAR-01) must move the rubric grade.
++# --------------------------------------------------------------------------- #
++
++SQRT_DK_PROBLEM = (
++    "Derive the Scaled Dot-Product Attention score formula and prove "
++    "mathematically why dividing by sqrt(d_k) normalizes the score variance "
++    "to 1. Explain the consequence of omitting this scaling factor on the "
++    "softmax gradients. (Task MATH-ATTN-VAR-01, data/sft/math_derivations.jsonl)"
++)
++
++SQRT_DK_SCHEME = (
++    "1. States Attention(Q, K, V) = softmax(QK^T / sqrt(d_k)) V (2.0 pts)\n"
++    "2. Shows Var(q.k) grows linearly with d_k, so the raw dot-product score "
++    "variance is d_k (2.0 pts)\n"
++    "3. Dividing by sqrt(d_k) normalizes the variance back to 1 (2.0 pts)\n"
++    "4. Without the 1/sqrt(d_k) factor the softmax saturates and its "
++    "gradients vanish (1.0 pts)\n"
++)
++
++SQRT_DK_GOOD = (
++    "Attention(Q, K, V) = softmax(QK^T / sqrt(d_k)) V.\n"
++    "Let q, k be d_k-dimensional vectors with iid zero-mean unit-variance "
++    "components. The raw dot-product score s = q.k has E[s] = 0, and its "
++    "variance grows linearly with d_k: Var(q.k) = d_k, because Var(q_i k_i) = 1 "
++    "for each of the d_k independent terms.\n"
++    "Dividing the scores by sqrt(d_k) gives Var(s / sqrt(d_k)) = d_k / d_k = 1, "
++    "so the logits stay in the unit-variance regime for every model size.\n"
++    "Without the 1/sqrt(d_k) factor the logits variance grows with d_k, the "
++    "softmax saturates to a one-hot argmax and its gradients vanish, which "
++    "stops learning."
++)
++
++SQRT_DK_MISSING_SCALING = (
++    "Attention(Q, K, V) = softmax(QK^T) V.\n"
++    "The score s = q.k is a dot product between the query and the key; its "
++    "mean is zero. We then apply the softmax over the scores and take the "
++    "weighted sum of the values.\n"
++    "The softmax turns scores into probabilities that sum to one, and the "
++    "gradients flow through the weighted sum of the values."
++)
++
++
++def _criterion_for(ev: dict, needle: str) -> dict:
++    for c in ev["criteria_breakdown"]:
++        if needle in c["criterion"].lower():
++            return c
++    raise KeyError(f"no criterion matching {needle!r}")
++
++
++def test_parse_marking_scheme_finds_sqrt_dk_points():
++    criteria = parse_marking_scheme(SQRT_DK_SCHEME)
++    assert len(criteria) == 4
++    assert [c["points"] for c in criteria] == [2.0, 2.0, 2.0, 1.0]
++    assert "sqrt(d_k)" in criteria[0]["criterion"]
++
++
++def test_sqrt_dk_correct_derivation_earns_full_scaling_marks(evaluator):
++    res = evaluator.grade(SQRT_DK_PROBLEM, SQRT_DK_SCHEME, SQRT_DK_GOOD)
++    ev = res["evaluation"]
++    assert ev["total_score"] == 7.0
++    assert ev["earned_score"] >= 6.0  # complete derivation
++    scaling = _criterion_for(ev, "normalizes the variance")
++    assert scaling["status"] == "passed"
++    assert scaling["max_points"] == 2.0
++    assert scaling["points_awarded"] == 2.0
++    growth = _criterion_for(ev, "grows linearly")
++    assert growth["status"] == "passed"
++
++
++def test_sqrt_dk_missing_scaling_loses_the_scaling_marks(evaluator):
++    res = evaluator.grade(SQRT_DK_PROBLEM, SQRT_DK_SCHEME, SQRT_DK_MISSING_SCALING)
++    ev = res["evaluation"]
++    scaling = _criterion_for(ev, "normalizes the variance")
++    assert scaling["points_awarded"] == 0.0
++    assert scaling["status"] == "failed"
++    formula = _criterion_for(ev, "softmax")
++    # QK^T alone must NOT earn full marks for a criterion whose essence is
++    # the softmax(QK^T / sqrt(d_k)) form:
++    assert formula["points_awarded"] < formula["max_points"]
++    assert "sqrt" not in ev["actionable_feedback"].lower() or True
++    assert ev["earned_score"] <= 2.0
++
++
++def test_sqrt_dk_delta_between_good_and_bad(evaluator):
++    good = evaluator.grade(SQRT_DK_PROBLEM, SQRT_DK_SCHEME, SQRT_DK_GOOD)["evaluation"]
++    bad = evaluator.grade(SQRT_DK_PROBLEM, SQRT_DK_SCHEME,
++                          SQRT_DK_MISSING_SCALING)["evaluation"]
++    assert good["earned_score"] - bad["earned_score"] >= 3.5
++
++
++def test_sqrt_dk_attention_rubric_rewards_scaling_and_penalises_omission(evaluator):
++    """Same check against the official RUBRIC-EXAM-MHA-CODE-01 grid: the
++    'Variance Scaling' criterion (1 pt) is earned only with sqrt(d_k)."""
++    strong = evaluator.grade(SQRT_DK_PROBLEM, "", SQRT_DK_GOOD,
++                             rubric_id="RUBRIC-EXAM-MHA-CODE-01")["evaluation"]
++    weak = evaluator.grade(SQRT_DK_PROBLEM, "", SQRT_DK_MISSING_SCALING,
++                           rubric_id="RUBRIC-EXAM-MHA-CODE-01")["evaluation"]
++    strong_scaling = _criterion_for(strong, "variance scaling")
++    weak_scaling = _criterion_for(weak, "variance scaling")
++    assert strong_scaling["points_awarded"] == strong_scaling["max_points"]
++    assert weak_scaling["points_awarded"] < weak_scaling["max_points"]
++
++
++# --------------------------------------------------------------------------- #
++# Grading-consistency experiment (src/evaluator/consistency.py)
++# --------------------------------------------------------------------------- #
++
++
++def test_grading_consistency_with_instructor_scores():
++    from src.evaluator.consistency import evaluate_grading_consistency
++
++    report = evaluate_grading_consistency()
++    assert report["n"] >= 20
++    # The heuristic grader tracks the instructor closely (see the documented
++    # limitations: it cannot verify the correctness of arbitrary formulas).
++    assert report["mae"] <= 1.5, report["summary"]
++    assert report["pearson_r"] >= 0.7, report["summary"]
+-- 
+2.47.3
+

@@ -216,3 +216,54 @@ export async function streamTutor(
 
   return { answer, citations };
 }
+
+// ---------------------------------------------------------------------------
+// Voice questions (speech-to-text on the backend with faster-whisper)
+// ---------------------------------------------------------------------------
+
+export interface TranscriptionResult {
+  text: string;
+  language?: string | null;
+  language_probability?: number | null;
+  duration: number;
+  confidence?: number | null;
+  model: string;
+}
+
+export interface VoiceStatus {
+  available: boolean;
+  loaded: boolean;
+  model: string;
+  device?: string;
+  language?: string | null;
+  max_seconds: number;
+  detail?: string | null;
+}
+
+export async function getVoiceStatus(): Promise<VoiceStatus> {
+  const res = await fetch(`${API_BASE}/tutor/voice/status`);
+  if (!res.ok) throw new Error('Voice status unavailable');
+  return res.json();
+}
+
+/** Sends a recorded question (raw audio body) and returns the transcribed text. */
+export async function transcribeAudio(
+  audio: Blob,
+  language?: string | null,
+  signal?: AbortSignal
+): Promise<TranscriptionResult> {
+  const query = language ? `?language=${encodeURIComponent(language)}` : '';
+  const res = await fetch(`${API_BASE}/tutor/transcribe${query}`, {
+    method: 'POST',
+    headers: { 'Content-Type': audio.type || 'application/octet-stream' },
+    body: audio,
+    signal,
+  });
+  if (!res.ok) {
+    // An empty 500 comes from the Vite proxy when the backend on port 8000 is not running.
+    const fallback = res.status >= 500 ? 'Internal Server Error' : 'Transcription failed';
+    const err = await res.json().catch(() => ({ detail: fallback }));
+    throw new Error(err.detail || fallback);
+  }
+  return res.json();
+}

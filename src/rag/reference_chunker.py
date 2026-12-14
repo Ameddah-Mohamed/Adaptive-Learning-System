@@ -1,21 +1,25 @@
 """
-Reference Chunker Module (Teammate 1 Task).
+Reference chunker (kept for backward compatibility; the logic lives in src/rag/chunking.py).
 
-TODO for Teammate 1:
-1. Parse textbook chapters in data/processed/markdown/textbook/ and papers in data/processed/markdown/papers/.
-2. Split into semantic paragraphs (e.g. 500-1000 characters with 100 character overlap).
-3. Export chunks to data/processed/chunks/reference_chunks.json.
+Section-aware textbook chunks (chapter, section, page) and paper chunks (section, page).
+    python -m src.rag.reference_chunker  → data/processed/chunks/reference_chunks.json
 """
 
-from typing import List, Dict, Any
+import json
+from typing import Any, Dict, List
+
+from src.rag.chunking import build_all_chunks
+from src.rag.config import REFERENCE_COLLECTION, get_config
 
 
 def chunk_reference_materials() -> List[Dict[str, Any]]:
-    """
-    TODO (Teammate 1): Implement textbook and paper reference chunking.
-    """
-    print("[Teammate 1 Task] Implement reference chunking in src/rag/reference_chunker.py")
-    return []
+    cfg = get_config()
+    chunks = [c.to_dict() for c in build_all_chunks(cfg, verbose=False) if c.collection == REFERENCE_COLLECTION]
+    cfg.chunks_dir.mkdir(parents=True, exist_ok=True)
+    out = cfg.chunks_dir / "reference_chunks.json"
+    out.write_text(json.dumps(chunks, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"{len(chunks)} reference chunks → {out}")
+    return chunks
 
 
 if __name__ == "__main__":

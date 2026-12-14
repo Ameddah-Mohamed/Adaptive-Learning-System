@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     # Models
     DEFAULT_LLM: str = "qwen3.5:latest"
     CODER_LLM: str = "qwen3.5:latest"
-    EMBED_MODEL: str = "qwen3-embedding:4b"
+    EMBED_MODEL: str = "qwen3-embedding:4b"   # RAG settings themselves live in src/rag/config.py (env: RAG_*)
     
     # Paths
     PROJECT_ROOT: Path = PROJECT_ROOT

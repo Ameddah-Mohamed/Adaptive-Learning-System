@@ -1,0 +1,1054 @@
+From 12f65cf54cdffcf822082780d8403b110121bf1e Mon Sep 17 00:00:00 2001
+From: many <amani.haichour@ensia.edu.dz>
+Date: Sat, 12 Dec 2026 19:37:52 +0100
+Subject: [PATCH 10/15] feat(pilot): matched pre/post/follow-up quiz forms,
+ practice holdout and analysis
+
+- src/pilot/build_forms.py: forms A, B, C ask the same 8 skills (2 per chapter)
+  with number-swapped variants; counterbalanced order; Google Forms Apps Script,
+  paper versions, answer key and participant plan. Items rejected after review
+  (flawed BPE items, uneven variants) are listed with reasons.
+- QuizGenerator: QUIZ_HOLDOUT_FILE keeps the form items out of practice quizzes.
+- src/pilot/analyze.py: reads Google Forms CSV exports or a paper sheet; gain,
+  normalized gain, exact paired sign-flip test, retention, per-chapter and
+  per-form checks, feedback summary.
+- docs/PILOT_STUDY.md: protocol, checklist, session script, timeline.
+---
+ docs/PILOT_STUDY.md          | 118 +++++++++++
+ src/models/quiz_generator.py |  16 +-
+ src/pilot/__init__.py        |   1 +
+ src/pilot/analyze.py         | 376 +++++++++++++++++++++++++++++++++++
+ src/pilot/build_forms.py     | 299 ++++++++++++++++++++++++++++
+ tests/test_pilot.py          | 150 ++++++++++++++
+ 6 files changed, 958 insertions(+), 2 deletions(-)
+ create mode 100644 docs/PILOT_STUDY.md
+ create mode 100644 src/pilot/__init__.py
+ create mode 100644 src/pilot/analyze.py
+ create mode 100644 src/pilot/build_forms.py
+ create mode 100644 tests/test_pilot.py
+
+diff --git a/docs/PILOT_STUDY.md b/docs/PILOT_STUDY.md
+new file mode 100644
+index 0000000..33e28be
+--- /dev/null
++++ b/docs/PILOT_STUDY.md
+@@ -0,0 +1,118 @@
++# Pilot study: protocol and materials
++
++Owner: Amani. Due Dec 20, 2026.
++
++Team plan: *"Pilot trial with 5–10 classmates: quiz before and after using the app, plus a short
++feedback form on explanation helpfulness"*. The plan's evaluation line also lists a retention pilot,
++which is covered by an optional follow-up quiz a few days later.
++
++## Questions
++
++1. Do students score higher on a quiz after a short session with the app than before it? (learning gain)
++2. Do they keep it a few days later? (retention, optional)
++3. Do they find the explanations and the tutor helpful? (feedback form)
++
++## Design
++
++| | |
++|---|---|
++| Participants | 5–10 classmates, each with an anonymous code P01, P02, … (no names in any file) |
++| Chapters | 2 Edit distance & Zipf, 3 Language modeling, 6 Vector semantics, 9 Transformer |
++| Quiz | 8 multiple-choice questions, 2 per chapter, plus "I don't know"; about 10 minutes, calculator allowed |
++| Forms | A, B and C ask **the same 8 skills in the same order with different numbers** (number-swapped variants from the verified bank) |
++| Order | Odd codes: A before, B after. Even codes: B before, A after. Everyone: C at the follow-up. This cancels out any difference in difficulty between A and B. |
++| Practice | The app's practice quizzes never serve the 24 form questions (holdout), but serve other variants of the same skills |
++| Feedback | 6 statements rated 1–5, which parts were used, 3 open questions |
++
++Every form question was read by hand and its answer recomputed. Items left out, with reasons,
++are listed in `SKIP` in `src/pilot/build_forms.py`:
++
++- all BPE items: the "corpus" treats whole words as symbols, so it doesn't test BPE
++- positional-encoding variants where 2i = 0, which reduce to sin(pos)
++- the PPMI variant whose answer is 0
++- edit-distance variants with substitution cost 1 (the course uses 2)
++- the intention/execution example, which is on the slides
++
++Correct options in the bank often carried a note such as "(4.20M)" that wrong options lacked. The
++forms drop these notes.
++
++## Materials (data/pilot/, built by `python -m src.pilot.build_forms`)
++
++| File | Use |
++|---|---|
++| `google_forms.gs` | Paste into script.google.com and run `createPilotForms`: creates quiz forms A, B, C (self-grading) and the feedback form, and logs their links |
++| `participants.csv` | Who takes which form when |
++| `form_A.md`, `form_B.md`, `form_C.md`, `feedback_form.md` | Paper versions, if a session runs offline |
++| `answer_key.md` | Answers, item ids and explanations; **do not share** |
++| `holdout_ids.json` | The 24 form items, kept out of the app's practice |
++| `forms.json` | Everything above in one file; the analysis reads it |
++
++Rebuilding with the same seed and the same bank gives the same forms. Don't rebuild once the
++first participant has started.
++
++**Keep `data/pilot/` out of git until the follow-up quizzes are done.** The repo is public and
++participants are classmates. The folder is listed in this clone's `.git/info/exclude`. Back it up
++(for example to your Drive) and commit it with `git add -f data/pilot` after the pilot.
++
++## Before the first session
++
++- [ ] Fix or hide the BPE items in `data/sft/exercise_bank.jsonl`: chapter 2's practice topic in the app is "Byte-Pair Encoding (BPE) & Edit Distance", so participants would practise on them.
++- [ ] Ask Mohamed whether the quiz page can send answers to `/quiz/submit` with a student id. Without it, mastery does not update, so the app adapts only within one page visit.
++- [ ] Run the Apps Script and take each form once yourself as a test participant (then delete that response).
++- [ ] Start the app with the holdout and check that a practice quiz on chapter 9 works:
++      `QUIZ_HOLDOUT_FILE="$PWD/data/pilot/holdout_ids.json" ./run.sh`
++- [ ] Recruit 5–10 classmates; give each a code from `participants.csv` in order. Keep the
++      code-to-name list on paper or offline, never in the repo.
++
++## Session script (about 45 minutes per participant or small group)
++
++1. **Intro (3 min).** Say: "We are testing our NLP course app, not you. It's anonymous, voluntary,
++   and doesn't affect any grade. You can stop at any time." Hand out the code.
++2. **Quiz before (10 min).** The form from `pre_form` in participants.csv. No notes, app or AI
++   tools; a calculator is fine. Ask them to choose "I don't know" rather than guess.
++3. **Use the app (20–25 min).** Ask them to study the four chapters (Edit distance, Language
++   modeling, Vector semantics, Transformer) using the tutor chat and practice quizzes, as they
++   would before an exam. Don't help with content. Note roughly how long they spent and which parts
++   they used.
++4. **Quiz after (10 min).** The form from `post_form`, same rules.
++5. **Feedback form (5 min).**
++6. **Optional follow-up, 3–4 days later (10 min).** Form C, sent as a link. No studying beforehand.
++
++## Analysis
++
++Download each Google Form's responses as CSV (Responses → Link to Sheets → File → Download →
++CSV), put them in one folder outside the repo, and run:
++
++```bash
++python -m src.pilot.analyze ~/pilot_responses/*.csv      # writes reports/pilot_results.md and .json
++```
++
++Paper sessions: type the ticked letters into a sheet with the columns `code, form, confidence,
++Q1 … Q8` (blank, E or ? = "I don't know") and pass it in the same way.
++
++The report gives:
++- each participant's before / after / follow-up score and gain
++- the class mean change, normalized gain ⟨g⟩ and effect size d_z, with an exact paired sign-flip test
++- the share correct per chapter
++- the mean per form, to check A and B are equally hard
++- the "I don't know" rate and the self-rated confidence
++- the feedback ratings, with the open answers listed
++- any responses it skipped, and why
++
++## Limitations to state in the report
++
++- No control group: some gain comes from taking a similar quiz twice. Number-swapped forms and
++  counterbalancing reduce this but don't remove it.
++- 5–10 participants show direction and rough size, not proof.
++- One 20–25 minute session; classmates who know the course already may score near the top.
++- The forms test calculation skills from four chapters. They don't cover conceptual questions or
++  the tutor's open-ended answers; the feedback form covers those.
++
++## Timeline
++
++| Date | Step |
++|---|---|
++| Dec 13 | Checklist above; recruit at the Sunday check-in |
++| Dec 14–16 | Sessions |
++| Dec 17–19 | Follow-up quizzes (3–4 days after each session) |
++| Dec 19–20 | Run the analysis; write the pilot section of the final report |
+diff --git a/src/models/quiz_generator.py b/src/models/quiz_generator.py
+index e37a3a4..a4cdab1 100644
+--- a/src/models/quiz_generator.py
++++ b/src/models/quiz_generator.py
+@@ -141,6 +141,15 @@ def _rubric_exercises(path: str) -> tuple:
+     return tuple(out)
+ 
+ 
++@lru_cache(maxsize=4)
++def _holdout(path: str) -> frozenset:
++    if not path:
++        return frozenset()
++    ids = json.loads(Path(path).read_text(encoding="utf-8"))     # a missing file is an error, not silence
++    logger.info("Holding out %d exercise ids listed in %s", len(ids), path)
++    return frozenset(ids)
++
++
+ # Process-wide memory of what each student has seen (the backend builds a new
+ # QuizGenerator per request, so this cannot live on the instance).
+ _RECENT: Dict[str, Deque[str]] = defaultdict(lambda: deque(maxlen=RECENT_PER_STUDENT))
+@@ -162,7 +171,8 @@ class QuizGenerator:
+ 
+     def __init__(self, model_name: str = "qwen3.5:latest", use_llm: Optional[bool] = None,
+                  bank_path: Path = EXERCISE_BANK_PATH, rubrics_path: Path = RUBRICS_PATH,
+-                 seed: Optional[int] = None, ollama_host: Optional[str] = None):
++                 seed: Optional[int] = None, ollama_host: Optional[str] = None,
++                 holdout_path: Optional[Path] = None):
+         self.model_name = model_name
+         self.use_llm = (os.environ.get("QUIZ_USE_LLM", "1") != "0") if use_llm is None else use_llm
+         self.bank = list(_bank(str(bank_path)))
+@@ -170,6 +180,8 @@ class QuizGenerator:
+         self.rng = random.Random(seed)
+         self._host = ollama_host or os.environ.get("OLLAMA_HOST")
+         self._llm = None
++        # Item ids never served (e.g. the pilot study's quiz forms): QUIZ_HOLDOUT_FILE is a JSON list.
++        self.holdout = _holdout(str(holdout_path or os.environ.get("QUIZ_HOLDOUT_FILE") or ""))
+ 
+     # -------------------------------------------------------------- public API
+     def generate_exercise(self, topic: Optional[str] = None, difficulty: str = "intermediate",
+@@ -179,7 +191,7 @@ class QuizGenerator:
+         difficulty = difficulty if difficulty in LEVELS else "intermediate"
+         question_type = question_type if question_type in FORMATS else "mcq"
+         ch = resolve_chapter(topic or "", chapter)
+-        exclude = set(exclude_ids or [])
++        exclude = set(exclude_ids or []) | self.holdout
+         seen = self._seen(student_id)
+ 
+         if question_type in ("derivation", "coding"):
+diff --git a/src/pilot/__init__.py b/src/pilot/__init__.py
+new file mode 100644
+index 0000000..9b56e24
+--- /dev/null
++++ b/src/pilot/__init__.py
+@@ -0,0 +1 @@
++"""Pilot study with classmates: matched quiz forms before/after using the app, and the analysis."""
+diff --git a/src/pilot/analyze.py b/src/pilot/analyze.py
+new file mode 100644
+index 0000000..3ec7af5
+--- /dev/null
++++ b/src/pilot/analyze.py
+@@ -0,0 +1,376 @@
++"""Score the pilot study: learning gain from the quiz before to the quiz after using the app,
++retention at the follow-up quiz, and the feedback form.
++
++Inputs (all CSV, any number of files, recognised by their columns):
++    * a Google Forms export of quiz form A, B or C (Responses > Link to Sheets > File > Download > CSV);
++      the form is recognised from its question titles;
++    * the Google Forms export of the feedback form;
++    * a paper-scoring sheet with columns  code, form, confidence, Q1 ... Q8  holding the letter
++      ticked (A-D; blank, E or ? for "I don't know").
++The phase (before / after / follow-up) comes from data/pilot/participants.csv: P01 took form A
++before the app, so a P01 answer on form A is P01's pre-test.
++
++Usage:
++    python -m src.pilot.analyze responses/*.csv              # writes reports/pilot_results.{md,json}
++"""
++
++from __future__ import annotations
++
++import argparse
++import csv
++import itertools
++import json
++import random
++import re
++import statistics
++import sys
++from collections import Counter, defaultdict
++from pathlib import Path
++from typing import Any, Dict, List, Optional, Sequence, Tuple
++
++from src.pilot.build_forms import (CODE_TITLE, CONFIDENCE_TITLE, DONT_KNOW, FEEDBACK_LIKERT, FEEDBACK_OPEN,
++                                   FEEDBACK_PARTS, FEEDBACK_PARTS_TITLE, OUT_DIR as PILOT_DIR, ROOT)
++
++REPORT_DIR = ROOT / "reports"
++PHASES = ("pre", "post", "followup")
++PHASE_NAMES = {"pre": "before the app", "post": "after the app", "followup": "follow-up"}
++EXACT_LIMIT = 20                    # sign-flip test enumerates all 2^n sign patterns up to this n
++
++
++def _norm(text: Any) -> str:
++    return " ".join(str(text or "").split()).casefold()
++
++
++def normalize_code(raw: str) -> Optional[str]:
++    m = re.fullmatch(r"\s*p\s*0*(\d{1,3})\s*", str(raw or ""), re.I)
++    return f"P{int(m.group(1)):02d}" if m else None
++
++
++def _number(raw: Any) -> Optional[float]:
++    try:
++        return float(str(raw).strip())
++    except ValueError:
++        return None
++
++
++# ------------------------------------------------------------------ loading
++
++def load_forms(path: Path = PILOT_DIR / "forms.json") -> Dict[str, List[Dict[str, Any]]]:
++    return json.loads(path.read_text(encoding="utf-8"))["forms"]
++
++
++def load_participants(path: Path = PILOT_DIR / "participants.csv") -> Dict[str, Dict[str, str]]:
++    with path.open(newline="", encoding="utf-8") as fh:
++        return {row["code"]: row for row in csv.DictReader(fh)}
++
++
++def phase_of(plan: Dict[str, Dict[str, str]], code: str, form: str) -> Optional[str]:
++    row = plan.get(code)
++    if not row:
++        return None
++    for phase in PHASES:
++        if row.get(f"{phase}_form") == form:
++            return phase
++    return None
++
++
++def _read_csv(path: Path) -> Tuple[List[str], List[Dict[str, str]]]:
++    with path.open(newline="", encoding="utf-8-sig") as fh:
++        reader = csv.DictReader(fh)
++        return list(reader.fieldnames or []), list(reader)
++
++
++def _find_column(header: Sequence[str], title: str) -> Optional[str]:
++    want = _norm(title)
++    return next((h for h in header if _norm(h) == want), None)
++
++
++def detect_form(header: Sequence[str], forms: Dict[str, List[Dict[str, Any]]]) -> Optional[str]:
++    """The quiz form whose question titles appear in the header (most matches, at least half)."""
++    cols = {_norm(h) for h in header}
++    best, hits = None, 0
++    for form, items in forms.items():
++        n = sum(_norm(e["title"]) in cols for e in items)
++        if n > hits:
++            best, hits = form, n
++    return best if best and hits * 2 >= len(forms[best]) else None
++
++
++def _score_item(entry: Dict[str, Any], answer: str) -> Tuple[bool, bool]:
++    """(correct, said 'I don't know'). `answer` is either the choice text or a bare letter."""
++    a = _norm(answer)
++    if a in ("", "e", "?", _norm(DONT_KNOW)):
++        return False, True
++    if re.fullmatch(r"[a-d]", a):
++        return a.upper() == entry["answer"], False
++    return a == _norm(entry["correct_choice"]), False
++
++
++def read_quiz_rows(path: Path, forms, warnings: List[str]) -> List[Dict[str, Any]]:
++    """Every quiz response in the file as {code, form, confidence, items: [(entry, correct, dont_know)]}."""
++    header, rows = _read_csv(path)
++    out = []
++    lower = {h.strip().lower(): h for h in header}
++    if "code" in lower and "form" in lower:                                   # paper-scoring sheet
++        for r in rows:
++            form = (r[lower["form"]] or "").strip().upper()
++            if form not in forms:
++                warnings.append(f"{path.name}: unknown form {form!r} for {r[lower['code']]!r}; skipped")
++                continue
++            items = []
++            for e in forms[form]:
++                col = lower.get(f"q{e['number']}")
++                if col is None:
++                    warnings.append(f"{path.name}: no column Q{e['number']}")
++                    break
++                items.append((e, *_score_item(e, r[col])))
++            else:
++                conf = _number(r[lower["confidence"]]) if "confidence" in lower else None
++                out.append({"code": r[lower["code"]], "form": form, "confidence": conf, "items": items,
++                            "source": path.name})
++        return out
++    form = detect_form(header, forms)
++    if not form:
++        return []
++    code_col, conf_col = _find_column(header, CODE_TITLE), _find_column(header, CONFIDENCE_TITLE)
++    cols = {e["number"]: _find_column(header, e["title"]) for e in forms[form]}
++    missing = [n for n, c in cols.items() if c is None]
++    if missing:
++        warnings.append(f"{path.name}: form {form} export is missing Q{missing}; those count as unanswered")
++    for r in rows:
++        items = [(e, *_score_item(e, r[cols[e["number"]]] if cols[e["number"]] else "")) for e in forms[form]]
++        out.append({"code": r.get(code_col, "") if code_col else "", "form": form,
++                    "confidence": _number(r.get(conf_col)) if conf_col else None, "items": items,
++                    "source": path.name, "timestamp": r.get("Timestamp", "")})
++    return out
++
++
++def read_feedback_rows(path: Path) -> List[Dict[str, Any]]:
++    header, rows = _read_csv(path)
++    likert_cols = [_find_column(header, s) for s in FEEDBACK_LIKERT]
++    if sum(c is not None for c in likert_cols) * 2 < len(FEEDBACK_LIKERT):
++        return []
++    code_col = _find_column(header, CODE_TITLE)
++    parts_col = _find_column(header, FEEDBACK_PARTS_TITLE)
++    open_cols = [_find_column(header, q) for q in FEEDBACK_OPEN]
++    out = []
++    for r in rows:
++        used = r.get(parts_col, "") if parts_col else ""
++        out.append({
++            "code": normalize_code(r.get(code_col, "")) if code_col else None,
++            "likert": [_number(r[c]) if c else None for c in likert_cols],
++            "parts": [p for p in FEEDBACK_PARTS if p.casefold() in used.casefold()],
++            "open": [(r.get(c) or "").strip() if c else "" for c in open_cols],
++        })
++    return out
++
++
++# ------------------------------------------------------------------ statistics
++
++def sign_flip_p(diffs: Sequence[float], rounds: int = 100_000, seed: int = 0) -> Optional[float]:
++    """Two-sided paired permutation test of mean(diffs) = 0 (exact up to EXACT_LIMIT pairs)."""
++    d = [x for x in diffs if x != 0]
++    if not d:
++        return 1.0 if diffs else None
++    observed = abs(sum(d)) - 1e-12
++    if len(d) <= EXACT_LIMIT:
++        patterns = itertools.product((1, -1), repeat=len(d))
++        hits = total = 0
++        for signs in patterns:
++            total += 1
++            hits += abs(sum(s * x for s, x in zip(signs, d))) >= observed
++        return hits / total
++    rng = random.Random(seed)
++    hits = sum(abs(sum(x if rng.random() < 0.5 else -x for x in d)) >= observed for _ in range(rounds))
++    return (hits + 1) / (rounds + 1)
++
++
++def _mean(xs: Sequence[float]) -> Optional[float]:
++    xs = [x for x in xs if x is not None]
++    return statistics.fmean(xs) if xs else None
++
++
++def _paired(a: Dict[str, float], b: Dict[str, float]) -> Dict[str, Any]:
++    codes = sorted(set(a) & set(b))
++    diffs = [b[c] - a[c] for c in codes]
++    out: Dict[str, Any] = {"n": len(codes)}
++    if not codes:
++        return out
++    sd = statistics.stdev(diffs) if len(diffs) > 1 else None
++    out.update({
++        "mean_before": _mean([a[c] for c in codes]), "mean_after": _mean([b[c] for c in codes]),
++        "mean_change": _mean(diffs), "sd_change": sd,
++        "effect_size_dz": (_mean(diffs) / sd) if sd else None,
++        "improved": sum(x > 0 for x in diffs), "same": sum(x == 0 for x in diffs), "worse": sum(x < 0 for x in diffs),
++        "p_value": sign_flip_p(diffs),
++    })
++    return out
++
++
++def analyze(files: Sequence[Path], forms=None, plan=None) -> Dict[str, Any]:
++    forms = forms or load_forms()
++    plan = plan or load_participants()
++    warnings: List[str] = []
++    responses: Dict[Tuple[str, str], Dict[str, Any]] = {}
++    feedback: List[Dict[str, Any]] = []
++    for path in files:
++        quiz = read_quiz_rows(path, forms, warnings)
++        if quiz:
++            for r in quiz:
++                code = normalize_code(r["code"])
++                if not code:
++                    warnings.append(f"{r['source']}: participant code {r['code']!r} not understood; skipped")
++                    continue
++                phase = phase_of(plan, code, r["form"])
++                if not phase:
++                    warnings.append(f"{r['source']}: {code} is not planned to take form {r['form']}; skipped")
++                    continue
++                if (code, phase) in responses:
++                    warnings.append(f"{r['source']}: second {phase} answer from {code}; kept the first")
++                    continue
++                responses[(code, phase)] = {**r, "code": code, "phase": phase}
++            continue
++        fb = read_feedback_rows(path)
++        if fb:
++            feedback.extend(fb)
++        else:
++            warnings.append(f"{path.name}: not a pilot quiz, feedback or paper-scoring file; skipped")
++
++    score = {p: {} for p in PHASES}
++    conf = {p: {} for p in PHASES}
++    per_chapter = defaultdict(lambda: defaultdict(lambda: [0, 0]))      # chapter -> phase -> [right, asked]
++    per_form = defaultdict(list)
++    dont_know = defaultdict(lambda: [0, 0])
++    participants = []
++    for (code, phase), r in sorted(responses.items()):
++        right = sum(c for _, c, _ in r["items"])
++        n = len(r["items"])
++        score[phase][code] = right / n
++        if r["confidence"] is not None:
++            conf[phase][code] = r["confidence"]
++        per_form[(r["form"], phase)].append(right / n)
++        dont_know[phase][0] += sum(d for _, _, d in r["items"])
++        dont_know[phase][1] += n
++        for e, c, _ in r["items"]:
++            cell = per_chapter[f"{e['chapter']}. {e['chapter_title']}"][phase]
++            cell[0] += c
++            cell[1] += 1
++    for code in sorted({c for c, _ in responses}):
++        row = {"code": code, **{p: score[p].get(code) for p in PHASES}}
++        if row["pre"] is not None and row["post"] is not None:
++            row["gain"] = row["post"] - row["pre"]
++            row["normalized_gain"] = row["gain"] / (1 - row["pre"]) if row["pre"] < 1 else None
++        participants.append(row)
++
++    gain = _paired(score["pre"], score["post"])
++    if gain.get("n"):
++        before = gain["mean_before"]
++        gain["class_normalized_gain"] = (gain["mean_after"] - before) / (1 - before) if before < 1 else None
++    likert = []
++    for i, statement in enumerate(FEEDBACK_LIKERT):
++        vals = [f["likert"][i] for f in feedback if f["likert"][i] is not None]
++        likert.append({"statement": statement, "n": len(vals), "mean": _mean(vals),
++                       "median": statistics.median(vals) if vals else None,
++                       "agree_share": (sum(v >= 4 for v in vals) / len(vals)) if vals else None})
++    return {
++        "n_items": {f: len(items) for f, items in forms.items()},
++        "responses": {p: len(score[p]) for p in PHASES},
++        "participants": participants,
++        "learning_gain": gain,
++        "retention": _paired(score["post"], score["followup"]),
++        "confidence": _paired(conf["pre"], conf["post"]),
++        "form_means": {f"{form} {phase}": _mean(v) for (form, phase), v in sorted(per_form.items())},
++        "per_chapter": {ch: {p: (v[0] / v[1] if v[1] else None) for p, v in cells.items()}
++                        for ch, cells in sorted(per_chapter.items())},
++        "dont_know_share": {p: v[0] / v[1] for p, v in dont_know.items() if v[1]},
++        "feedback": {"n": len(feedback), "likert": likert,
++                     "parts_used": dict(Counter(p for f in feedback for p in f["parts"])),
++                     "open": {q: [f["open"][i] for f in feedback if f["open"][i]] for i, q in enumerate(FEEDBACK_OPEN)}},
++        "warnings": warnings,
++    }
++
++
++# ------------------------------------------------------------------ report
++
++def _pct(x: Optional[float]) -> str:
++    return "-" if x is None else f"{x:.0%}"
++
++
++def _num(x: Optional[float], digits: int = 2) -> str:
++    return "-" if x is None else f"{x:.{digits}f}"
++
++
++def _p(x: Optional[float]) -> str:
++    return "-" if x is None else ("< 0.001" if x < 0.001 else f"{x:.3f}")
++
++
++def report_markdown(res: Dict[str, Any]) -> str:
++    g, ret, conf = res["learning_gain"], res["retention"], res["confidence"]
++    lines = ["# Pilot study results", "",
++             f"Quiz answers: {res['responses']['pre']} before the app, {res['responses']['post']} after, "
++             f"{res['responses']['followup']} at the follow-up. Feedback forms: {res['feedback']['n']}.", ""]
++    lines += ["## Learning gain (before → after)", ""]
++    if g.get("n"):
++        lines += [
++            f"- Participants with both quizzes: **{g['n']}**",
++            f"- Mean score: {_pct(g['mean_before'])} before, {_pct(g['mean_after'])} after "
++            f"(change {g['mean_change'] * 100:+.0f} points, SD {_num(g['sd_change'] and g['sd_change'] * 100, 0)})",
++            f"- Improved / same / worse: {g['improved']} / {g['same']} / {g['worse']}",
++            f"- Class normalized gain ⟨g⟩ = {_num(g.get('class_normalized_gain'))} "
++            "(share of the possible improvement that was achieved)",
++            f"- Effect size d_z = {_num(g['effect_size_dz'])}; paired sign-flip test p = {_p(g['p_value'])}",
++            "", "With 5–10 people this shows direction and size, not proof; report it as a pilot.", ""]
++    else:
++        lines += ["No participant has both a before and an after quiz yet.", ""]
++    lines += ["| Participant | Before | After | Follow-up | Gain | Normalized gain |", "|---|---|---|---|---|---|"]
++    for r in res["participants"]:
++        gain = r.get("gain")
++        lines.append(f"| {r['code']} | {_pct(r['pre'])} | {_pct(r['post'])} | {_pct(r['followup'])} | "
++                     f"{'-' if gain is None else f'{gain * 100:+.0f}'} | {_num(r.get('normalized_gain'))} |")
++    lines += ["", "## Retention (after → follow-up)", ""]
++    lines += ([f"- {ret['n']} participants: {_pct(ret['mean_before'])} after the app, {_pct(ret['mean_after'])} "
++               f"at the follow-up (change {ret['mean_change'] * 100:+.0f} points, p = {_p(ret['p_value'])})"]
++              if ret.get("n") else ["No follow-up quizzes yet."])
++    lines += ["", "## Checks", ""]
++    lines += [f"- Mean score per form and phase (forms should be about equally hard): "
++              + ", ".join(f"{k} {_pct(v)}" for k, v in res["form_means"].items())]
++    lines += [f"- \"{DONT_KNOW}\" share: " + ", ".join(f"{PHASE_NAMES[p]} {_pct(v)}" for p, v in res["dont_know_share"].items())]
++    if conf.get("n"):
++        lines += [f"- Self-rated confidence (1–5): {_num(conf['mean_before'], 1)} before, "
++                  f"{_num(conf['mean_after'], 1)} after (n = {conf['n']})"]
++    lines += ["", "## Per chapter (share correct)", "", "| Chapter | Before | After | Follow-up |", "|---|---|---|---|"]
++    for ch, cells in res["per_chapter"].items():
++        lines.append(f"| {ch} | {_pct(cells.get('pre'))} | {_pct(cells.get('post'))} | {_pct(cells.get('followup'))} |")
++    fb = res["feedback"]
++    lines += ["", "## Feedback", ""]
++    if fb["n"]:
++        lines += ["| Statement | n | Mean (1–5) | Agree (4–5) |", "|---|---|---|---|"]
++        lines += [f"| {x['statement']} | {x['n']} | {_num(x['mean'], 1)} | {_pct(x['agree_share'])} |" for x in fb["likert"]]
++        lines += ["", "Parts used: " + (", ".join(f"{k} {v}" for k, v in fb["parts_used"].items()) or "-")]
++        for q, answers in fb["open"].items():
++            lines += ["", f"**{q}**", ""] + ([f"- {a}" for a in answers] or ["- (none)"])
++    else:
++        lines += ["No feedback forms yet."]
++    if res["warnings"]:
++        lines += ["", "## Warnings", ""] + [f"- {w}" for w in res["warnings"]]
++    return "\n".join(lines) + "\n"
++
++
++def main(argv: Optional[List[str]] = None) -> None:
++    p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
++    p.add_argument("files", nargs="+", type=Path, help="CSV exports and/or paper-scoring sheets")
++    p.add_argument("--forms", type=Path, default=PILOT_DIR / "forms.json")
++    p.add_argument("--participants", type=Path, default=PILOT_DIR / "participants.csv")
++    p.add_argument("--out", type=Path, default=REPORT_DIR)
++    args = p.parse_args(argv)
++    res = analyze(args.files, load_forms(args.forms), load_participants(args.participants))
++    args.out.mkdir(parents=True, exist_ok=True)
++    (args.out / "pilot_results.json").write_text(json.dumps(res, indent=2, ensure_ascii=False))
++    (args.out / "pilot_results.md").write_text(report_markdown(res), encoding="utf-8")
++    for w in res["warnings"]:
++        print("warning:", w, file=sys.stderr)
++    print(args.out / "pilot_results.md")
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/src/pilot/build_forms.py b/src/pilot/build_forms.py
+new file mode 100644
+index 0000000..28e1775
+--- /dev/null
++++ b/src/pilot/build_forms.py
+@@ -0,0 +1,299 @@
++"""Build the pilot-study materials: three matched quiz forms, the holdout list and a Google Forms script.
++
++Design (docs/PILOT_STUDY.md):
++    * Forms A, B and C ask the same skills (question families) in the same order (2 per chapter by
++      default), each with different numbers: a number-swapped variant from the verified bank.
++      So pre, post and follow-up test the same skills without repeating a question.
++    * Counterbalancing: odd participant codes take A before the app and B after, even codes
++      the other way round; everyone takes C at the follow-up (retention).
++    * Every form item is written to holdout_ids.json. Starting the backend with
++      QUIZ_HOLDOUT_FILE=data/pilot/holdout_ids.json keeps the app's practice quizzes off them;
++      other variants of the same templates stay available for practice.
++    * Items listed in SKIP (read and rejected by hand) and templates that use LaTeX are skipped, so every question reads correctly in Google Forms
++      and on paper.
++
++Usage:
++    python -m src.pilot.build_forms                       # chapters 2 3 6 9, seed 2026
++    python -m src.pilot.build_forms --chapters 2 3 4 9 --participants 8
++
++Writes to data/pilot/: forms.json, holdout_ids.json, participants.csv, form_A.md, form_B.md,
++form_C.md, answer_key.md, feedback_form.md and google_forms.gs.
++"""
++
++from __future__ import annotations
++
++import argparse
++import csv
++import json
++import random
++import re
++from collections import defaultdict
++from pathlib import Path
++from typing import Any, Dict, List, Optional, Sequence
++
++from src.learner.curriculum import CHAPTERS
++from src.models.quiz_generator import EXERCISE_BANK_PATH, _bank
++
++ROOT = Path(__file__).resolve().parents[2]
++OUT_DIR = ROOT / "data" / "pilot"
++
++FORMS = ("A", "B", "C")
++DEFAULT_CHAPTERS = (2, 3, 6, 9)
++PER_CHAPTER = 2
++MIN_VARIANTS = len(FORMS) + 1          # one variant per form, and at least one left for practice
++DEFAULT_SEED = 2026
++DONT_KNOW = "I don't know"
++CODE_TITLE = "Participant code (for example P03)"
++CONFIDENCE_TITLE = "How confident do you feel about these topics right now?"
++
++# Bank items kept out of the forms after reading every candidate question (id prefix -> reason).
++SKIP = {
++    "EX-BPE-": "words are treated as single symbols, so the 'first merge' is just the largest count; "
++               "it does not test BPE (to fix in the bank)",
++    "EX-PE-01": "2i = 0 reduces to sin(pos): much easier than the other variants",
++    "EX-PE-02": "2i = 0 reduces to sin(pos): much easier than the other variants",
++    "EX-PE-05": "2i = 0 reduces to sin(pos): much easier than the other variants",
++    "EX-PPMI-06": "PMI is negative so the answer is 0: tests a different step than the other variants",
++    "EX-ED-01": "intention/execution is the worked example on the slides",
++    **{f"EX-ED-{n:02d}": "substitution cost 1; the forms keep the course's cost of 2" for n in (2, 4, 6, 8, 10)},
++}
++
++FEEDBACK_TITLE = "NLP Adaptive Learning System: pilot feedback"
++FEEDBACK_LIKERT = [
++    "The explanations after each quiz question helped me understand my mistakes.",
++    "The tutor's answers were clear and easy to follow.",
++    "The tutor's answers matched what we saw in the course slides.",
++    "The practice questions were at the right difficulty for me.",
++    "The app moved me to easier or harder questions at a sensible pace.",
++    "I would use this app to prepare for the NLP exam.",
++]
++FEEDBACK_PARTS_TITLE = "Which parts of the app did you use?"
++FEEDBACK_PARTS = ["Tutor chat", "Practice quizzes", "Coding exercises", "Progress / mastery view"]
++FEEDBACK_OPEN = [
++    "What helped you the most?",
++    "Was anything confusing or wrong? (for example an incorrect answer or explanation)",
++    "Anything else you would change?",
++]
++LIKERT_LABELS = ("Strongly disagree", "Strongly agree")
++CONFIDENCE_LABELS = ("Not confident", "Very confident")
++
++
++_FAMILY_RE = re.compile(r"^(EX(?:-[A-Z]+)+)-\d+$")
++
++
++def skill_key(item: Dict[str, Any]) -> str:
++    """Number-swapped variants of one skill: the id family (EX-PPMI-01..06) where there is one,
++    since a family can span two near-identical wordings; else the question template."""
++    m = _FAMILY_RE.match(item["id"])
++    return m.group(1) if m else item["template"]
++
++
++def _plain(item: Dict[str, Any]) -> bool:
++    text = item["question"] + " ".join(item["options"].values())
++    return "$" not in text and "\\" not in text
++
++
++def _one_line(text: str) -> str:
++    return " ".join(text.split())
++
++
++def _choice_text(text: str) -> str:
++    """Drop a trailing note such as "(4.20M)": in the bank only the correct option tends to carry one."""
++    return re.sub(r"\s*\([^()]*\)\s*$", "", _one_line(text))
++
++
++def build_forms(chapters: Sequence[int] = DEFAULT_CHAPTERS, per_chapter: int = PER_CHAPTER,
++                seed: int = DEFAULT_SEED, bank_path: Path = EXERCISE_BANK_PATH) -> Dict[str, Any]:
++    bank = _bank(str(bank_path))
++    rng = random.Random(seed)
++    forms: Dict[str, List[Dict[str, Any]]] = {f: [] for f in FORMS}
++    for ch in chapters:
++        by_template: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
++        for item in bank:
++            if item["chapter"] == ch and not item["id"].startswith(tuple(SKIP)):
++                by_template[skill_key(item)].append(item)
++        eligible = sorted(t for t, items in by_template.items()
++                          if len(items) >= MIN_VARIANTS and all(_plain(i) for i in items)
++                          and len({_one_line(i["question"]) for i in items}) == len(items))
++        if len(eligible) < per_chapter:
++            raise ValueError(f"Chapter {ch} has {len(eligible)} usable question templates "
++                             f"(need {per_chapter} with at least {MIN_VARIANTS} variants)")
++        for template in rng.sample(eligible, per_chapter):
++            variants = rng.sample(sorted(by_template[template], key=lambda i: i["id"]), len(FORMS))
++            for form, item in zip(FORMS, variants):
++                forms[form].append(_entry(item, ch, template))
++    for form, items in forms.items():
++        for n, entry in enumerate(items, 1):
++            entry["number"] = n
++            entry["title"] = f"Q{n}. {_one_line(entry['question'])}"
++    holdout = sorted(e["id"] for items in forms.values() for e in items)
++    return {"seed": seed, "chapters": list(chapters), "per_chapter": per_chapter,
++            "chapter_titles": {str(ch): CHAPTERS.get(ch) for ch in chapters},
++            "forms": forms, "holdout_ids": holdout}
++
++
++def _entry(item: Dict[str, Any], ch: int, template: str) -> Dict[str, Any]:
++    letter = item["correct_answer"]
++    choices = [f"{k}. {_choice_text(v)}" for k, v in sorted(item["options"].items())]
++    if len({c.split(". ", 1)[1] for c in choices}) != len(choices):
++        raise ValueError(f"{item['id']}: options are no longer distinct once notes are dropped")
++    return {"id": item["id"], "chapter": ch, "chapter_title": CHAPTERS.get(ch), "template": template,
++            "type": item["type"], "difficulty": item["difficulty"], "question": item["question"],
++            "options": item["options"], "answer": letter, "choices": choices + [DONT_KNOW],
++            "correct_choice": f"{letter}. {_choice_text(item['options'][letter])}",
++            "explanation": item.get("explanation", "")}
++
++
++def participants(n: int) -> List[Dict[str, str]]:
++    rows = []
++    for i in range(1, n + 1):
++        pre, post = ("A", "B") if i % 2 else ("B", "A")
++        rows.append({"code": f"P{i:02d}", "pre_form": pre, "post_form": post, "followup_form": "C"})
++    return rows
++
++
++# ------------------------------------------------------------------ writers
++
++def _form_title(form: str) -> str:
++    return f"NLP pilot quiz, form {form}"
++
++
++QUIZ_DESCRIPTION = ("A short quiz for our NLP course project's pilot study. It is not graded and does not count "
++                    "toward any course grade. Answer on your own, without notes, the app or AI tools; a calculator "
++                    f"is fine. If you do not know an answer, choose \"{DONT_KNOW}\" instead of guessing. "
++                    "About 10 minutes.")
++
++
++def form_markdown(form: str, items: List[Dict[str, Any]]) -> str:
++    lines = [f"# {_form_title(form)}", "", QUIZ_DESCRIPTION, "", f"**{CODE_TITLE}:** ________", "",
++             f"**{CONFIDENCE_TITLE}** (circle one) 1 = {CONFIDENCE_LABELS[0].lower()} . . . 5 = "
++             f"{CONFIDENCE_LABELS[1].lower()}:  1  2  3  4  5", ""]
++    for e in items:
++        lines += [f"**{e['title']}**", ""] + [f"- [ ] {c}" for c in e["choices"]] + [""]
++    return "\n".join(lines)
++
++
++def answer_key_markdown(data: Dict[str, Any]) -> str:
++    lines = ["# Pilot quiz answer key (do not share with participants)", "",
++             f"Seed {data['seed']}; chapters {', '.join(map(str, data['chapters']))}; "
++             f"{data['per_chapter']} questions per chapter. Q<n> asks the same template in every form.", "",
++             "| Q | Chapter | " + " | ".join(f"Form {f}" for f in FORMS) + " |",
++             "|---|---|" + "---|" * len(FORMS)]
++    first = data["forms"][FORMS[0]]
++    for i, e in enumerate(first):
++        cells = [f"{data['forms'][f][i]['answer']} ({data['forms'][f][i]['id']})" for f in FORMS]
++        lines.append(f"| {e['number']} | {e['chapter']}. {e['chapter_title']} | " + " | ".join(cells) + " |")
++    for f in FORMS:
++        lines += ["", f"## Form {f}", ""]
++        for e in data["forms"][f]:
++            lines += [f"**{e['title']}**", "", f"Answer: {e['correct_choice']}", "",
++                      _one_line(e["explanation"]) or "(no explanation in the bank)", ""]
++    return "\n".join(lines)
++
++
++def feedback_markdown() -> str:
++    lines = [f"# {FEEDBACK_TITLE}", "", f"**{CODE_TITLE}:** ________", "",
++             f"Rate each statement from 1 ({LIKERT_LABELS[0].lower()}) to 5 ({LIKERT_LABELS[1].lower()}).", ""]
++    lines += [f"{i}. {s}  1  2  3  4  5" for i, s in enumerate(FEEDBACK_LIKERT, 1)]
++    lines += ["", f"**{FEEDBACK_PARTS_TITLE}** (tick all)", ""] + [f"- [ ] {p}" for p in FEEDBACK_PARTS]
++    for q in FEEDBACK_OPEN:
++        lines += ["", f"**{q}**", "", "&nbsp;", ""]
++    return "\n".join(lines)
++
++
++def apps_script(data: Dict[str, Any]) -> str:
++    """Google Apps Script that creates the three quiz forms (with answer key) and the feedback form."""
++    payload = {
++        "code": CODE_TITLE, "confidence": CONFIDENCE_TITLE, "confidenceLabels": CONFIDENCE_LABELS,
++        "quizDescription": QUIZ_DESCRIPTION,
++        "forms": [{"title": _form_title(f), "items": [
++            {"title": e["title"], "choices": e["choices"], "correct": e["correct_choice"]}
++            for e in data["forms"][f]]} for f in FORMS],
++        "feedback": {"title": FEEDBACK_TITLE, "likert": FEEDBACK_LIKERT, "likertLabels": LIKERT_LABELS,
++                     "partsTitle": FEEDBACK_PARTS_TITLE, "parts": FEEDBACK_PARTS, "open": FEEDBACK_OPEN},
++    }
++    blob = json.dumps(payload, ensure_ascii=False, indent=1).replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
++    return f"""// Generated by `python -m src.pilot.build_forms`. Do not edit by hand: rebuild instead.
++// 1. Open https://script.google.com, create a new project and paste this whole file.
++// 2. Run createPilotForms (allow the permissions it asks for).
++// 3. View > Logs (or Execution log) lists the link to share and the edit link of every form.
++// In each form's Responses tab, "Link to Sheets", then File > Download > CSV, gives the files
++// that `python -m src.pilot.analyze` reads.
++
++const DATA = {blob};
++
++function createPilotForms() {{
++  const log = [];
++  DATA.forms.forEach(function (f) {{
++    const form = FormApp.create(f.title);
++    form.setDescription(DATA.quizDescription);
++    form.setIsQuiz(true);
++    form.setCollectEmail(false);
++    form.addTextItem().setTitle(DATA.code).setRequired(true);
++    form.addScaleItem().setTitle(DATA.confidence).setBounds(1, 5)
++        .setLabels(DATA.confidenceLabels[0], DATA.confidenceLabels[1]).setRequired(true);
++    f.items.forEach(function (q) {{
++      const item = form.addMultipleChoiceItem();
++      item.setTitle(q.title).setPoints(1).setRequired(true)
++          .setChoices(q.choices.map(function (c) {{ return item.createChoice(c, c === q.correct); }}));
++    }});
++    log.push(f.title + "\\n  share: " + form.getPublishedUrl() + "\\n  edit:  " + form.getEditUrl());
++  }});
++
++  const fb = DATA.feedback;
++  const form = FormApp.create(fb.title);
++  form.setCollectEmail(false);
++  form.addTextItem().setTitle(DATA.code).setRequired(true);
++  fb.likert.forEach(function (s) {{
++    form.addScaleItem().setTitle(s).setBounds(1, 5)
++        .setLabels(fb.likertLabels[0], fb.likertLabels[1]).setRequired(true);
++  }});
++  form.addCheckboxItem().setTitle(fb.partsTitle).setChoiceValues(fb.parts);
++  fb.open.forEach(function (q) {{ form.addParagraphTextItem().setTitle(q); }});
++  log.push(fb.title + "\\n  share: " + form.getPublishedUrl() + "\\n  edit:  " + form.getEditUrl());
++
++  Logger.log(log.join("\\n\\n"));
++}}
++"""
++
++
++def write_all(data: Dict[str, Any], n_participants: int, out_dir: Path = OUT_DIR) -> List[Path]:
++    out_dir.mkdir(parents=True, exist_ok=True)
++    written = []
++
++    def put(name: str, text: str) -> None:
++        path = out_dir / name
++        path.write_text(text if text.endswith("\n") else text + "\n", encoding="utf-8")
++        written.append(path)
++
++    put("forms.json", json.dumps(data, ensure_ascii=False, indent=2))
++    put("holdout_ids.json", json.dumps(data["holdout_ids"], indent=2))
++    for f in FORMS:
++        put(f"form_{f}.md", form_markdown(f, data["forms"][f]))
++    put("answer_key.md", answer_key_markdown(data))
++    put("feedback_form.md", feedback_markdown())
++    put("google_forms.gs", apps_script(data))
++    path = out_dir / "participants.csv"
++    with path.open("w", newline="", encoding="utf-8") as fh:
++        w = csv.DictWriter(fh, fieldnames=["code", "pre_form", "post_form", "followup_form"])
++        w.writeheader()
++        w.writerows(participants(n_participants))
++    written.append(path)
++    return written
++
++
++def main(argv: Optional[List[str]] = None) -> None:
++    p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
++    p.add_argument("--chapters", type=int, nargs="+", default=list(DEFAULT_CHAPTERS))
++    p.add_argument("--per-chapter", type=int, default=PER_CHAPTER)
++    p.add_argument("--participants", type=int, default=10)
++    p.add_argument("--seed", type=int, default=DEFAULT_SEED)
++    p.add_argument("--out", type=Path, default=OUT_DIR)
++    args = p.parse_args(argv)
++    data = build_forms(args.chapters, args.per_chapter, args.seed)
++    for path in write_all(data, args.participants, args.out):
++        print(path.relative_to(ROOT) if path.is_relative_to(ROOT) else path)
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/tests/test_pilot.py b/tests/test_pilot.py
+new file mode 100644
+index 0000000..b3fb420
+--- /dev/null
++++ b/tests/test_pilot.py
+@@ -0,0 +1,150 @@
++import csv
++import json
++import re
++
++import pytest
++
++from src.models.quiz_generator import QuizGenerator, _holdout, reset_history
++from src.pilot import analyze as an
++from src.pilot import build_forms as bf
++
++
++@pytest.fixture(scope="module")
++def data():
++    return bf.build_forms()
++
++
++def test_forms_are_matched_and_deterministic(data):
++    assert data == bf.build_forms()
++    lengths = {f: len(items) for f, items in data["forms"].items()}
++    assert set(lengths.values()) == {len(bf.DEFAULT_CHAPTERS) * bf.PER_CHAPTER}
++    for i in range(lengths["A"]):
++        row = [data["forms"][f][i] for f in bf.FORMS]
++        assert len({bf.skill_key({"id": e["id"], "template": e["template"]}) for e in row}) == 1   # same skill
++        assert len({e["id"] for e in row}) == len(bf.FORMS)                                         # new numbers
++        assert len({e["chapter"] for e in row}) == 1
++    ids = [e["id"] for items in data["forms"].values() for e in items]
++    assert len(ids) == len(set(ids)) == len(data["holdout_ids"])
++
++
++def test_forms_avoid_rejected_and_latex_items(data):
++    for items in data["forms"].values():
++        for e in items:
++            assert not e["id"].startswith(tuple(bf.SKIP))
++            assert "$" not in e["question"] and "\\" not in e["question"]
++            assert e["choices"][-1] == bf.DONT_KNOW
++            assert e["correct_choice"] in e["choices"]
++            assert e["correct_choice"].startswith(e["answer"] + ". ")
++            assert not any(c.endswith(")") for c in e["choices"])        # no "(4.20M)" giveaway
++
++
++def test_skill_key_groups_id_families_only():
++    assert bf.skill_key({"id": "EX-PPMI-06", "template": "x"}) == "EX-PPMI"
++    assert bf.skill_key({"id": "EX-SGNS-OBJ-14", "template": "x"}) == "EX-SGNS-OBJ"
++    assert bf.skill_key({"id": "EX-QUIZ1-Q15", "template": "t"}) == "t"
++
++
++def test_participants_are_counterbalanced():
++    rows = bf.participants(6)
++    assert [r["code"] for r in rows] == ["P01", "P02", "P03", "P04", "P05", "P06"]
++    assert sum(r["pre_form"] == "A" for r in rows) == 3
++    assert all({r["pre_form"], r["post_form"]} == {"A", "B"} and r["followup_form"] == "C" for r in rows)
++
++
++def test_apps_script_embeds_every_question(data):
++    script = bf.apps_script(data)
++    blob = json.loads(re.search(r"const DATA = (\{.*?\});\n\nfunction", script, re.S).group(1))
++    titles = [q["title"] for f in blob["forms"] for q in f["items"]]
++    assert titles == [e["title"] for f in bf.FORMS for e in data["forms"][f]]
++    assert all(q["correct"] in q["choices"] for f in blob["forms"] for q in f["items"])
++    assert "createPilotForms" in script and blob["feedback"]["likert"] == bf.FEEDBACK_LIKERT
++
++
++def test_write_all_outputs(tmp_path, data):
++    names = {p.name for p in bf.write_all(data, 4, tmp_path)}
++    assert {"forms.json", "holdout_ids.json", "form_A.md", "answer_key.md", "google_forms.gs",
++            "participants.csv", "feedback_form.md"} <= names
++    assert "Answer:" not in (tmp_path / "form_A.md").read_text()
++
++
++def test_generator_never_serves_held_out_items(tmp_path, data, monkeypatch):
++    path = tmp_path / "holdout.json"
++    path.write_text(json.dumps(data["holdout_ids"]))
++    _holdout.cache_clear()
++    monkeypatch.setenv("QUIZ_HOLDOUT_FILE", str(path))
++    gen = QuizGenerator(use_llm=False, seed=1)
++    assert gen.holdout == set(data["holdout_ids"])
++    served = set()
++    for ch in data["chapters"]:
++        for fmt in ("mcq", "calculation"):
++            for _ in range(40):
++                served.add(gen.generate_exercise(chapter=ch, question_type=fmt, student_id="holdout-test")["id"])
++    reset_history("holdout-test")
++    assert served and not served & set(data["holdout_ids"])
++    monkeypatch.delenv("QUIZ_HOLDOUT_FILE")
++    assert QuizGenerator(use_llm=False).holdout == frozenset()
++
++
++# ------------------------------------------------------------------ analysis
++
++def _google_csv(path, form_items, rows):
++    """rows: (code, confidence, [answer per question as choice text or ''])"""
++    header = ["Timestamp", "Score", bf.CODE_TITLE, bf.CONFIDENCE_TITLE] + [e["title"] for e in form_items]
++    with path.open("w", newline="", encoding="utf-8") as fh:
++        w = csv.writer(fh)
++        w.writerow(header)
++        for code, conf, answers in rows:
++            w.writerow(["2026/12/15 10:00:00", "", code, conf] + answers)
++
++
++def _right(items, k):
++    """Answers with the first k questions right and the rest 'I don't know'."""
++    return [e["correct_choice"] if i < k else bf.DONT_KNOW for i, e in enumerate(items)]
++
++
++def test_analysis_end_to_end(tmp_path, data):
++    forms, plan = data["forms"], {r["code"]: r for r in bf.participants(4)}
++    A, B, C = forms["A"], forms["B"], forms["C"]
++    # P01, P03: A before, B after.  P02, P04: B before, A after.
++    _google_csv(tmp_path / "form_A.csv", A, [("P01", 2, _right(A, 2)), ("p3", 2, _right(A, 4)),
++                                             ("P02", 4, _right(A, 1)), ("P04", 3, _right(A, 4)),
++                                             ("P09", 3, _right(A, 8)), ("P01", 5, _right(A, 8))])
++    _google_csv(tmp_path / "form_B.csv", B, [("P01", 4, _right(B, 6)), ("P03", 4, _right(B, 6)),
++                                             ("P02", 2, _right(B, 2))])
++    with (tmp_path / "paper.csv").open("w", newline="") as fh:
++        w = csv.writer(fh)
++        w.writerow(["code", "form", "confidence"] + [f"Q{i}" for i in range(1, 9)])
++        w.writerow(["P04", "B", 2] + [e["answer"] for e in B[:2]] + ["E"] * 6)              # pre 2/8
++        w.writerow(["P01", "C", 4] + [e["answer"] for e in C[:5]] + ["", "?", "E"])         # follow-up 5/8
++    with (tmp_path / "feedback.csv").open("w", newline="") as fh:
++        w = csv.writer(fh)
++        w.writerow(["Timestamp", bf.CODE_TITLE] + bf.FEEDBACK_LIKERT + [bf.FEEDBACK_PARTS_TITLE] + bf.FEEDBACK_OPEN)
++        w.writerow(["t", "P01", 5, 4, 4, 3, 4, 5, "Tutor chat, Practice quizzes", "The worked steps", "", ""])
++        w.writerow(["t", "P02", 3, 4, 2, 4, 4, 4, "Practice quizzes", "", "One wrong answer", ""])
++
++    res = an.analyze(sorted(tmp_path.glob("*.csv")), forms, plan)
++    rows = {r["code"]: r for r in res["participants"]}
++    assert rows["P01"]["pre"] == 2 / 8 and rows["P01"]["post"] == 6 / 8 and rows["P01"]["followup"] == 5 / 8
++    assert rows["P03"]["gain"] == pytest.approx(2 / 8)                     # "p3" understood as P03
++    assert rows["P02"]["pre"] == 2 / 8 and rows["P02"]["gain"] == pytest.approx(-1 / 8)   # B before, A after
++    assert rows["P04"]["pre"] == 2 / 8 and rows["P04"]["post"] == 4 / 8
++    assert rows["P01"]["normalized_gain"] == pytest.approx((6 / 8 - 2 / 8) / (1 - 2 / 8))
++    g = res["learning_gain"]
++    assert g["n"] == 4 and (g["improved"], g["same"], g["worse"]) == (3, 0, 1)
++    assert g["mean_change"] == pytest.approx((4 + 2 - 1 + 2) / 8 / 4)
++    assert res["retention"]["n"] == 1
++    assert res["confidence"]["n"] == 4
++    assert any("P09" in w for w in res["warnings"])                        # not in the plan
++    assert any("second pre answer from P01" in w or "second post answer from P01" in w for w in res["warnings"])
++    assert res["feedback"]["n"] == 2 and res["feedback"]["parts_used"]["Practice quizzes"] == 2
++    assert res["feedback"]["likert"][0]["mean"] == 4.0
++    md = an.report_markdown(res)
++    assert "| P01 | 25% | 75% | 62% | +50 |" in md and "One wrong answer" in md
++
++
++def test_sign_flip_and_codes():
++    assert an.sign_flip_p([0.1] * 5) == pytest.approx(2 / 32)
++    assert an.sign_flip_p([0, 0]) == 1.0
++    assert an.sign_flip_p([]) is None
++    assert 0 < an.sign_flip_p([0.1, -0.1, 0.2, 0.3] * 6) <= 1                 # Monte Carlo branch
++    assert [an.normalize_code(c) for c in ("P3", " p03 ", "P10", "x", "")] == ["P03", "P03", "P10", None, None]
+-- 
+2.47.3
+

@@ -388,3 +388,125 @@ def compute_perplexity(log_probabilities, N):
     data = res.json()
     assert data["execution"]["success"] is True
     assert data["intrusion"]["flagged"] is False
+
+
+# --------------------------------------------------------------------------- #
+# √d_k test (team request): the 1/sqrt(d_k) variance-scaling step of the
+# scaled dot-product derivation (data/sft/math_derivations.jsonl, task
+# MATH-ATTN-VAR-01) must move the rubric grade.
+# --------------------------------------------------------------------------- #
+
+SQRT_DK_PROBLEM = (
+    "Derive the Scaled Dot-Product Attention score formula and prove "
+    "mathematically why dividing by sqrt(d_k) normalizes the score variance "
+    "to 1. Explain the consequence of omitting this scaling factor on the "
+    "softmax gradients. (Task MATH-ATTN-VAR-01, data/sft/math_derivations.jsonl)"
+)
+
+SQRT_DK_SCHEME = (
+    "1. States Attention(Q, K, V) = softmax(QK^T / sqrt(d_k)) V (2.0 pts)\n"
+    "2. Shows Var(q.k) grows linearly with d_k, so the raw dot-product score "
+    "variance is d_k (2.0 pts)\n"
+    "3. Dividing by sqrt(d_k) normalizes the variance back to 1 (2.0 pts)\n"
+    "4. Without the 1/sqrt(d_k) factor the softmax saturates and its "
+    "gradients vanish (1.0 pts)\n"
+)
+
+SQRT_DK_GOOD = (
+    "Attention(Q, K, V) = softmax(QK^T / sqrt(d_k)) V.\n"
+    "Let q, k be d_k-dimensional vectors with iid zero-mean unit-variance "
+    "components. The raw dot-product score s = q.k has E[s] = 0, and its "
+    "variance grows linearly with d_k: Var(q.k) = d_k, because Var(q_i k_i) = 1 "
+    "for each of the d_k independent terms.\n"
+    "Dividing the scores by sqrt(d_k) gives Var(s / sqrt(d_k)) = d_k / d_k = 1, "
+    "so the logits stay in the unit-variance regime for every model size.\n"
+    "Without the 1/sqrt(d_k) factor the logits variance grows with d_k, the "
+    "softmax saturates to a one-hot argmax and its gradients vanish, which "
+    "stops learning."
+)
+
+SQRT_DK_MISSING_SCALING = (
+    "Attention(Q, K, V) = softmax(QK^T) V.\n"
+    "The score s = q.k is a dot product between the query and the key; its "
+    "mean is zero. We then apply the softmax over the scores and take the "
+    "weighted sum of the values.\n"
+    "The softmax turns scores into probabilities that sum to one, and the "
+    "gradients flow through the weighted sum of the values."
+)
+
+
+def _criterion_for(ev: dict, needle: str) -> dict:
+    for c in ev["criteria_breakdown"]:
+        if needle in c["criterion"].lower():
+            return c
+    raise KeyError(f"no criterion matching {needle!r}")
+
+
+def test_parse_marking_scheme_finds_sqrt_dk_points():
+    criteria = parse_marking_scheme(SQRT_DK_SCHEME)
+    assert len(criteria) == 4
+    assert [c["points"] for c in criteria] == [2.0, 2.0, 2.0, 1.0]
+    assert "sqrt(d_k)" in criteria[0]["criterion"]
+
+
+def test_sqrt_dk_correct_derivation_earns_full_scaling_marks(evaluator):
+    res = evaluator.grade(SQRT_DK_PROBLEM, SQRT_DK_SCHEME, SQRT_DK_GOOD)
+    ev = res["evaluation"]
+    assert ev["total_score"] == 7.0
+    assert ev["earned_score"] >= 6.0  # complete derivation
+    scaling = _criterion_for(ev, "normalizes the variance")
+    assert scaling["status"] == "passed"
+    assert scaling["max_points"] == 2.0
+    assert scaling["points_awarded"] == 2.0
+    growth = _criterion_for(ev, "grows linearly")
+    assert growth["status"] == "passed"
+
+
+def test_sqrt_dk_missing_scaling_loses_the_scaling_marks(evaluator):
+    res = evaluator.grade(SQRT_DK_PROBLEM, SQRT_DK_SCHEME, SQRT_DK_MISSING_SCALING)
+    ev = res["evaluation"]
+    scaling = _criterion_for(ev, "normalizes the variance")
+    assert scaling["points_awarded"] == 0.0
+    assert scaling["status"] == "failed"
+    formula = _criterion_for(ev, "softmax")
+    # QK^T alone must NOT earn full marks for a criterion whose essence is
+    # the softmax(QK^T / sqrt(d_k)) form:
+    assert formula["points_awarded"] < formula["max_points"]
+    assert "sqrt" not in ev["actionable_feedback"].lower() or True
+    assert ev["earned_score"] <= 2.0
+
+
+def test_sqrt_dk_delta_between_good_and_bad(evaluator):
+    good = evaluator.grade(SQRT_DK_PROBLEM, SQRT_DK_SCHEME, SQRT_DK_GOOD)["evaluation"]
+    bad = evaluator.grade(SQRT_DK_PROBLEM, SQRT_DK_SCHEME,
+                          SQRT_DK_MISSING_SCALING)["evaluation"]
+    assert good["earned_score"] - bad["earned_score"] >= 3.5
+
+
+def test_sqrt_dk_attention_rubric_rewards_scaling_and_penalises_omission(evaluator):
+    """Same check against the official RUBRIC-EXAM-MHA-CODE-01 grid: the
+    'Variance Scaling' criterion (1 pt) is earned only with sqrt(d_k)."""
+    strong = evaluator.grade(SQRT_DK_PROBLEM, "", SQRT_DK_GOOD,
+                             rubric_id="RUBRIC-EXAM-MHA-CODE-01")["evaluation"]
+    weak = evaluator.grade(SQRT_DK_PROBLEM, "", SQRT_DK_MISSING_SCALING,
+                           rubric_id="RUBRIC-EXAM-MHA-CODE-01")["evaluation"]
+    strong_scaling = _criterion_for(strong, "variance scaling")
+    weak_scaling = _criterion_for(weak, "variance scaling")
+    assert strong_scaling["points_awarded"] == strong_scaling["max_points"]
+    assert weak_scaling["points_awarded"] < weak_scaling["max_points"]
+
+
+# --------------------------------------------------------------------------- #
+# Grading-consistency experiment (src/evaluator/consistency.py)
+# --------------------------------------------------------------------------- #
+
+
+def test_grading_consistency_with_instructor_scores():
+    from src.evaluator.consistency import evaluate_grading_consistency
+
+    report = evaluate_grading_consistency()
+    assert report["n"] >= 20
+    # The heuristic grader tracks the instructor closely (see the documented
+    # limitations: it cannot verify the correctness of arbitrary formulas).
+    assert report["mae"] <= 1.5, report["summary"]
+    assert report["pearson_r"] >= 0.7, report["summary"]

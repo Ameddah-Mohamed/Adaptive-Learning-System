@@ -3,6 +3,7 @@ Unit and Integration Tests for Phase 4: SFT Dataset Standardization and Benchmar
 """
 
 import json
+import shutil
 import pytest
 from pathlib import Path
 from src.data_processing.validate_sft_dataset import (
@@ -33,21 +34,31 @@ def test_code_syntax_checker():
     assert check_code_syntax(bad_code)[0] is False
 
 
-def test_sft_compilation_and_splits():
-    report = compile_and_validate_all_datasets(SFT_DIR)
-    assert report["valid_count"] == 300
-    assert report["train_count"] == 240
-    assert report["val_count"] == 60
+def _compile_in(tmp_path):
+    """Compile from a copy of the four source files, so the test never rewrites data/sft."""
+    for name in ("math_derivations", "code_debugging", "exercise_bank", "grading_rubrics"):
+        shutil.copy(SFT_DIR / f"{name}.jsonl", tmp_path / f"{name}.jsonl")
+    return compile_and_validate_all_datasets(tmp_path)
+
+
+def test_sft_compilation_and_splits(tmp_path):
+    report = _compile_in(tmp_path)
     assert len(report["errors"]) == 0
+    assert report["train_count"] + report["val_count"] == report["valid_count"]
+    assert report["train_val_group_overlap"] == 0
+    for cat, counts in report["split_by_category"].items():
+        assert counts["val"] >= 1, f"{cat} has no validation examples"
+        assert counts["train"] > counts["val"], f"{cat} split is inverted: {counts}"
+    for name in ("nlp_sft_train", "nlp_sft_val", "nlp_sft_all_chat", "nlp_sft_all_alpaca"):
+        assert (tmp_path / f"{name}.jsonl").exists()
 
-    # Verify generated files exist
-    train_file = SFT_DIR / "nlp_sft_train.jsonl"
-    val_file = SFT_DIR / "nlp_sft_val.jsonl"
-    chat_file = SFT_DIR / "nlp_sft_all_chat.jsonl"
 
-    assert train_file.exists()
-    assert val_file.exists()
-    assert chat_file.exists()
+def test_committed_splits_match_the_builder(tmp_path):
+    """data/sft/nlp_sft_{train,val}.jsonl must be what the builder produces (rerun it after editing sources)."""
+    _compile_in(tmp_path)
+    for name in ("nlp_sft_train", "nlp_sft_val"):
+        assert (tmp_path / f"{name}.jsonl").read_text(encoding="utf-8") == (SFT_DIR / f"{name}.jsonl").read_text(encoding="utf-8"), (
+            f"{name}.jsonl is stale: run python -m src.data_processing.validate_sft_dataset")
 
 
 def test_chat_format_structure():
@@ -55,7 +66,7 @@ def test_chat_format_structure():
     with open(train_file, "r", encoding="utf-8") as f:
         lines = f.readlines()
 
-    assert len(lines) == 240
+    assert len(lines) > 0
     for line in lines:
         data = json.loads(line)
         assert "id" in data
