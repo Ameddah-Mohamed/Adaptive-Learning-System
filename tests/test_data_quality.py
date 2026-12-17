@@ -20,6 +20,7 @@ from src.data_processing.clean_exercise_bank import (
     balance_calculation_options,
     clean_bank,
     clean_answer_text,
+    fix_bpe_first_merge,
     fix_pp_attachment_catalan,
     flag_needs_review,
     load_bank,
@@ -136,6 +137,37 @@ def test_catalan_fix_is_correct_and_stable():
     assert again == rows
 
 
+def _bpe(item_id, corpus):
+    return {"id": item_id, "type": "calculation", "correct_answer": "D", "explanation": "old",
+            "question": f"Given the initial segmented corpus with word frequencies: {corpus}. Which pair?",
+            "options": {"A": "('a', '</w>')", "B": "x", "C": "y", "D": "z"}}
+
+
+def test_bpe_fix_counts_character_pairs_and_handles_ties():
+    rows = [_bpe("EX-BPE-01", "{'low </w>': 5, 'lowest </w>': 2, 'newer </w>': 6, 'wider </w>': 3, 'new </w>': 2}"),
+            _bpe("EX-BPE-08", "{'test </w>': 9, 'testing </w>': 7, 'tester </w>': 3, 'text </w>': 5}")]
+    fix_bpe_first_merge(rows)
+    balance_calculation_options(rows)
+    answers = [r["options"][r["correct_answer"]] for r in rows]
+    # 01: tie at 9 (newer 6 + wider 3); 08: 'tester' holds ('t','e') twice, 9 + 7 + 2*3 + 5 = 27.
+    assert answers == ["('e', 'r') and ('r', '</w>')", "('t', 'e')"]
+    assert "= 27" in rows[1]["explanation"]
+    assert "('newer', '</w>')" in rows[0]["options"].values()  # the old whole-word answer is a distractor
+    assert all(len(set(r["options"].values())) == 4 for r in rows)
+    again = copy.deepcopy(rows)
+    fix_bpe_first_merge(again)
+    balance_calculation_options(again)
+    assert again == rows
+
+
+def test_committed_bpe_items_use_characters():
+    bpe = [r for r in load_bank() if r["id"].startswith("EX-BPE-")]
+    assert len(bpe) == 8
+    for r in bpe:
+        assert "'l o w </w>'" in r["question"] or "single characters" in r["question"]
+        assert r["options"][r["correct_answer"]].startswith("('") and len(r["options"][r["correct_answer"]].split("'")[1]) == 1
+
+
 # ------------------------------------------------------------------ builder
 
 def test_rubric_without_exercise_is_skipped_not_invented():
@@ -180,6 +212,15 @@ def test_exercise_answer_names_the_value():
             "correct_answer": "B", "explanation": "two of three"}
     (example,), _ = format_records("exercise_bank", item)
     assert "**Correct Answer:** B (2/3)" in example["messages"][2]["content"]
+
+
+def test_exercise_answer_comes_after_the_explanation():
+    item = {"id": "E1", "topic": "t", "question": "P(+)?", "options": {"A": "1/3", "B": "2/3"},
+            "correct_answer": "B", "explanation": "two of three"}
+    (example,), _ = format_records("exercise_bank", item)
+    answer = example["messages"][2]["content"]
+    assert answer.startswith("**Step-by-Step Explanation:**\ntwo of three")
+    assert answer.endswith("**Correct Answer:** B (2/3)")
 
 
 def test_needs_review_items_are_skipped():

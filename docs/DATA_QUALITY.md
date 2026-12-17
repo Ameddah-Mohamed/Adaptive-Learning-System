@@ -34,11 +34,19 @@ distinct questions**; the 287 SFT examples are about 170 distinct prompts.
 - Items that cannot be repaired automatically get a `needs_review` reason and
   are skipped by the SFT builder (the quiz generator should skip them too).
 
+- The 8 BPE items (`EX-BPE-*`) counted whole words as single symbols, so the
+  "first merge" was just the most frequent word. They now split words into
+  characters and ask for the most frequent pair; 4 corpora tie, so the question
+  asks for every pair reaching the top count.
+
 **`src/data_processing/validate_sft_dataset.py`** (the SFT builder)
 - Reads both rubric formats (`marking_grid` / `total_points` and
   `criteria` / `max_score`); a rubric with no exercise or no graded sample is
   skipped, never filled with a placeholder. Every graded sample is used.
 - Exercise answers name the value: `**Correct Answer:** C (2/3)`.
+- The explanation comes first and the `**Correct Answer:**` line last, so the
+  model reasons before it commits to a letter (bake-off, Dec 12: 29/54 vs
+  25/54 on Qwen2.5-3B; suggestive, not significant with 54 questions).
 - Duplicate prompts removed; IDs no longer depend on Python's hash seed.
 - Split per category (about 80/20 each) and by question group, so variants of
   one question, and all samples of one rubric, stay on the same side.

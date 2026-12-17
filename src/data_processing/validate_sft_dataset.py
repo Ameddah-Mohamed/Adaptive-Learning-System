@@ -15,6 +15,10 @@ Data-quality rules (December review):
 - Exercise-bank items flagged needs_review are skipped.
 - Exercise answers give the letter and the option text ("C (2/3)"), so the
   model learns the value, not a letter.
+- Exercise answers put the explanation first and "**Correct Answer:**" last.
+  With the answer first, fine-tuned models committed to a letter before
+  reasoning: in the December MLX bake-off (docs/MLX_BAKEOFF.md on
+  amani/mlx-bakeoff), reason-first scored 29/54 vs 25/54 on Qwen2.5-3B.
 - Exact duplicate prompts are removed.
 - The train/val split is made per category (each category keeps ~80/20) and by
   group: variants of one question that differ only in numbers or quoted
@@ -144,8 +148,10 @@ def format_records(category: str, raw: Dict[str, Any]) -> Tuple[List[Dict[str, A
         user = f"Topic: {topic} ({raw.get('difficulty', 'intermediate')})\n\n{question}{opts_str}"
         letter = raw.get("correct_answer", "")
         answer = f"{letter} ({options[letter]})" if options and letter in options else letter
-        assistant = (f"**Correct Answer:** {answer}\n\n**Step-by-Step Explanation:**\n"
-                     f"{raw.get('explanation', '')}")
+        # Reason first, answer last: the model works the problem out before it
+        # commits to a letter (see the "Exercise answers" rule above).
+        assistant = (f"**Step-by-Step Explanation:**\n{raw.get('explanation', '')}\n\n"
+                     f"**Correct Answer:** {answer}")
         return [_chat(item_id, category, topic, user, assistant, template_key(question))], None
 
     if category == "grading_rubrics":
