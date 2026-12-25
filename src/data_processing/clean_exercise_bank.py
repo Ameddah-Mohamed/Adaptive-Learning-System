@@ -18,6 +18,9 @@ Fixes found in the December data-quality review:
 4. Phase 2: Q7's regex options copied from the original PDF; distinct
    distractors for 5 calculation items whose options repeated a value; the
    6 PP-attachment items corrected from C_n to C_(n+1) parse trees.
+5. The 8 BPE items (EX-BPE-*) treated whole words as single symbols, so the
+   "first merge" was just the most frequent word. They now split words into
+   characters and ask for the most frequent character pair (or tied pairs).
 
 The script is idempotent: running it again on its own output changes nothing.
 
@@ -26,6 +29,7 @@ The script is idempotent: running it again on its own output changes nothing.
 """
 
 import argparse
+import ast
 import hashlib
 import json
 import math
@@ -266,6 +270,78 @@ def fix_pp_attachment_catalan(rows: List[Dict[str, Any]]) -> List[str]:
     return log
 
 
+def _bpe_corpus(question: str) -> Dict[str, int]:
+    """Word -> frequency from the corpus dict in a BPE question, in either the
+    old whole-word form ('low </w>') or the fixed character form ('l o w </w>')."""
+    corpus = ast.literal_eval(re.search(r"\{[^{}]*\}", question).group(0))
+    return {key.replace("</w>", "").replace(" ", ""): freq for key, freq in corpus.items()}
+
+
+def _pair_str(pairs: List[Tuple[str, str]]) -> str:
+    return " and ".join(f"('{a}', '{b}')" for a, b in pairs)
+
+
+def fix_bpe_first_merge(rows: List[Dict[str, Any]]) -> List[str]:
+    """
+    EX-BPE-0n treated whole words as single symbols, so the "first merge" was
+    just (most frequent word, </w>): that is not BPE, which starts from single
+    characters. The corpus is kept; each word is split into characters + </w>,
+    adjacent pairs are counted weighted by word frequency, and the answer is the
+    most frequent pair. Four corpora have a tie for the top count, so the
+    question asks for every pair reaching it. Options list pairs only (showing
+    the counts would give the answer away); one distractor is the old
+    whole-word answer, the misconception the broken items taught.
+    """
+    log = []
+    for row in rows:
+        if not re.fullmatch(r"EX-BPE-\d+", row["id"]):
+            continue
+        corpus = _bpe_corpus(row["question"])
+        counts: Dict[Tuple[str, str], int] = {}
+        sources: Dict[Tuple[str, str], List[str]] = {}
+        for word, freq in corpus.items():
+            symbols = list(word) + ["</w>"]
+            pairs = list(zip(symbols, symbols[1:]))
+            for pair in dict.fromkeys(pairs):
+                n = pairs.count(pair)
+                counts[pair] = counts.get(pair, 0) + n * freq
+                sources.setdefault(pair, []).append(f"{word} {freq}" if n == 1 else f"{word} {n}×{freq}")
+        tiers = sorted(set(counts.values()), reverse=True)
+        tier = [sorted(p for p, c in counts.items() if c == t) for t in tiers[:3]]
+        top_word = max(corpus, key=corpus.get)
+        values = [_pair_str(tier[0]), _pair_str(tier[1][:2]), _pair_str(tier[2][:2]),
+                  f"('{top_word}', '</w>')"]
+        split = "{" + ", ".join(f"'{' '.join(w)} </w>': {f}" for w, f in corpus.items()) + "}"
+        question = (
+            "In BPE, every word starts as a sequence of single characters followed by the "
+            f"end-of-word marker </w>. Given the corpus with word frequencies {split}, which "
+            "adjacent symbol pair has the highest frequency and is merged first? If several "
+            "pairs tie, choose the option that lists all of them.")
+        lines = [f"- {_pair_str([p])}: {' + '.join(sources[p])} = {counts[p]}"
+                 for t in tier[:2] for p in t]
+        best = tier[0]
+        if len(best) == 1:
+            verdict = (f"The highest count is {tiers[0]}, reached only by {_pair_str(best)}, so the "
+                       f"first merge creates the new symbol '{best[0][0]}{best[0][1]}'.")
+        else:
+            verdict = (f"The highest count is {tiers[0]}, reached by {_pair_str(best)}. They tie, so "
+                       "either could be merged first; an implementation breaks the tie with a "
+                       "fixed rule, such as taking the first pair it found.")
+        explanation = (
+            f"BPE starts from single characters, so the corpus is {split}. Count every adjacent "
+            "pair, weighted by the frequency of the words it appears in (twice if it appears "
+            "twice in a word):\n" + "\n".join(lines) + f"\n\n{verdict} Answering "
+            f"('{top_word}', '</w>') treats a whole word as one symbol, which BPE never does "
+            "at the start.")
+        if row["question"] != question or row["explanation"] != explanation \
+                or sorted(row["options"].values()) != sorted(values):
+            row["question"], row["explanation"] = question, explanation
+            row["options"] = dict(zip("ABCD", values))
+            row["correct_answer"] = "A"
+            log.append(f"{row['id']}: first merge corrected to {_pair_str(best)} = {tiers[0]}")
+    return log
+
+
 def balance_calculation_options(rows: List[Dict[str, Any]]) -> List[str]:
     """
     Shuffle generated calculation items' options with a per-id seed.
@@ -320,6 +396,7 @@ def clean_bank(rows: List[Dict[str, Any]], exam_path: Path = FINAL_2024_PATH) ->
         "stray_s_removed": strip_stray_s(rows),
         "distinct_distractors": apply_manual_option_values(rows),
         "pp_attachment_corrected": fix_pp_attachment_catalan(rows),
+        "bpe_first_merge_corrected": fix_bpe_first_merge(rows),
         "calculation_options_shuffled": balance_calculation_options(rows),
         "needs_review": flag_needs_review(rows),
     }

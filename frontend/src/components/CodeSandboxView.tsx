@@ -969,6 +969,20 @@ export const CodeSandboxView: React.FC<CodeSandboxViewProps> = ({
                           </div>
                         </div>
 
+                        {execResult?.intrusion?.flagged && (
+                          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-danger/35 bg-danger/10 px-2.5 py-1.5 font-sans text-[10.5px] text-danger">
+                            <span className="flex items-center gap-1.5">
+                              <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+                              <span>{execResult.intrusion.message}</span>
+                            </span>
+                            {(execResult.intrusion.rate_limited || execResult.intrusion.blocked) && (
+                              <Badge variant="danger">
+                                {execResult.intrusion.blocked ? 'Blocked' : 'Rate-limited'}
+                              </Badge>
+                            )}
+                          </div>
+                        )}
+
                         {/* Per-test checklist from execution.details */}
                         {execution.details && execution.details.length > 0 && (
                           <div className="space-y-1 font-sans">
