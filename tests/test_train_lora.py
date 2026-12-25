@@ -12,7 +12,7 @@ from src.models.train_lora import EOS, ROOT, TARGETS, check_trainable_parameters
 
 def read_subset(name):
     path = ROOT / "data/sft" / f"pilot_{name}.jsonl"
-    return [json.loads(line) for line in path.read_text().splitlines()]
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
 
 
 def test_pilot_split_integrity():
