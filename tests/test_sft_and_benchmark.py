@@ -57,7 +57,7 @@ def test_committed_splits_match_the_builder(tmp_path):
     """data/sft/nlp_sft_{train,val}.jsonl must be what the builder produces (rerun it after editing sources)."""
     _compile_in(tmp_path)
     for name in ("nlp_sft_train", "nlp_sft_val"):
-        assert (tmp_path / f"{name}.jsonl").read_text() == (SFT_DIR / f"{name}.jsonl").read_text(), (
+        assert (tmp_path / f"{name}.jsonl").read_text(encoding="utf-8") == (SFT_DIR / f"{name}.jsonl").read_text(encoding="utf-8"), (
             f"{name}.jsonl is stale: run python -m src.data_processing.validate_sft_dataset")
 
 

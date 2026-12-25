@@ -138,7 +138,7 @@ def test_explicit_chapter_wins_and_unknown_is_ignored():
 
 
 def test_every_exercise_bank_topic_resolves():
-    topics = {json.loads(line)["topic"] for line in EXERCISE_BANK.open()}
+    topics = {json.loads(line)["topic"] for line in EXERCISE_BANK.open(encoding="utf-8")}
     unresolved = {t for t in topics if resolve_chapter(t) is None}
     assert unresolved == {"Distributed Deep Learning & Ring-AllReduce"}
 
