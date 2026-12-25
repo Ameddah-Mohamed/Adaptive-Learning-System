@@ -1,0 +1,128 @@
+group,write_a_correction,id,chapter,lo_ids,task_type,structure,defects
+bpe-pairs,yes,v3-output-bpe-pairs-04ca5477,2,2.4 2.6,code_output_prediction,default,output_before_trace
+bpe-pairs,no (follows by program),v3-output-bpe-pairs-30548814,2,2.4 2.6,code_output_prediction,default,output_before_trace
+bpe-pairs,no (follows by program),v3-output-bpe-pairs-a9589c00,2,2.4 2.6,code_output_prediction,default,output_before_trace
+bpe-pairs,no (follows by program),v3-output-bpe-pairs-b041992e,2,2.4 2.6,code_output_prediction,default,output_before_trace
+counter,yes,v3-output-counter-09dbb531,2,2.4,code_output_prediction,default,output_before_trace
+counter,no (follows by program),v3-output-counter-139c7a1b,2,2.4,code_output_prediction,default,output_before_trace
+counter,no (follows by program),v3-output-counter-bf03408b,2,2.4,code_output_prediction,default,output_before_trace
+counter,no (follows by program),v3-output-counter-e50410c3,2,2.4,code_output_prediction,default,output_before_trace
+edit-first-row,yes,v3-output-edit-first-row-2bc9b63a,2,2.8,code_output_prediction,default,output_before_trace
+edit-first-row,no (follows by program),v3-output-edit-first-row-67dd4f12,2,2.8,code_output_prediction,default,output_before_trace
+edit-first-row,no (follows by program),v3-output-edit-first-row-906409b1,2,2.8,code_output_prediction,default,output_before_trace
+edit-first-row,no (follows by program),v3-output-edit-first-row-c9eac7de,2,2.8,code_output_prediction,default,output_before_trace
+regex-findall,yes,v3-output-regex-findall-3b729985,2,2.1,code_output_prediction,default,output_before_trace
+regex-findall,no (follows by program),v3-output-regex-findall-710ef178,2,2.1,code_output_prediction,default,output_before_trace
+regex-findall,no (follows by program),v3-output-regex-findall-b340cd8c,2,2.1,code_output_prediction,default,output_before_trace
+regex-findall,no (follows by program),v3-output-regex-findall-c973cb17,2,2.1,code_output_prediction,default,output_before_trace
+regex-sub,yes,v3-output-regex-sub-72ca3256,2,2.1 2.3,code_output_prediction,default,output_before_trace
+regex-sub,no (follows by program),v3-output-regex-sub-7377264e,2,2.1 2.3,code_output_prediction,default,output_before_trace
+regex-sub,no (follows by program),v3-output-regex-sub-9abd5d6d,2,2.1 2.3,code_output_prediction,default,output_before_trace
+regex-sub,no (follows by program),v3-output-regex-sub-e3b75cab,2,2.1 2.3,code_output_prediction,default,output_before_trace
+split-tokenise,yes,v3-output-split-tokenise-1a03611e,2,2.1 2.5,code_output_prediction,default,output_before_trace
+split-tokenise,no (follows by program),v3-output-split-tokenise-2ffc4f3b,2,2.1 2.5,code_output_prediction,default,output_before_trace
+split-tokenise,no (follows by program),v3-output-split-tokenise-91c680f9,2,2.1 2.5,code_output_prediction,default,output_before_trace
+split-tokenise,no (follows by program),v3-output-split-tokenise-c938c220,2,2.1 2.5,code_output_prediction,default,output_before_trace
+code_debugging,yes,v3-review-DEBUG-LAYERNORM-DIM,2,2.7,code_review,already-correct,same_opening_sentence_no_reason_given
+code_debugging,yes,v3-review-DEBUG-SQRT-EPS,2,2.7,code_review,already-correct,same_opening_sentence_no_reason_given
+bigram-zip,yes,v3-output-bigram-zip-68c87d40,3,3.2,code_output_prediction,default,output_before_trace
+bigram-zip,no (follows by program),v3-output-bigram-zip-c5e4c173,3,3.2,code_output_prediction,default,output_before_trace
+bigram-zip,no (follows by program),v3-output-bigram-zip-de6c4a65,3,3.2,code_output_prediction,default,output_before_trace
+bigram-zip,no (follows by program),v3-output-bigram-zip-e160c1ee,3,3.2,code_output_prediction,default,output_before_trace
+padded-bigrams,yes,v3-output-padded-bigrams-066c4026,3,3.1,code_output_prediction,default,output_before_trace
+padded-bigrams,no (follows by program),v3-output-padded-bigrams-725bfb77,3,3.1,code_output_prediction,default,output_before_trace
+padded-bigrams,no (follows by program),v3-output-padded-bigrams-9e2fb424,3,3.1,code_output_prediction,default,output_before_trace
+padded-bigrams,no (follows by program),v3-output-padded-bigrams-e20fadc3,3,3.1,code_output_prediction,default,output_before_trace
+ppl,yes,v3-output-ppl-0f87ce36,3,3.4,code_output_prediction,default,output_before_trace
+ppl,no (follows by program),v3-output-ppl-52af7adb,3,3.4,code_output_prediction,default,output_before_trace
+ppl,no (follows by program),v3-output-ppl-7bf78054,3,3.4,code_output_prediction,default,output_before_trace
+ppl,no (follows by program),v3-output-ppl-ce0dbfdd,3,3.4,code_output_prediction,default,output_before_trace
+code_debugging,yes,v3-review-DEBUG-LAPLACE-DENOMINATOR,3,3.1 3.2 3.7,code_review,already-correct,same_opening_sentence_no_reason_given
+code_debugging,yes,v3-review-DEBUG-NB-VOCAB-LEAK,3,3.7,code_review,already-correct,same_opening_sentence_no_reason_given
+code_debugging,yes,v3-review-DEBUG-PERPLEXITY-SIGN,3,3.4,code_review,already-correct,same_opening_sentence_no_reason_given
+nb-train,yes,v3-output-nb-train-7928eb7a,4,4.2,code_output_prediction,default,output_before_trace
+nb-train,no (follows by program),v3-output-nb-train-ae711c5e,4,4.2,code_output_prediction,default,output_before_trace
+nb-train,no (follows by program),v3-output-nb-train-b170382c,4,4.2,code_output_prediction,default,output_before_trace
+nb-train,no (follows by program),v3-output-nb-train-d8b1293a,4,4.2,code_output_prediction,default,output_before_trace
+sigmoid,yes,v3-output-sigmoid-736ec1d2,5,5.2,code_output_prediction,default,output_before_trace
+sigmoid,no (follows by program),v3-output-sigmoid-7c6c5a2a,5,5.2,code_output_prediction,default,output_before_trace
+sigmoid,no (follows by program),v3-output-sigmoid-8e17a30d,5,5.2,code_output_prediction,default,output_before_trace
+sigmoid,no (follows by program),v3-output-sigmoid-f10ed8a8,5,5.2,code_output_prediction,default,output_before_trace
+code_debugging,yes,v3-review-DEBUG-SOFTMAX-AXIS,5,5.6,code_review,already-correct,same_opening_sentence_no_reason_given
+tfidf-idf,yes,v3-output-tfidf-idf-4921287e,6,6.5,code_output_prediction,default,output_before_trace
+tfidf-idf,no (follows by program),v3-output-tfidf-idf-6879222d,6,6.5,code_output_prediction,default,output_before_trace
+tfidf-idf,no (follows by program),v3-output-tfidf-idf-b9ad7299,6,6.5,code_output_prediction,default,output_before_trace
+tfidf-idf,no (follows by program),v3-output-tfidf-idf-d6d79f13,6,6.5,code_output_prediction,default,output_before_trace
+code_debugging,yes,v3-review-DEBUG-CBOW-SUM-DIM,6,6.2 6.6,code_review,already-correct,same_opening_sentence_no_reason_given
+code_debugging,yes,v3-review-DEBUG-COSINE-AXIS,6,6.4,code_review,already-correct,same_opening_sentence_no_reason_given
+code_debugging,yes,v3-review-DEBUG-SGNS-SIGN,6,6.6,code_review,already-correct,same_opening_sentence_no_reason_given
+code_debugging,yes,v3-review-DEBUG-WEIGHT-TYING,6,6.2,code_review,already-correct,same_opening_sentence_no_reason_given
+argmax-batch,yes,v3-output-argmax-batch-754a180f,7,7.3,code_output_prediction,default,output_before_trace
+argmax-batch,no (follows by program),v3-output-argmax-batch-ad0fcdef,7,7.3,code_output_prediction,default,output_before_trace
+argmax-batch,no (follows by program),v3-output-argmax-batch-c78b9517,7,7.3,code_output_prediction,default,output_before_trace
+argmax-batch,no (follows by program),v3-output-argmax-batch-d1b3d029,7,7.3,code_output_prediction,default,output_before_trace
+broadcast,yes,v3-output-broadcast-0cc57bd7,7,7.3,code_output_prediction,default,output_before_trace
+broadcast,no (follows by program),v3-output-broadcast-78833457,7,7.3,code_output_prediction,default,output_before_trace
+broadcast,no (follows by program),v3-output-broadcast-d0d5a982,7,7.3,code_output_prediction,default,output_before_trace
+broadcast,no (follows by program),v3-output-broadcast-e2bd6387,7,7.3,code_output_prediction,default,output_before_trace
+embedding-shape,yes,v3-output-embedding-shape-23c77543,7,7.3,code_output_prediction,default,output_before_trace
+embedding-shape,no (follows by program),v3-output-embedding-shape-53d9f782,7,7.3,code_output_prediction,default,output_before_trace
+embedding-shape,no (follows by program),v3-output-embedding-shape-74709b73,7,7.3,code_output_prediction,default,output_before_trace
+embedding-shape,no (follows by program),v3-output-embedding-shape-db221fa7,7,7.3,code_output_prediction,default,output_before_trace
+linear-params,yes,v3-output-linear-params-1b0b22e6,7,7.1 7.3,code_output_prediction,default,output_before_trace
+linear-params,no (follows by program),v3-output-linear-params-5ba39c06,7,7.1 7.3,code_output_prediction,default,output_before_trace
+linear-params,no (follows by program),v3-output-linear-params-a472ee4f,7,7.1 7.3,code_output_prediction,default,output_before_trace
+linear-params,no (follows by program),v3-output-linear-params-da1fc12c,7,7.1 7.3,code_output_prediction,default,output_before_trace
+no-grad,yes,v3-output-no-grad-0d37f011,7,7.6,code_output_prediction,default,output_before_trace
+no-grad,no (follows by program),v3-output-no-grad-205a949f,7,7.6,code_output_prediction,default,output_before_trace
+no-grad,no (follows by program),v3-output-no-grad-491ee920,7,7.6,code_output_prediction,default,output_before_trace
+no-grad,no (follows by program),v3-output-no-grad-f5f9d14b,7,7.6,code_output_prediction,default,output_before_trace
+lstm-shapes,yes,v3-output-lstm-shapes-23ee47a5,8,8.4 8.5,code_output_prediction,default,output_before_trace
+lstm-shapes,no (follows by program),v3-output-lstm-shapes-e164ee07,8,8.4 8.5,code_output_prediction,default,output_before_trace
+lstm-shapes,no (follows by program),v3-output-lstm-shapes-f7bd7ad2,8,8.4 8.5,code_output_prediction,default,output_before_trace
+lstm-shapes,no (follows by program),v3-output-lstm-shapes-fc4eec6a,8,8.4 8.5,code_output_prediction,default,output_before_trace
+code_debugging,yes,v3-review-DEBUG-BILSTM-CONCAT,8,8.4,code_review,already-correct,same_opening_sentence_no_reason_given
+attention-shapes,yes,v3-output-attention-shapes-6244b34b,9,9.2,code_output_prediction,default,output_before_trace
+attention-shapes,no (follows by program),v3-output-attention-shapes-9c5f7d57,9,9.2,code_output_prediction,default,output_before_trace
+attention-shapes,no (follows by program),v3-output-attention-shapes-a0754bf8,9,9.2,code_output_prediction,default,output_before_trace
+attention-shapes,no (follows by program),v3-output-attention-shapes-adf533ae,9,9.2,code_output_prediction,default,output_before_trace
+causal-mask,yes,v3-output-causal-mask-0d93cf0d,9,9.5,code_output_prediction,default,output_before_trace
+causal-mask,no (follows by program),v3-output-causal-mask-393bc712,9,9.5,code_output_prediction,default,output_before_trace
+causal-mask,no (follows by program),v3-output-causal-mask-dbd47e84,9,9.5,code_output_prediction,default,output_before_trace
+causal-mask,no (follows by program),v3-output-causal-mask-e15db682,9,9.5,code_output_prediction,default,output_before_trace
+heads-shape,yes,v3-output-heads-shape-221265f9,9,9.3,code_output_prediction,default,output_before_trace
+heads-shape,no (follows by program),v3-output-heads-shape-4f87354d,9,9.3,code_output_prediction,default,output_before_trace
+heads-shape,no (follows by program),v3-output-heads-shape-cb5a84fb,9,9.3,code_output_prediction,default,output_before_trace
+heads-shape,no (follows by program),v3-output-heads-shape-ce235c74,9,9.3,code_output_prediction,default,output_before_trace
+residual,yes,v3-output-residual-20d3950c,9,9.4,code_output_prediction,default,output_before_trace
+residual,no (follows by program),v3-output-residual-2dd1fbd7,9,9.4,code_output_prediction,default,output_before_trace
+residual,no (follows by program),v3-output-residual-6a4d6b9b,9,9.4,code_output_prediction,default,output_before_trace
+residual,no (follows by program),v3-output-residual-d024154f,9,9.4,code_output_prediction,default,output_before_trace
+code_debugging,yes,v3-review-DEBUG-CAUSAL-MASK,9,9.5,code_review,already-correct,same_opening_sentence_no_reason_given
+code_debugging,yes,v3-review-DEBUG-MASK-AFTER-SOFTMAX,9,9.5,code_review,already-correct,same_opening_sentence_no_reason_given
+code_debugging,yes,v3-review-DEBUG-MHA-CONTIGUOUS,9,9.2 9.3,code_review,already-correct,same_opening_sentence_no_reason_given
+code_debugging,yes,v3-review-DEBUG-MHA-VIEW,9,9.2 9.3,code_review,already-correct,same_opening_sentence_no_reason_given
+code_debugging,yes,v3-review-DEBUG-MLM-LABELS,9,9.5,code_review,already-correct,same_opening_sentence_no_reason_given
+code_debugging,yes,v3-review-DEBUG-MODULELIST,9,9.4,code_review,already-correct,same_opening_sentence_no_reason_given
+cumsum-topp,yes,v3-output-cumsum-topp-8efcf39b,10,10.2,code_output_prediction,default,output_before_trace
+cumsum-topp,no (follows by program),v3-output-cumsum-topp-9aeac86b,10,10.2,code_output_prediction,default,output_before_trace
+cumsum-topp,no (follows by program),v3-output-cumsum-topp-af5d5228,10,10.2,code_output_prediction,default,output_before_trace
+cumsum-topp,no (follows by program),v3-output-cumsum-topp-d90f222b,10,10.2,code_output_prediction,default,output_before_trace
+ignore-index,yes,v3-output-ignore-index-0ebb7e66,10,10.3,code_output_prediction,default,output_before_trace
+ignore-index,no (follows by program),v3-output-ignore-index-3ee28d11,10,10.3,code_output_prediction,default,output_before_trace
+ignore-index,no (follows by program),v3-output-ignore-index-a4e8ed6c,10,10.3,code_output_prediction,default,output_before_trace
+ignore-index,no (follows by program),v3-output-ignore-index-cc777447,10,10.3,code_output_prediction,default,output_before_trace
+wordpiece,yes,v3-output-wordpiece-41d79244,11,11.2,code_output_prediction,default,output_before_trace
+wordpiece,no (follows by program),v3-output-wordpiece-c93642be,11,11.2,code_output_prediction,default,output_before_trace
+wordpiece,no (follows by program),v3-output-wordpiece-d85fb009,11,11.2,code_output_prediction,default,output_before_trace
+wordpiece,no (follows by program),v3-output-wordpiece-e205ffcd,11,11.2,code_output_prediction,default,output_before_trace
+recall-k,yes,v3-output-recall-k-145d1d00,12,12.5,code_output_prediction,default,output_before_trace
+recall-k,no (follows by program),v3-output-recall-k-2bc099da,12,12.5,code_output_prediction,default,output_before_trace
+recall-k,no (follows by program),v3-output-recall-k-44c4a05a,12,12.5,code_output_prediction,default,output_before_trace
+recall-k,no (follows by program),v3-output-recall-k-ca44dc10,12,12.5,code_output_prediction,default,output_before_trace
+code_debugging,yes,v3-review-DEBUG-RAG-SORT,12,12.6,code_review,already-correct,same_opening_sentence_no_reason_given
+stack-parse,yes,v3-output-stack-parse-00a714df,14,14.3,code_output_prediction,default,output_before_trace
+stack-parse,no (follows by program),v3-output-stack-parse-4404a674,14,14.3,code_output_prediction,default,output_before_trace
+stack-parse,no (follows by program),v3-output-stack-parse-466c1d56,14,14.3,code_output_prediction,default,output_before_trace
+stack-parse,no (follows by program),v3-output-stack-parse-8c0fdecb,14,14.3,code_output_prediction,default,output_before_trace
+code_debugging,yes,v3-review-DEBUG-LEFTARC-ORDER,14,14.3,code_review,already-correct,same_opening_sentence_no_reason_given

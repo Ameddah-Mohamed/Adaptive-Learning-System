@@ -1,0 +1,104 @@
+slot,wave,kind,task_type,chapter,lo,difficulty,variant,original_id,defects,task,minutes,review_minutes,effort
+YAC-C01,1,correction,code_output_prediction,2,2.4,intermediate,,v3-output-bpe-pairs-04ca5477,output_before_trace,Trace the program line by line; give the output last (family bpe-pairs).,10,4,trace_fix
+YAC-C07,1,correction,code_review,2,2.7,intermediate,,v3-review-DEBUG-LAYERNORM-DIM,canned_text,"Say why the code is right, line by line where it matters, and which typical bug it avoids. (The objective 2.7 of V3.1 looks wrong; proposed: 9.4. Not confirmed yet, so keep 2.7.)",5,3,review_fix
+YAC-E01,1,extension,multi_step_exercise,11,11.2,beginner,,,,"Words become subwords, then [CLS] and [SEP] are added and the sequence is cut at the maximum length. Follow the counts.",20,7,math_new
+YAC-E08,1,extension,code_implementation,2,2.3,beginner,,,,A small ELIZA: an ordered list of regex rules with capture groups and pronoun swapping.,35,12,implement
+YAC-E22,1,extension,code_debugging,2,2.6,intermediate,,,,BPE segmentation applies the merges in the wrong order.,20,7,debug
+YAC-C02,2,correction,code_output_prediction,2,2.4,intermediate,,v3-output-counter-09dbb531,output_before_trace,Trace the program line by line; give the output last (family counter).,10,4,trace_fix
+YAC-C03,2,correction,code_output_prediction,2,2.8,intermediate,,v3-output-edit-first-row-2bc9b63a,output_before_trace,Trace the program line by line; give the output last (family edit-first-row).,10,4,trace_fix
+YAC-C04,2,correction,code_output_prediction,2,2.1,intermediate,,v3-output-regex-findall-3b729985,output_before_trace,Trace the program line by line; give the output last (family regex-findall).,10,4,trace_fix
+YAC-C05,2,correction,code_output_prediction,2,2.1,intermediate,,v3-output-regex-sub-72ca3256,output_before_trace,Trace the program line by line; give the output last (family regex-sub).,10,4,trace_fix
+YAC-C06,2,correction,code_output_prediction,2,2.1,intermediate,,v3-output-split-tokenise-1a03611e,output_before_trace,Trace the program line by line; give the output last (family split-tokenise).,10,4,trace_fix
+YAC-C08,2,correction,code_review,2,2.7,intermediate,,v3-review-DEBUG-SQRT-EPS,canned_text,"Say why the code is right, line by line where it matters, and which typical bug it avoids. (The objective 2.7 of V3.1 looks wrong; proposed: 9.4. Not confirmed yet, so keep 2.7.)",5,3,review_fix
+YAC-C09,2,correction,code_output_prediction,3,3.2,intermediate,,v3-output-bigram-zip-68c87d40,output_before_trace,Trace the program line by line; give the output last (family bigram-zip).,10,4,trace_fix
+YAC-C10,2,correction,code_output_prediction,3,3.1,intermediate,,v3-output-padded-bigrams-066c4026,output_before_trace,Trace the program line by line; give the output last (family padded-bigrams).,10,4,trace_fix
+YAC-C11,2,correction,code_output_prediction,3,3.4,intermediate,,v3-output-ppl-0f87ce36,output_before_trace,Trace the program line by line; give the output last (family ppl).,10,4,trace_fix
+YAC-C12,2,correction,code_review,3,3.1,intermediate,,v3-review-DEBUG-LAPLACE-DENOMINATOR,canned_text,"Say why the code is right, line by line where it matters, and which typical bug it avoids.",5,3,review_fix
+YAC-C13,2,correction,code_review,3,3.7,intermediate,,v3-review-DEBUG-NB-VOCAB-LEAK,canned_text,"Say why the code is right, line by line where it matters, and which typical bug it avoids. (The objective 3.7 of V3.1 looks wrong; proposed: 4.3. Not confirmed yet, so keep 3.7.)",5,3,review_fix
+YAC-C14,2,correction,code_review,3,3.4,intermediate,,v3-review-DEBUG-PERPLEXITY-SIGN,canned_text,"Say why the code is right, line by line where it matters, and which typical bug it avoids.",5,3,review_fix
+YAC-C15,2,correction,code_output_prediction,4,4.2,intermediate,,v3-output-nb-train-7928eb7a,output_before_trace,Trace the program line by line; give the output last (family nb-train).,10,4,trace_fix
+YAC-C16,2,correction,code_output_prediction,5,5.2,intermediate,,v3-output-sigmoid-736ec1d2,output_before_trace,Trace the program line by line; give the output last (family sigmoid).,10,4,trace_fix
+YAC-C17,2,correction,code_review,5,5.6,intermediate,,v3-review-DEBUG-SOFTMAX-AXIS,canned_text,"Say why the code is right, line by line where it matters, and which typical bug it avoids.",5,3,review_fix
+YAC-C18,2,correction,code_output_prediction,6,6.5,intermediate,,v3-output-tfidf-idf-4921287e,output_before_trace,Trace the program line by line; give the output last (family tfidf-idf).,10,4,trace_fix
+YAC-C19,2,correction,code_review,6,6.2,intermediate,,v3-review-DEBUG-CBOW-SUM-DIM,canned_text,"Say why the code is right, line by line where it matters, and which typical bug it avoids.",5,3,review_fix
+YAC-C20,2,correction,code_review,6,6.4,intermediate,,v3-review-DEBUG-COSINE-AXIS,canned_text,"Say why the code is right, line by line where it matters, and which typical bug it avoids.",5,3,review_fix
+YAC-C21,2,correction,code_review,6,6.6,intermediate,,v3-review-DEBUG-SGNS-SIGN,canned_text,"Say why the code is right, line by line where it matters, and which typical bug it avoids.",5,3,review_fix
+YAC-C22,2,correction,code_review,6,6.2,intermediate,,v3-review-DEBUG-WEIGHT-TYING,canned_text,"Say why the code is right, line by line where it matters, and which typical bug it avoids. (The objective 6.2 of V3.1 looks wrong; proposed: 9.7. Not confirmed yet, so keep 6.2.)",5,3,review_fix
+YAC-C23,2,correction,code_output_prediction,7,7.3,intermediate,,v3-output-argmax-batch-754a180f,output_before_trace,Trace the program line by line; give the output last (family argmax-batch).,10,4,trace_fix
+YAC-C24,2,correction,code_output_prediction,7,7.3,intermediate,,v3-output-broadcast-0cc57bd7,output_before_trace,Trace the program line by line; give the output last (family broadcast).,10,4,trace_fix
+YAC-C25,2,correction,code_output_prediction,7,7.3,intermediate,,v3-output-embedding-shape-23c77543,output_before_trace,Trace the program line by line; give the output last (family embedding-shape).,10,4,trace_fix
+YAC-C26,2,correction,code_output_prediction,7,7.1,intermediate,,v3-output-linear-params-1b0b22e6,output_before_trace,Trace the program line by line; give the output last (family linear-params).,10,4,trace_fix
+YAC-C27,2,correction,code_output_prediction,7,7.6,intermediate,,v3-output-no-grad-0d37f011,output_before_trace,Trace the program line by line; give the output last (family no-grad).,10,4,trace_fix
+YAC-C28,2,correction,code_output_prediction,8,8.4,intermediate,,v3-output-lstm-shapes-23ee47a5,output_before_trace,Trace the program line by line; give the output last (family lstm-shapes).,10,4,trace_fix
+YAC-C29,2,correction,code_review,8,8.4,intermediate,,v3-review-DEBUG-BILSTM-CONCAT,canned_text,"Say why the code is right, line by line where it matters, and which typical bug it avoids.",5,3,review_fix
+YAC-C30,2,correction,code_output_prediction,9,9.2,intermediate,,v3-output-attention-shapes-6244b34b,output_before_trace,Trace the program line by line; give the output last (family attention-shapes).,10,4,trace_fix
+YAC-C31,2,correction,code_output_prediction,9,9.5,intermediate,,v3-output-causal-mask-0d93cf0d,output_before_trace,Trace the program line by line; give the output last (family causal-mask).,10,4,trace_fix
+YAC-C32,2,correction,code_output_prediction,9,9.3,intermediate,,v3-output-heads-shape-221265f9,output_before_trace,Trace the program line by line; give the output last (family heads-shape).,10,4,trace_fix
+YAC-C33,2,correction,code_output_prediction,9,9.4,intermediate,,v3-output-residual-20d3950c,output_before_trace,Trace the program line by line; give the output last (family residual).,10,4,trace_fix
+YAC-C34,2,correction,code_review,9,9.5,intermediate,,v3-review-DEBUG-CAUSAL-MASK,canned_text,"Say why the code is right, line by line where it matters, and which typical bug it avoids.",5,3,review_fix
+YAC-C35,2,correction,code_review,9,9.5,intermediate,,v3-review-DEBUG-MASK-AFTER-SOFTMAX,canned_text,"Say why the code is right, line by line where it matters, and which typical bug it avoids.",5,3,review_fix
+YAC-C36,2,correction,code_review,9,9.2,intermediate,,v3-review-DEBUG-MHA-CONTIGUOUS,canned_text,"Say why the code is right, line by line where it matters, and which typical bug it avoids.",5,3,review_fix
+YAC-C37,2,correction,code_review,9,9.2,intermediate,,v3-review-DEBUG-MHA-VIEW,canned_text,"Say why the code is right, line by line where it matters, and which typical bug it avoids.",5,3,review_fix
+YAC-C38,2,correction,code_review,9,9.5,intermediate,,v3-review-DEBUG-MLM-LABELS,canned_text,"Say why the code is right, line by line where it matters, and which typical bug it avoids. (The objective 9.5 of V3.1 looks wrong; proposed: 11.3. Not confirmed yet, so keep 9.5.)",5,3,review_fix
+YAC-C39,2,correction,code_review,9,9.4,intermediate,,v3-review-DEBUG-MODULELIST,canned_text,"Say why the code is right, line by line where it matters, and which typical bug it avoids.",5,3,review_fix
+YAC-C40,2,correction,code_output_prediction,10,10.2,intermediate,,v3-output-cumsum-topp-8efcf39b,output_before_trace,Trace the program line by line; give the output last (family cumsum-topp).,10,4,trace_fix
+YAC-C41,2,correction,code_output_prediction,10,10.3,intermediate,,v3-output-ignore-index-0ebb7e66,output_before_trace,Trace the program line by line; give the output last (family ignore-index).,10,4,trace_fix
+YAC-C42,2,correction,code_output_prediction,11,11.2,intermediate,,v3-output-wordpiece-41d79244,output_before_trace,Trace the program line by line; give the output last (family wordpiece).,10,4,trace_fix
+YAC-C43,2,correction,code_output_prediction,12,12.5,intermediate,,v3-output-recall-k-145d1d00,output_before_trace,Trace the program line by line; give the output last (family recall-k).,10,4,trace_fix
+YAC-C44,2,correction,code_review,12,12.6,intermediate,,v3-review-DEBUG-RAG-SORT,canned_text,"Say why the code is right, line by line where it matters, and which typical bug it avoids.",5,3,review_fix
+YAC-C45,2,correction,code_output_prediction,14,14.3,intermediate,,v3-output-stack-parse-00a714df,output_before_trace,Trace the program line by line; give the output last (family stack-parse).,10,4,trace_fix
+YAC-C46,2,correction,code_review,14,14.3,intermediate,,v3-review-DEBUG-LEFTARC-ORDER,canned_text,"Say why the code is right, line by line where it matters, and which typical bug it avoids.",5,3,review_fix
+YAC-E09,2,extension,code_implementation,2,2.5,beginner,,,,"Greedy longest-match (MaxMatch) word segmentation, with single characters as the fallback.",35,12,implement
+YAC-E10,2,extension,code_implementation,3,3.5,beginner,,,,"Generate a sentence from a bigram model; random numbers are passed in, so that the output is fixed.",35,12,implement
+YAC-E11,2,extension,code_implementation,3,3.8,intermediate,,,,"Linear interpolation of unigram, bigram and trigram estimates, and a grid search for the weights on held-out text.",35,12,implement
+YAC-E12,2,extension,code_implementation,7,7.6,advanced,,,,"Forward and backward pass of a two-layer network in NumPy, checked against numerical gradients.",35,12,implement
+YAC-E13,2,extension,code_implementation,8,8.1,intermediate,,,,"RNN forward pass over a sequence, compared with torch.nn.RNN.",35,12,implement
+YAC-E14,2,extension,code_implementation,8,8.2,intermediate,,,,One training step of an RNN language model with teacher forcing: shifted targets and cross-entropy.,35,12,implement
+YAC-E15,2,extension,code_implementation,8,8.5,advanced,,,,"An LSTM cell from its equations, compared with torch.nn.LSTMCell.",35,12,implement
+YAC-E16,2,extension,code_implementation,9,9.4,advanced,,,,"A pre-norm transformer block: residual stream, attention (may be given), feed-forward layer. Test shapes and residual path.",35,12,implement
+YAC-E17,2,extension,code_implementation,9,9.7,intermediate,,,,A language-model head that shares its weights with the embedding layer. Test that both use one tensor.,35,12,implement
+YAC-E18,2,extension,code_implementation,10,10.7,intermediate,,,,"A LoRA wrapper around nn.Linear: frozen base weights, zero initial change, and a merge function.",35,12,implement
+YAC-E19,2,extension,code_implementation,11,11.3,intermediate,,,,Create masked-language-model inputs and labels with the 80/10/10 rule and a fixed random generator.,35,12,implement
+YAC-E20,2,extension,code_implementation,12,12.4,beginner,,,,Build an inverted index and answer AND queries by intersecting sorted postings lists.,35,12,implement
+YAC-E21,2,extension,code_implementation,12,12.6,intermediate,,,,"Dense retrieval: normalise, score with a matrix product, return the best k passages.",35,12,implement
+YAC-E23,2,extension,code_debugging,2,2.8,intermediate,,,,The backtrace of the edit-distance table follows the wrong neighbour when costs tie or letters match.,20,7,debug
+YAC-E24,2,extension,code_debugging,3,3.8,beginner,,,,"The interpolation weights do not sum to one, so the probabilities do not either.",20,7,debug
+YAC-E25,2,extension,code_debugging,4,4.7,intermediate,,,,A function that should return macro-averaged recall returns the micro average.,20,7,debug
+YAC-E26,2,extension,code_debugging,5,5.5,intermediate,,,,"The L2 penalty is also applied to the bias, or has the wrong sign in the update.",20,7,debug
+YAC-E27,2,extension,code_debugging,6,6.3,beginner,,,,The co-occurrence window also counts the target word itself.,20,7,debug
+YAC-E28,2,extension,code_debugging,8,8.6,intermediate,,,,The decoder starts from a zero state instead of the last encoder state.,20,7,debug
+YAC-E29,2,extension,code_debugging,10,10.2,intermediate,,,,Top-p removes the word that crosses the threshold.,20,7,debug
+YAC-E30,2,extension,code_debugging,11,11.4,advanced,,,,Mean pooling of BERT outputs includes the padding tokens.,20,7,debug
+YAC-E31,2,extension,code_debugging,12,12.4,beginner,,,,"The query is not normalised like the documents, so nothing is found.",20,7,debug
+YAC-E32,2,extension,submission_assessment,2,2.6,intermediate,35 to 65 %,,,One exercise with a marking scheme; the student hands in a short Python function. This submission deserves 35 to 65 % of the points.,16,6,grading
+YAC-E33,2,extension,submission_assessment,2,2.6,advanced,65 to 95 %,,,One exercise with a marking scheme; the student hands in a short Python function. This submission deserves 65 to 95 % of the points.,16,6,grading
+YAC-E34,2,extension,submission_assessment,3,3.7,intermediate,35 to 65 %,,,One exercise with a marking scheme; the student hands in a calculation. This submission deserves 35 to 65 % of the points.,16,6,grading
+YAC-E35,2,extension,submission_assessment,3,3.7,advanced,65 to 95 %,,,One exercise with a marking scheme; the student hands in a calculation. This submission deserves 65 to 95 % of the points.,16,6,grading
+YAC-E36,2,extension,submission_assessment,4,4.3,intermediate,35 to 65 %,,,One exercise with a marking scheme; the student hands in a calculation. This submission deserves 35 to 65 % of the points.,16,6,grading
+YAC-E37,2,extension,submission_assessment,4,4.3,advanced,65 to 95 %,,,One exercise with a marking scheme; the student hands in a calculation. This submission deserves 65 to 95 % of the points.,16,6,grading
+YAC-E38,2,extension,submission_assessment,5,5.4,intermediate,35 to 65 %,,,One exercise with a marking scheme; the student hands in a derivation. This submission deserves 35 to 65 % of the points.,16,6,grading
+YAC-E39,2,extension,submission_assessment,5,5.4,advanced,65 to 95 %,,,One exercise with a marking scheme; the student hands in a derivation. This submission deserves 65 to 95 % of the points.,16,6,grading
+YAC-E40,2,extension,submission_assessment,6,6.5,intermediate,35 to 65 %,,,One exercise with a marking scheme; the student hands in a calculation. This submission deserves 35 to 65 % of the points.,16,6,grading
+YAC-E41,2,extension,submission_assessment,6,6.5,advanced,65 to 95 %,,,One exercise with a marking scheme; the student hands in a calculation. This submission deserves 65 to 95 % of the points.,16,6,grading
+YAC-E42,2,extension,submission_assessment,7,7.6,intermediate,35 to 65 %,,,One exercise with a marking scheme; the student hands in a derivation. This submission deserves 35 to 65 % of the points.,16,6,grading
+YAC-E43,2,extension,submission_assessment,7,7.6,advanced,65 to 95 %,,,One exercise with a marking scheme; the student hands in a derivation. This submission deserves 65 to 95 % of the points.,16,6,grading
+YAC-E44,2,extension,submission_assessment,8,8.5,intermediate,35 to 65 %,,,One exercise with a marking scheme; the student hands in a written explanation. This submission deserves 35 to 65 % of the points.,16,6,grading
+YAC-E45,2,extension,submission_assessment,8,8.5,advanced,65 to 95 %,,,One exercise with a marking scheme; the student hands in a written explanation. This submission deserves 65 to 95 % of the points.,16,6,grading
+YAC-E46,2,extension,submission_assessment,9,9.2,intermediate,35 to 65 %,,,One exercise with a marking scheme; the student hands in a short PyTorch function. This submission deserves 35 to 65 % of the points.,16,6,grading
+YAC-E47,2,extension,submission_assessment,9,9.2,advanced,65 to 95 %,,,One exercise with a marking scheme; the student hands in a short PyTorch function. This submission deserves 65 to 95 % of the points.,16,6,grading
+YAC-E48,2,extension,submission_assessment,10,10.2,intermediate,35 to 65 %,,,One exercise with a marking scheme; the student hands in a calculation. This submission deserves 35 to 65 % of the points.,16,6,grading
+YAC-E49,2,extension,submission_assessment,10,10.2,advanced,65 to 95 %,,,One exercise with a marking scheme; the student hands in a calculation. This submission deserves 65 to 95 % of the points.,16,6,grading
+YAC-E50,2,extension,submission_assessment,11,11.3,intermediate,35 to 65 %,,,One exercise with a marking scheme; the student hands in a written explanation. This submission deserves 35 to 65 % of the points.,16,6,grading
+YAC-E51,2,extension,submission_assessment,11,11.3,advanced,65 to 95 %,,,One exercise with a marking scheme; the student hands in a written explanation. This submission deserves 65 to 95 % of the points.,16,6,grading
+YAC-E52,2,extension,submission_assessment,12,12.5,intermediate,35 to 65 %,,,One exercise with a marking scheme; the student hands in a calculation. This submission deserves 35 to 65 % of the points.,16,6,grading
+YAC-E53,2,extension,submission_assessment,12,12.5,advanced,65 to 95 %,,,One exercise with a marking scheme; the student hands in a calculation. This submission deserves 65 to 95 % of the points.,16,6,grading
+YAC-E54,2,extension,submission_assessment,13,13.6,intermediate,35 to 65 %,,,One exercise with a marking scheme; the student hands in a table. This submission deserves 35 to 65 % of the points.,16,6,grading
+YAC-E55,2,extension,submission_assessment,13,13.6,advanced,65 to 95 %,,,One exercise with a marking scheme; the student hands in a table. This submission deserves 65 to 95 % of the points.,16,6,grading
+YAC-E56,2,extension,submission_assessment,14,14.3,intermediate,35 to 65 %,,,One exercise with a marking scheme; the student hands in a list of parser steps. This submission deserves 35 to 65 % of the points.,16,6,grading
+YAC-E57,2,extension,submission_assessment,14,14.3,advanced,65 to 95 %,,,One exercise with a marking scheme; the student hands in a list of parser steps. This submission deserves 65 to 95 % of the points.,16,6,grading
+YAC-E02,3,extension,multi_step_exercise,11,11.3,intermediate,,,,"Masked language modelling on a sequence of 200 tokens: expected numbers of chosen, masked, replaced and kept tokens, and which ones enter the loss.",20,7,math_new
+YAC-E03,3,extension,multi_step_exercise,13,13.6,advanced,,,,Fill a CKY table for a five-word sentence with a small grammar in Chomsky normal form. Show every split point that succeeds.,20,7,math_new
+YAC-E04,3,extension,multi_step_exercise,13,13.8,intermediate,,,,"Two parse trees in bracket form: list the labelled spans of both, then compute labelled precision and recall.",20,7,math_new
+YAC-E05,3,extension,multi_step_exercise,14,14.3,intermediate,,,,"Arc-standard parsing of a five-word sentence: stack, buffer, action and new arc at every step.",20,7,math_new
+YAC-E06,3,extension,multi_step_exercise,14,14.4,advanced,,,,"Derive the training pairs (configuration, action) that the oracle produces from one gold tree, with the reason for each action.",20,7,math_new
+YAC-E07,3,extension,multi_step_exercise,15,15.1,intermediate,,,,Ring All-Reduce with three workers and vectors of three numbers: show what each worker holds after every step.,20,7,math_new

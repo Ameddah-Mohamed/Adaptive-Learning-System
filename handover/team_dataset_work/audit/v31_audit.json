@@ -1,0 +1,272 @@
+{
+ "rows": 2005,
+ "supervised_tokens_qwen3": 277758,
+ "multi_turn_rows": 0,
+ "task_types": {
+  "calculation_mcq": {
+   "rows": 329,
+   "rows_pct": 16.4,
+   "tokens": 52184,
+   "tokens_pct": 18.8,
+   "median_tokens": 152,
+   "answers_repeating_another_once_numbers_are_masked": 77
+  },
+  "calculation": {
+   "rows": 273,
+   "rows_pct": 13.6,
+   "tokens": 32805,
+   "tokens_pct": 11.8,
+   "median_tokens": 118,
+   "answers_repeating_another_once_numbers_are_masked": 61
+  },
+  "hint": {
+   "rows": 175,
+   "rows_pct": 8.7,
+   "tokens": 8144,
+   "tokens_pct": 2.9,
+   "median_tokens": 48,
+   "answers_repeating_another_once_numbers_are_masked": 48
+  },
+  "work_feedback": {
+   "rows": 163,
+   "rows_pct": 8.1,
+   "tokens": 21077,
+   "tokens_pct": 7.6,
+   "median_tokens": 94,
+   "answers_repeating_another_once_numbers_are_masked": 23
+  },
+  "concept_explanation": {
+   "rows": 163,
+   "rows_pct": 8.1,
+   "tokens": 36417,
+   "tokens_pct": 13.1,
+   "median_tokens": 184,
+   "answers_repeating_another_once_numbers_are_masked": 0
+  },
+  "submission_assessment": {
+   "rows": 141,
+   "rows_pct": 7.0,
+   "tokens": 40443,
+   "tokens_pct": 14.6,
+   "median_tokens": 283,
+   "answers_repeating_another_once_numbers_are_masked": 10
+  },
+  "multi_step_exercise": {
+   "rows": 131,
+   "rows_pct": 6.5,
+   "tokens": 20562,
+   "tokens_pct": 7.4,
+   "median_tokens": 147,
+   "answers_repeating_another_once_numbers_are_masked": 21
+  },
+  "code_output_prediction": {
+   "rows": 108,
+   "rows_pct": 5.4,
+   "tokens": 8311,
+   "tokens_pct": 3.0,
+   "median_tokens": 75.0,
+   "answers_repeating_another_once_numbers_are_masked": 34
+  },
+  "concept_mcq": {
+   "rows": 82,
+   "rows_pct": 4.1,
+   "tokens": 3003,
+   "tokens_pct": 1.1,
+   "median_tokens": 31.0,
+   "answers_repeating_another_once_numbers_are_masked": 0
+  },
+  "claim_check": {
+   "rows": 78,
+   "rows_pct": 3.9,
+   "tokens": 2591,
+   "tokens_pct": 0.9,
+   "median_tokens": 27.0,
+   "answers_repeating_another_once_numbers_are_masked": 0
+  },
+  "misconception_correction": {
+   "rows": 72,
+   "rows_pct": 3.6,
+   "tokens": 2339,
+   "tokens_pct": 0.8,
+   "median_tokens": 32.0,
+   "answers_repeating_another_once_numbers_are_masked": 0
+  },
+  "grounded_answer": {
+   "rows": 66,
+   "rows_pct": 3.3,
+   "tokens": 5052,
+   "tokens_pct": 1.8,
+   "median_tokens": 71.5,
+   "answers_repeating_another_once_numbers_are_masked": 0
+  },
+  "code_debugging": {
+   "rows": 48,
+   "rows_pct": 2.4,
+   "tokens": 8644,
+   "tokens_pct": 3.1,
+   "median_tokens": 177.5,
+   "answers_repeating_another_once_numbers_are_masked": 0
+  },
+  "exam_exercise": {
+   "rows": 40,
+   "rows_pct": 2.0,
+   "tokens": 3337,
+   "tokens_pct": 1.2,
+   "median_tokens": 73.0,
+   "answers_repeating_another_once_numbers_are_masked": 0
+  },
+  "grounded_redirect": {
+   "rows": 37,
+   "rows_pct": 1.8,
+   "tokens": 2327,
+   "tokens_pct": 0.8,
+   "median_tokens": 62,
+   "answers_repeating_another_once_numbers_are_masked": 0
+  },
+  "derivation": {
+   "rows": 30,
+   "rows_pct": 1.5,
+   "tokens": 11712,
+   "tokens_pct": 4.2,
+   "median_tokens": 358.5,
+   "answers_repeating_another_once_numbers_are_masked": 0
+  },
+  "code_implementation": {
+   "rows": 28,
+   "rows_pct": 1.4,
+   "tokens": 11942,
+   "tokens_pct": 4.3,
+   "median_tokens": 434.5,
+   "answers_repeating_another_once_numbers_are_masked": 0
+  },
+  "concept_comparison": {
+   "rows": 22,
+   "rows_pct": 1.1,
+   "tokens": 6014,
+   "tokens_pct": 2.2,
+   "median_tokens": 259.5,
+   "answers_repeating_another_once_numbers_are_masked": 0
+  },
+  "code_review": {
+   "rows": 19,
+   "rows_pct": 0.9,
+   "tokens": 854,
+   "tokens_pct": 0.3,
+   "median_tokens": 39,
+   "answers_repeating_another_once_numbers_are_masked": 0
+  }
+ },
+ "difficulty": {
+  "intermediate": 1544,
+  "advanced": 252,
+  "beginner": 209
+ },
+ "chapters": {
+  "0": 4,
+  "1": 28,
+  "2": 129,
+  "3": 164,
+  "4": 255,
+  "5": 84,
+  "6": 297,
+  "7": 122,
+  "8": 162,
+  "9": 241,
+  "10": 171,
+  "11": 44,
+  "12": 63,
+  "13": 176,
+  "14": 59,
+  "15": 6
+ },
+ "review_status": {
+  "automated_verified": 1258,
+  "legacy_unreviewed": 623,
+  "ai_source_reviewed": 124
+ },
+ "human_reviewed_rows": 0,
+ "off_syllabus_rows": 43,
+ "false_equalities": 1,
+ "solutions": {
+  "rows": 803,
+  "short_on_request": 134,
+  "computed_steps": 1061,
+  "steps_of_one_operation": 542,
+  "steps_of_two": 238,
+  "steps_of_three_or_more": 281,
+  "rows_with_a_defect": 313,
+  "rows_by_defect": {
+   "no_computed_step": 106,
+   "packed_step": 174,
+   "formula_to_result": 74,
+   "table_not_shown": 11
+  }
+ },
+ "grading": {
+  "rows": 141,
+  "zero": 39,
+  "full": 33,
+  "between_035_and_1": 16,
+  "answer_only_submissions": 30,
+  "real_partial_credit": 39,
+  "comments": 313,
+  "share_of_the_three_most_used_comments_pct": 35
+ },
+ "feedback": {
+  "rows": 163,
+  "same_opening_sentence": 84
+ },
+ "code_output_answers_that_start_with_the_output": 108,
+ "proposed_decisions": {
+  "preserve": 854,
+  "preserve_until_reviewed": 506,
+  "correct_by_family": 414,
+  "lead_decision": 43,
+  "correct_by_hand_if_selected": 72,
+  "exclusion_candidate": 97,
+  "correct_by_hand": 19
+ },
+ "model_corrections": {
+  "amani": {
+   "groups": 21,
+   "rows_covered": 117,
+   "corrections_to_write": 37
+  },
+  "mohammed": {
+   "groups": 37,
+   "rows_covered": 189,
+   "corrections_to_write": 61
+  },
+  "yacine": {
+   "groups": 28,
+   "rows_covered": 127,
+   "corrections_to_write": 46
+  }
+ },
+ "label_corrections": {
+  "proposed": 24,
+  "confirmed_by_the_dataset_lead": 0
+ },
+ "quarantined_rows": 4,
+ "coverage": {
+  "objectives": 94,
+  "below_floor": 30,
+  "rows_needed": 96,
+  "candidates_to_review": 59,
+  "new_rows_to_write": 58
+ },
+ "coverage_if_all_proposals_are_confirmed": {
+  "objectives": 94,
+  "below_floor": 30,
+  "rows_needed": 94,
+  "candidates_to_review": 59,
+  "new_rows_to_write": 56
+ },
+ "the_same_without_the_exclusion_candidates": {
+  "objectives": 94,
+  "below_floor": 30,
+  "rows_needed": 94,
+  "candidates_to_review": 59,
+  "new_rows_to_write": 56
+ }
+}

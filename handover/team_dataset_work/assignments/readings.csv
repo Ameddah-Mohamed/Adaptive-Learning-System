@@ -1,0 +1,290 @@
+reader,author_of_the_model,group,chapter,id,model_rows,minutes
+amani,mohammed,EX-CALC-PERP,3,v3-bank-EX-CALC-PERP-04,v3-bank-EX-CALC-PERP-03,5
+amani,mohammed,EX-LR,5,v3-bank-EX-LR-03,v3-bank-EX-LR-01 v3-bank-EX-LR-02,5
+amani,mohammed,EX-LR,5,v3-bank-EX-LR-04,v3-bank-EX-LR-01 v3-bank-EX-LR-02,5
+amani,mohammed,EX-LR,5,v3-bank-EX-LR-05,v3-bank-EX-LR-01 v3-bank-EX-LR-02,5
+amani,mohammed,bce,5,v3-calc-bce-17e483a0,v3-calc-bce-d03133fe v3-calc-bce-dfbf527a,5
+amani,mohammed,bce,5,v3-calc-bce-9f503bc6,v3-calc-bce-d03133fe v3-calc-bce-dfbf527a,5
+amani,mohammed,logreg_prob,5,v3-calc-logreg_prob-ebcb7f22,v3-calc-logreg_prob-3b4e6d5a,5
+amani,mohammed,logreg_prob,5,v3-calc-logreg_prob-f9e309e8,v3-calc-logreg_prob-3b4e6d5a,5
+amani,mohammed,EX-PPMI,6,v3-bank-EX-PPMI-03,v3-bank-EX-PPMI-01 v3-bank-EX-PPMI-02,5
+amani,mohammed,EX-PPMI,6,v3-bank-EX-PPMI-04,v3-bank-EX-PPMI-01 v3-bank-EX-PPMI-02,5
+amani,mohammed,EX-PPMI,6,v3-bank-EX-PPMI-05,v3-bank-EX-PPMI-01 v3-bank-EX-PPMI-02,5
+amani,mohammed,EX-PPMI,6,v3-bank-EX-PPMI-06,v3-bank-EX-PPMI-01 v3-bank-EX-PPMI-02,5
+amani,mohammed,EX-SGNS-OBJ,6,v3-bank-EX-SGNS-OBJ-07,v3-bank-EX-SGNS-OBJ-01 v3-bank-EX-SGNS-OBJ-04,5
+amani,mohammed,EX-SGNS-OBJ,6,v3-bank-EX-SGNS-OBJ-09,v3-bank-EX-SGNS-OBJ-01 v3-bank-EX-SGNS-OBJ-04,5
+amani,mohammed,EX-SGNS-OBJ,6,v3-bank-EX-SGNS-OBJ-10,v3-bank-EX-SGNS-OBJ-01 v3-bank-EX-SGNS-OBJ-04,5
+amani,mohammed,EX-SGNS-OBJ,6,v3-bank-EX-SGNS-OBJ-12,v3-bank-EX-SGNS-OBJ-01 v3-bank-EX-SGNS-OBJ-04,5
+amani,mohammed,EX-SGNS-OBJ,6,v3-bank-EX-SGNS-OBJ-13,v3-bank-EX-SGNS-OBJ-01 v3-bank-EX-SGNS-OBJ-04,5
+amani,mohammed,EX-SGNS-OBJ,6,v3-bank-EX-SGNS-OBJ-15,v3-bank-EX-SGNS-OBJ-01 v3-bank-EX-SGNS-OBJ-04,5
+amani,mohammed,cosine,6,v3-calc-cosine-31cb9f5b,v3-calc-cosine-7f8b8f5a v3-calc-cosine-a7266cf7,5
+amani,mohammed,cosine,6,v3-fmt-cosine-566a5198,v3-calc-cosine-7f8b8f5a v3-calc-cosine-a7266cf7,5
+amani,mohammed,cosine,6,v3-fmt-cosine-61fa5ad8,v3-calc-cosine-7f8b8f5a v3-calc-cosine-a7266cf7,5
+amani,mohammed,cosine,6,v3-fmt-cosine-68183110,v3-calc-cosine-7f8b8f5a v3-calc-cosine-a7266cf7,5
+amani,mohammed,cosine,6,v3-fmt-cosine-6a72942a,v3-calc-cosine-7f8b8f5a v3-calc-cosine-a7266cf7,5
+amani,mohammed,cosine,6,v3-fmt-cosine-87722996,v3-calc-cosine-7f8b8f5a v3-calc-cosine-a7266cf7,5
+amani,mohammed,cosine,6,v3-fmt-cosine-a1d2cb7a,v3-calc-cosine-7f8b8f5a v3-calc-cosine-a7266cf7,5
+amani,mohammed,cosine,6,v3-fmt-cosine-e3a44a6a,v3-calc-cosine-7f8b8f5a v3-calc-cosine-a7266cf7,5
+amani,mohammed,sgns,6,v3-calc-sgns-53d6d0cc,v3-calc-sgns-27577cd1 v3-calc-sgns-20763651,5
+amani,mohammed,sgns,6,v3-fmt-sgns-22479094,v3-calc-sgns-27577cd1 v3-calc-sgns-20763651,5
+amani,mohammed,sgns,6,v3-fmt-sgns-29924a7f,v3-calc-sgns-27577cd1 v3-calc-sgns-20763651,5
+amani,mohammed,sgns,6,v3-fmt-sgns-62e5be5b,v3-calc-sgns-27577cd1 v3-calc-sgns-20763651,5
+amani,mohammed,sgns,6,v3-fmt-sgns-632fbe29,v3-calc-sgns-27577cd1 v3-calc-sgns-20763651,5
+amani,mohammed,sgns,6,v3-fmt-sgns-6a4a3fd4,v3-calc-sgns-27577cd1 v3-calc-sgns-20763651,5
+amani,mohammed,sgns,6,v3-fmt-sgns-82628178,v3-calc-sgns-27577cd1 v3-calc-sgns-20763651,5
+amani,mohammed,sgns_v3.update,6,v3-fmt-sgns_v3-713c3522,v3-prio-sgns_v3-39bbc21a v3-prio-sgns_v3-097d7ed3,5
+amani,mohammed,sgns_v3.update,6,v3-fmt-sgns_v3-ca25d40c,v3-prio-sgns_v3-39bbc21a v3-prio-sgns_v3-097d7ed3,5
+amani,mohammed,sgns_v3.update,6,v3-fmt-sgns_v3-fa962f58,v3-prio-sgns_v3-39bbc21a v3-prio-sgns_v3-097d7ed3,5
+amani,mohammed,sgns_v3.update,6,v3-prio-sgns_v3-4309277e,v3-prio-sgns_v3-39bbc21a v3-prio-sgns_v3-097d7ed3,5
+amani,mohammed,sgns_x.w_update,6,v3-fmt-sgns_x-4df1dc38,v3-fin-sgns_x-3b18b64e v3-fin-sgns_x-8e2bf954,5
+amani,mohammed,sgns_x.w_update,6,v3-fmt-sgns_x-4ffd25d5,v3-fin-sgns_x-3b18b64e v3-fin-sgns_x-8e2bf954,5
+amani,mohammed,sgns_x.w_update,6,v3-fmt-sgns_x-e6af1797,v3-fin-sgns_x-3b18b64e v3-fin-sgns_x-8e2bf954,5
+amani,yacine,attention-shapes,9,v3-output-attention-shapes-9c5f7d57,v3-output-attention-shapes-6244b34b,4
+amani,yacine,attention-shapes,9,v3-output-attention-shapes-a0754bf8,v3-output-attention-shapes-6244b34b,4
+amani,yacine,attention-shapes,9,v3-output-attention-shapes-adf533ae,v3-output-attention-shapes-6244b34b,4
+amani,yacine,causal-mask,9,v3-output-causal-mask-393bc712,v3-output-causal-mask-0d93cf0d,4
+amani,yacine,causal-mask,9,v3-output-causal-mask-dbd47e84,v3-output-causal-mask-0d93cf0d,4
+amani,yacine,causal-mask,9,v3-output-causal-mask-e15db682,v3-output-causal-mask-0d93cf0d,4
+amani,yacine,heads-shape,9,v3-output-heads-shape-4f87354d,v3-output-heads-shape-221265f9,4
+amani,yacine,heads-shape,9,v3-output-heads-shape-cb5a84fb,v3-output-heads-shape-221265f9,4
+amani,yacine,heads-shape,9,v3-output-heads-shape-ce235c74,v3-output-heads-shape-221265f9,4
+amani,yacine,residual,9,v3-output-residual-2dd1fbd7,v3-output-residual-20d3950c,4
+amani,yacine,residual,9,v3-output-residual-6a4d6b9b,v3-output-residual-20d3950c,4
+amani,yacine,residual,9,v3-output-residual-d024154f,v3-output-residual-20d3950c,4
+amani,yacine,ignore-index,10,v3-output-ignore-index-3ee28d11,v3-output-ignore-index-0ebb7e66,4
+amani,yacine,ignore-index,10,v3-output-ignore-index-a4e8ed6c,v3-output-ignore-index-0ebb7e66,4
+amani,yacine,ignore-index,10,v3-output-ignore-index-cc777447,v3-output-ignore-index-0ebb7e66,4
+malak,yacine,bpe-pairs,2,v3-output-bpe-pairs-30548814,v3-output-bpe-pairs-04ca5477,4
+malak,yacine,bpe-pairs,2,v3-output-bpe-pairs-a9589c00,v3-output-bpe-pairs-04ca5477,4
+malak,yacine,bpe-pairs,2,v3-output-bpe-pairs-b041992e,v3-output-bpe-pairs-04ca5477,4
+malak,yacine,counter,2,v3-output-counter-139c7a1b,v3-output-counter-09dbb531,4
+malak,yacine,counter,2,v3-output-counter-bf03408b,v3-output-counter-09dbb531,4
+malak,yacine,counter,2,v3-output-counter-e50410c3,v3-output-counter-09dbb531,4
+malak,yacine,edit-first-row,2,v3-output-edit-first-row-67dd4f12,v3-output-edit-first-row-2bc9b63a,4
+malak,yacine,edit-first-row,2,v3-output-edit-first-row-906409b1,v3-output-edit-first-row-2bc9b63a,4
+malak,yacine,edit-first-row,2,v3-output-edit-first-row-c9eac7de,v3-output-edit-first-row-2bc9b63a,4
+malak,yacine,regex-findall,2,v3-output-regex-findall-710ef178,v3-output-regex-findall-3b729985,4
+malak,yacine,regex-findall,2,v3-output-regex-findall-b340cd8c,v3-output-regex-findall-3b729985,4
+malak,yacine,regex-findall,2,v3-output-regex-findall-c973cb17,v3-output-regex-findall-3b729985,4
+malak,yacine,regex-sub,2,v3-output-regex-sub-7377264e,v3-output-regex-sub-72ca3256,4
+malak,yacine,regex-sub,2,v3-output-regex-sub-9abd5d6d,v3-output-regex-sub-72ca3256,4
+malak,yacine,regex-sub,2,v3-output-regex-sub-e3b75cab,v3-output-regex-sub-72ca3256,4
+malak,yacine,split-tokenise,2,v3-output-split-tokenise-2ffc4f3b,v3-output-split-tokenise-1a03611e,4
+malak,yacine,split-tokenise,2,v3-output-split-tokenise-91c680f9,v3-output-split-tokenise-1a03611e,4
+malak,yacine,split-tokenise,2,v3-output-split-tokenise-c938c220,v3-output-split-tokenise-1a03611e,4
+malak,yacine,bigram-zip,3,v3-output-bigram-zip-c5e4c173,v3-output-bigram-zip-68c87d40,4
+malak,yacine,bigram-zip,3,v3-output-bigram-zip-de6c4a65,v3-output-bigram-zip-68c87d40,4
+malak,yacine,bigram-zip,3,v3-output-bigram-zip-e160c1ee,v3-output-bigram-zip-68c87d40,4
+malak,yacine,padded-bigrams,3,v3-output-padded-bigrams-725bfb77,v3-output-padded-bigrams-066c4026,4
+malak,yacine,padded-bigrams,3,v3-output-padded-bigrams-9e2fb424,v3-output-padded-bigrams-066c4026,4
+malak,yacine,padded-bigrams,3,v3-output-padded-bigrams-e20fadc3,v3-output-padded-bigrams-066c4026,4
+malak,yacine,ppl,3,v3-output-ppl-52af7adb,v3-output-ppl-0f87ce36,4
+malak,yacine,ppl,3,v3-output-ppl-7bf78054,v3-output-ppl-0f87ce36,4
+malak,yacine,ppl,3,v3-output-ppl-ce0dbfdd,v3-output-ppl-0f87ce36,4
+malak,yacine,nb-train,4,v3-output-nb-train-ae711c5e,v3-output-nb-train-7928eb7a,4
+malak,yacine,nb-train,4,v3-output-nb-train-b170382c,v3-output-nb-train-7928eb7a,4
+malak,yacine,nb-train,4,v3-output-nb-train-d8b1293a,v3-output-nb-train-7928eb7a,4
+malak,yacine,sigmoid,5,v3-output-sigmoid-7c6c5a2a,v3-output-sigmoid-736ec1d2,4
+malak,yacine,sigmoid,5,v3-output-sigmoid-8e17a30d,v3-output-sigmoid-736ec1d2,4
+malak,yacine,sigmoid,5,v3-output-sigmoid-f10ed8a8,v3-output-sigmoid-736ec1d2,4
+malak,yacine,tfidf-idf,6,v3-output-tfidf-idf-6879222d,v3-output-tfidf-idf-4921287e,4
+malak,yacine,tfidf-idf,6,v3-output-tfidf-idf-b9ad7299,v3-output-tfidf-idf-4921287e,4
+malak,yacine,tfidf-idf,6,v3-output-tfidf-idf-d6d79f13,v3-output-tfidf-idf-4921287e,4
+malak,yacine,argmax-batch,7,v3-output-argmax-batch-ad0fcdef,v3-output-argmax-batch-754a180f,4
+malak,yacine,argmax-batch,7,v3-output-argmax-batch-c78b9517,v3-output-argmax-batch-754a180f,4
+malak,yacine,argmax-batch,7,v3-output-argmax-batch-d1b3d029,v3-output-argmax-batch-754a180f,4
+malak,yacine,broadcast,7,v3-output-broadcast-78833457,v3-output-broadcast-0cc57bd7,4
+malak,yacine,broadcast,7,v3-output-broadcast-d0d5a982,v3-output-broadcast-0cc57bd7,4
+malak,yacine,broadcast,7,v3-output-broadcast-e2bd6387,v3-output-broadcast-0cc57bd7,4
+malak,yacine,embedding-shape,7,v3-output-embedding-shape-53d9f782,v3-output-embedding-shape-23c77543,4
+malak,yacine,embedding-shape,7,v3-output-embedding-shape-74709b73,v3-output-embedding-shape-23c77543,4
+malak,yacine,embedding-shape,7,v3-output-embedding-shape-db221fa7,v3-output-embedding-shape-23c77543,4
+malak,yacine,linear-params,7,v3-output-linear-params-5ba39c06,v3-output-linear-params-1b0b22e6,4
+malak,yacine,linear-params,7,v3-output-linear-params-a472ee4f,v3-output-linear-params-1b0b22e6,4
+malak,yacine,linear-params,7,v3-output-linear-params-da1fc12c,v3-output-linear-params-1b0b22e6,4
+malak,yacine,no-grad,7,v3-output-no-grad-205a949f,v3-output-no-grad-0d37f011,4
+malak,yacine,no-grad,7,v3-output-no-grad-491ee920,v3-output-no-grad-0d37f011,4
+malak,yacine,no-grad,7,v3-output-no-grad-f5f9d14b,v3-output-no-grad-0d37f011,4
+malak,yacine,lstm-shapes,8,v3-output-lstm-shapes-e164ee07,v3-output-lstm-shapes-23ee47a5,4
+malak,yacine,lstm-shapes,8,v3-output-lstm-shapes-f7bd7ad2,v3-output-lstm-shapes-23ee47a5,4
+malak,yacine,lstm-shapes,8,v3-output-lstm-shapes-fc4eec6a,v3-output-lstm-shapes-23ee47a5,4
+malak,yacine,cumsum-topp,10,v3-output-cumsum-topp-9aeac86b,v3-output-cumsum-topp-8efcf39b,4
+malak,yacine,cumsum-topp,10,v3-output-cumsum-topp-af5d5228,v3-output-cumsum-topp-8efcf39b,4
+malak,yacine,cumsum-topp,10,v3-output-cumsum-topp-d90f222b,v3-output-cumsum-topp-8efcf39b,4
+malak,yacine,wordpiece,11,v3-output-wordpiece-c93642be,v3-output-wordpiece-41d79244,4
+malak,yacine,wordpiece,11,v3-output-wordpiece-d85fb009,v3-output-wordpiece-41d79244,4
+malak,yacine,wordpiece,11,v3-output-wordpiece-e205ffcd,v3-output-wordpiece-41d79244,4
+malak,yacine,recall-k,12,v3-output-recall-k-2bc099da,v3-output-recall-k-145d1d00,4
+malak,yacine,recall-k,12,v3-output-recall-k-44c4a05a,v3-output-recall-k-145d1d00,4
+malak,yacine,recall-k,12,v3-output-recall-k-ca44dc10,v3-output-recall-k-145d1d00,4
+malak,yacine,stack-parse,14,v3-output-stack-parse-4404a674,v3-output-stack-parse-00a714df,4
+malak,yacine,stack-parse,14,v3-output-stack-parse-466c1d56,v3-output-stack-parse-00a714df,4
+malak,yacine,stack-parse,14,v3-output-stack-parse-8c0fdecb,v3-output-stack-parse-00a714df,4
+mohammed,amani,EX-DEC-TEMP,5,v3-bank-EX-DEC-TEMP-04,v3-bank-EX-DEC-TEMP-02 v3-bank-EX-DEC-TEMP-03,5
+mohammed,amani,EX-DEC-TEMP,5,v3-bank-EX-DEC-TEMP-05,v3-bank-EX-DEC-TEMP-02 v3-bank-EX-DEC-TEMP-03,5
+mohammed,amani,perceptron.gate,7,v3-fin-perceptron-e8f3e3d8,v3-fin-perceptron-78993377 v3-fin-perceptron-0b0ac76f,5
+mohammed,amani,perceptron.gate,7,v3-fmt-perceptron-b5b9b31b,v3-fin-perceptron-78993377 v3-fin-perceptron-0b0ac76f,5
+mohammed,amani,perceptron.gate,7,v3-fmt-perceptron-e0c875fc,v3-fin-perceptron-78993377 v3-fin-perceptron-0b0ac76f,5
+mohammed,amani,perceptron.xor_forward,7,v3-fin-perceptron-79eaed95,v3-fin-perceptron-15456900 v3-fin-perceptron-721dfe2a,5
+mohammed,amani,perceptron.xor_forward,7,v3-fin-perceptron-bb553edb,v3-fin-perceptron-15456900 v3-fin-perceptron-721dfe2a,5
+mohammed,amani,perceptron.xor_forward,7,v3-fin-perceptron-dcdc50d1,v3-fin-perceptron-15456900 v3-fin-perceptron-721dfe2a,5
+mohammed,amani,perceptron.xor_forward,7,v3-fin-perceptron-f1cf7673,v3-fin-perceptron-15456900 v3-fin-perceptron-721dfe2a,5
+mohammed,amani,perceptron.xor_forward,7,v3-fmt-perceptron-0960aaf4,v3-fin-perceptron-15456900 v3-fin-perceptron-721dfe2a,5
+mohammed,amani,perceptron.xor_forward,7,v3-fmt-perceptron-51fae45d,v3-fin-perceptron-15456900 v3-fin-perceptron-721dfe2a,5
+mohammed,amani,perceptron.xor_forward,7,v3-fmt-perceptron-5f2b8a5b,v3-fin-perceptron-15456900 v3-fin-perceptron-721dfe2a,5
+mohammed,amani,perceptron.xor_forward,7,v3-fmt-perceptron-bf44c034,v3-fin-perceptron-15456900 v3-fin-perceptron-721dfe2a,5
+mohammed,amani,perceptron.xor_forward,7,v3-fmt-perceptron-ec5aa3cc,v3-fin-perceptron-15456900 v3-fin-perceptron-721dfe2a,5
+mohammed,amani,softmax,7,v3-calc-softmax-f9ea9419,v3-calc-softmax-d82b6d09,5
+mohammed,amani,EX-LSTM-PARAM,8,v3-bank-EX-LSTM-PARAM-03,v3-bank-EX-LSTM-PARAM-01 v3-bank-EX-LSTM-PARAM-02,5
+mohammed,amani,EX-LSTM-PARAM,8,v3-bank-EX-LSTM-PARAM-04,v3-bank-EX-LSTM-PARAM-01 v3-bank-EX-LSTM-PARAM-02,5
+mohammed,amani,EX-LSTM-PARAM,8,v3-bank-EX-LSTM-PARAM-05,v3-bank-EX-LSTM-PARAM-01 v3-bank-EX-LSTM-PARAM-02,5
+mohammed,amani,rnn_params,8,v3-calc-rnn_params-64fdb682,v3-calc-rnn_params-34a529f4 v3-calc-rnn_params-3777ddb7,5
+mohammed,amani,rnn_params,8,v3-calc-rnn_params-689801a4,v3-calc-rnn_params-34a529f4 v3-calc-rnn_params-3777ddb7,5
+mohammed,amani,rnn_params,8,v3-fmt-rnn_params-29706c6b,v3-calc-rnn_params-34a529f4 v3-calc-rnn_params-3777ddb7,5
+mohammed,amani,rnn_params,8,v3-fmt-rnn_params-7cb4e9d9,v3-calc-rnn_params-34a529f4 v3-calc-rnn_params-3777ddb7,5
+mohammed,amani,rnn_params,8,v3-fmt-rnn_params-851eab25,v3-calc-rnn_params-34a529f4 v3-calc-rnn_params-3777ddb7,5
+mohammed,amani,rnn_params,8,v3-fmt-rnn_params-9bd87d1a,v3-calc-rnn_params-34a529f4 v3-calc-rnn_params-3777ddb7,5
+mohammed,amani,rnn_params,8,v3-fmt-rnn_params-ba7d0ec6,v3-calc-rnn_params-34a529f4 v3-calc-rnn_params-3777ddb7,5
+mohammed,amani,rnn_seq.forward,8,v3-fin-rnn_seq-567688e2,v3-fin-rnn_seq-04506c1f v3-fin-rnn_seq-3134577a,5
+mohammed,amani,rnn_seq.forward,8,v3-fin-rnn_seq-cc957816,v3-fin-rnn_seq-04506c1f v3-fin-rnn_seq-3134577a,5
+mohammed,amani,rnn_seq.forward,8,v3-fin-rnn_seq-e9f1fb00,v3-fin-rnn_seq-04506c1f v3-fin-rnn_seq-3134577a,5
+mohammed,amani,rnn_seq.forward,8,v3-fin-rnn_seq-fc0a744a,v3-fin-rnn_seq-04506c1f v3-fin-rnn_seq-3134577a,5
+mohammed,amani,rnn_seq.forward,8,v3-fmt-rnn_seq-47dd62f0,v3-fin-rnn_seq-04506c1f v3-fin-rnn_seq-3134577a,5
+mohammed,amani,rnn_seq.forward,8,v3-fmt-rnn_seq-9ab86c73,v3-fin-rnn_seq-04506c1f v3-fin-rnn_seq-3134577a,5
+mohammed,amani,rnn_seq.forward,8,v3-fmt-rnn_seq-a358502a,v3-fin-rnn_seq-04506c1f v3-fin-rnn_seq-3134577a,5
+mohammed,amani,rnn_seq.forward,8,v3-fmt-rnn_seq-ffcd0223,v3-fin-rnn_seq-04506c1f v3-fin-rnn_seq-3134577a,5
+mohammed,amani,rnn_step,8,v3-calc-rnn_step-34df0233,v3-calc-rnn_step-1f2d17e9,5
+mohammed,amani,rnn_step,8,v3-calc-rnn_step-bb1dd463,v3-calc-rnn_step-1f2d17e9,5
+mohammed,amani,rnn_v3.stack_params,8,v3-fmt-rnn_v3-2fb6d955,v3-prio-rnn_v3-1b82738b v3-prio-rnn_v3-1d8fa94e,5
+mohammed,amani,rnn_v3.stack_params,8,v3-fmt-rnn_v3-87f46eab,v3-prio-rnn_v3-1b82738b v3-prio-rnn_v3-1d8fa94e,5
+mohammed,amani,rnn_v3.stack_params,8,v3-fmt-rnn_v3-bf500ebb,v3-prio-rnn_v3-1b82738b v3-prio-rnn_v3-1d8fa94e,5
+mohammed,amani,rnn_v3.stack_params,8,v3-prio-rnn_v3-619a8262,v3-prio-rnn_v3-1b82738b v3-prio-rnn_v3-1d8fa94e,5
+mohammed,amani,rnn_v3.stack_params,8,v3-prio-rnn_v3-838f99ea,v3-prio-rnn_v3-1b82738b v3-prio-rnn_v3-1d8fa94e,5
+mohammed,amani,rnn_v3.stack_params,8,v3-prio-rnn_v3-8c5e7d19,v3-prio-rnn_v3-1b82738b v3-prio-rnn_v3-1d8fa94e,5
+mohammed,amani,rnn_v3.stack_params,8,v3-prio-rnn_v3-f4cfe685,v3-prio-rnn_v3-1b82738b v3-prio-rnn_v3-1d8fa94e,5
+mohammed,amani,EX-PE,9,v3-bank-EX-PE-03,v3-bank-EX-PE-01 v3-bank-EX-PE-02,5
+mohammed,amani,EX-PE,9,v3-bank-EX-PE-04,v3-bank-EX-PE-01 v3-bank-EX-PE-02,5
+mohammed,amani,EX-PE,9,v3-bank-EX-PE-05,v3-bank-EX-PE-01 v3-bank-EX-PE-02,5
+mohammed,amani,attention,9,v3-calc-attention-6e775659,v3-calc-attention-2510c95b v3-calc-attention-35a21449,5
+mohammed,amani,attention,9,v3-calc-attention-fafd01a6,v3-calc-attention-2510c95b v3-calc-attention-35a21449,5
+mohammed,amani,block_params,9,v3-calc-block_params-f0c31fd7,v3-calc-block_params-dc821365,5
+mohammed,amani,block_params,9,v3-calc-block_params-f4257ede,v3-calc-block_params-dc821365,5
+mohammed,amani,positional_v3.values,9,v3-fmt-positional_v3-11489242,v3-prio-positional_v3-0f37c94f v3-prio-positional_v3-124c8918,5
+mohammed,amani,positional_v3.values,9,v3-fmt-positional_v3-22405f38,v3-prio-positional_v3-0f37c94f v3-prio-positional_v3-124c8918,5
+mohammed,amani,positional_v3.values,9,v3-fmt-positional_v3-6056908e,v3-prio-positional_v3-0f37c94f v3-prio-positional_v3-124c8918,5
+mohammed,amani,positional_v3.values,9,v3-fmt-positional_v3-9cfb5645,v3-prio-positional_v3-0f37c94f v3-prio-positional_v3-124c8918,5
+mohammed,amani,positional_v3.values,9,v3-fmt-positional_v3-a0f747ae,v3-prio-positional_v3-0f37c94f v3-prio-positional_v3-124c8918,5
+mohammed,amani,positional_v3.values,9,v3-prio-positional_v3-65abcb17,v3-prio-positional_v3-0f37c94f v3-prio-positional_v3-124c8918,5
+mohammed,amani,positional_v3.values,9,v3-prio-positional_v3-f58f7a6b,v3-prio-positional_v3-0f37c94f v3-prio-positional_v3-124c8918,5
+mohammed,amani,decoding.temperature,10,v3-fmt-decoding-062e8b50,v3-prio-decoding-542ed1ed v3-prio-decoding-6b825730,5
+mohammed,amani,decoding.temperature,10,v3-prio-decoding-203952ab,v3-prio-decoding-542ed1ed v3-prio-decoding-6b825730,5
+mohammed,amani,decoding.temperature,10,v3-prio-decoding-ae2d4bbe,v3-prio-decoding-542ed1ed v3-prio-decoding-6b825730,5
+mohammed,amani,decoding_x.temperature_dist,10,v3-fin-decoding_x-3fce9a9e,v3-fin-decoding_x-17b72e6f v3-fin-decoding_x-22884cca,5
+mohammed,amani,decoding_x.temperature_dist,10,v3-fin-decoding_x-bc3fc684,v3-fin-decoding_x-17b72e6f v3-fin-decoding_x-22884cca,5
+mohammed,amani,decoding_x.temperature_dist,10,v3-fmt-decoding_x-92cf175e,v3-fin-decoding_x-17b72e6f v3-fin-decoding_x-22884cca,5
+mohammed,amani,decoding_x.topk_temperature,10,v3-fmt-decoding_x-309ba5cd,v3-fin-decoding_x-c965ec28 v3-fin-decoding_x-d8f12189,5
+mohammed,amani,decoding_x.topk_temperature,10,v3-fmt-decoding_x-75bf67b1,v3-fin-decoding_x-c965ec28 v3-fin-decoding_x-d8f12189,5
+mohammed,amani,decoding_x.topk_temperature,10,v3-fmt-decoding_x-8588f94b,v3-fin-decoding_x-c965ec28 v3-fin-decoding_x-d8f12189,5
+mohammed,amani,decoding_x.topk_temperature,10,v3-fmt-decoding_x-d39df6c0,v3-fin-decoding_x-c965ec28 v3-fin-decoding_x-d8f12189,5
+mohammed,amani,temperature,10,v3-calc-temperature-c3660d13,v3-calc-temperature-d5c2e373,5
+mohammed,amani,parseval.counts,13,v3-fin-parseval-778e7edb,v3-fin-parseval-4efcd17b v3-fin-parseval-767c4da7,5
+mohammed,amani,parseval.counts,13,v3-fmt-parseval-409917ad,v3-fin-parseval-4efcd17b v3-fin-parseval-767c4da7,5
+mohammed,amani,parseval.lists,13,v3-fin-parseval-da631f45,v3-fin-parseval-48184dbf v3-fin-parseval-b07f4049,5
+mohammed,amani,parseval.lists,13,v3-fin-parseval-df9c4f67,v3-fin-parseval-48184dbf v3-fin-parseval-b07f4049,5
+mohammed,amani,parseval.lists,13,v3-fin-parseval-e950f4f7,v3-fin-parseval-48184dbf v3-fin-parseval-b07f4049,5
+mohammed,amani,parseval.lists,13,v3-fin-parseval-ec0f25d1,v3-fin-parseval-48184dbf v3-fin-parseval-b07f4049,5
+mohammed,amani,parseval.lists,13,v3-fmt-parseval-01ea3114,v3-fin-parseval-48184dbf v3-fin-parseval-b07f4049,5
+mohammed,amani,parseval.lists,13,v3-fmt-parseval-0732132a,v3-fin-parseval-48184dbf v3-fin-parseval-b07f4049,5
+mohammed,amani,parseval.lists,13,v3-fmt-parseval-5e1152b5,v3-fin-parseval-48184dbf v3-fin-parseval-b07f4049,5
+mohammed,amani,parseval.lists,13,v3-fmt-parseval-5fc43b8a,v3-fin-parseval-48184dbf v3-fin-parseval-b07f4049,5
+mohammed,amani,EX-DIST,15,v3-bank-EX-DIST-03,v3-bank-EX-DIST-01 v3-bank-EX-DIST-02,5
+mohammed,amani,EX-DIST,15,v3-bank-EX-DIST-04,v3-bank-EX-DIST-01 v3-bank-EX-DIST-02,5
+mohammed,amani,EX-DIST,15,v3-bank-EX-DIST-05,v3-bank-EX-DIST-01 v3-bank-EX-DIST-02,5
+yacine,mohammed,EX-ED,2,v3-bank-EX-ED-03,v3-bank-EX-ED-01 v3-bank-EX-ED-02,5
+yacine,mohammed,EX-ED,2,v3-bank-EX-ED-06,v3-bank-EX-ED-01 v3-bank-EX-ED-02,5
+yacine,mohammed,EX-ED,2,v3-bank-EX-ED-07,v3-bank-EX-ED-01 v3-bank-EX-ED-02,5
+yacine,mohammed,EX-ED,2,v3-bank-EX-ED-08,v3-bank-EX-ED-01 v3-bank-EX-ED-02,5
+yacine,mohammed,EX-ED,2,v3-bank-EX-ED-09,v3-bank-EX-ED-01 v3-bank-EX-ED-02,5
+yacine,mohammed,EX-ED,2,v3-bank-EX-ED-10,v3-bank-EX-ED-01 v3-bank-EX-ED-02,5
+yacine,mohammed,edit_distance,2,v3-calc-edit_distance-adb214da,v3-calc-edit_distance-e96fb001,5
+yacine,mohammed,edit_distance,2,v3-calc-edit_distance-c7815cb6,v3-calc-edit_distance-e96fb001,5
+yacine,mohammed,EX-INTERP,3,v3-bank-EX-INTERP-03,v3-bank-EX-INTERP-01 v3-bank-EX-INTERP-02,5
+yacine,mohammed,EX-INTERP,3,v3-bank-EX-INTERP-04,v3-bank-EX-INTERP-01 v3-bank-EX-INTERP-02,5
+yacine,mohammed,EX-INTERP,3,v3-bank-EX-INTERP-05,v3-bank-EX-INTERP-01 v3-bank-EX-INTERP-02,5
+yacine,mohammed,EX-MET,3,v3-bank-EX-MET-03,v3-bank-EX-MET-01 v3-bank-EX-MET-02,5
+yacine,mohammed,EX-MET,3,v3-bank-EX-MET-04,v3-bank-EX-MET-01 v3-bank-EX-MET-02,5
+yacine,mohammed,EX-MET,3,v3-bank-EX-MET-05,v3-bank-EX-MET-01 v3-bank-EX-MET-02,5
+yacine,mohammed,EX-SMOOTH,3,v3-bank-EX-SMOOTH-04,v3-bank-EX-SMOOTH-01 v3-bank-EX-SMOOTH-03,5
+yacine,mohammed,EX-SMOOTH,3,v3-bank-EX-SMOOTH-05,v3-bank-EX-SMOOTH-01 v3-bank-EX-SMOOTH-03,5
+yacine,mohammed,EX-SMOOTH,3,v3-bank-EX-SMOOTH-06,v3-bank-EX-SMOOTH-01 v3-bank-EX-SMOOTH-03,5
+yacine,mohammed,EX-SMOOTH,3,v3-bank-EX-SMOOTH-07,v3-bank-EX-SMOOTH-01 v3-bank-EX-SMOOTH-03,5
+yacine,mohammed,EX-SMOOTH,3,v3-bank-EX-SMOOTH-09,v3-bank-EX-SMOOTH-01 v3-bank-EX-SMOOTH-03,5
+yacine,mohammed,EX-SMOOTH,3,v3-bank-EX-SMOOTH-10,v3-bank-EX-SMOOTH-01 v3-bank-EX-SMOOTH-03,5
+yacine,mohammed,ppl_sequence,3,v3-calc-ppl_sequence-650f978e,v3-calc-ppl_sequence-1e566c52,5
+yacine,mohammed,ppl_sequence,3,v3-calc-ppl_sequence-ec9b62d8,v3-calc-ppl_sequence-1e566c52,5
+yacine,mohammed,ppl_tokens,3,v3-calc-ppl_tokens-284fe0da,v3-calc-ppl_tokens-6a9dfeab v3-calc-ppl_tokens-177a3361,5
+yacine,mohammed,ppl_tokens,3,v3-calc-ppl_tokens-579f4312,v3-calc-ppl_tokens-6a9dfeab v3-calc-ppl_tokens-177a3361,5
+yacine,mohammed,nb.classify,4,v3-fmt-nb-2757246f,v3-prio-nb-97a5bf9c v3-prio-nb-c58b80d8,5
+yacine,mohammed,nb.classify,4,v3-fmt-nb-a9d5c292,v3-prio-nb-97a5bf9c v3-prio-nb-c58b80d8,5
+yacine,mohammed,nb.classify,4,v3-fmt-nb-bb568068,v3-prio-nb-97a5bf9c v3-prio-nb-c58b80d8,5
+yacine,mohammed,nb.classify,4,v3-prio-nb-4821428f,v3-prio-nb-97a5bf9c v3-prio-nb-c58b80d8,5
+yacine,mohammed,nb.classify,4,v3-prio-nb-8b4e5125,v3-prio-nb-97a5bf9c v3-prio-nb-c58b80d8,5
+yacine,mohammed,nb.likelihood,4,v3-fmt-nb-044227ba,v3-prio-nb-2999fafd v3-prio-nb-3468e96b,5
+yacine,mohammed,nb.likelihood,4,v3-fmt-nb-52cd3b2c,v3-prio-nb-2999fafd v3-prio-nb-3468e96b,5
+yacine,mohammed,nb.likelihood,4,v3-fmt-nb-67aa1dc7,v3-prio-nb-2999fafd v3-prio-nb-3468e96b,5
+yacine,mohammed,nb.likelihood,4,v3-fmt-nb-b37ffff7,v3-prio-nb-2999fafd v3-prio-nb-3468e96b,5
+yacine,mohammed,nb.likelihood,4,v3-fmt-nb-d89c0a3c,v3-prio-nb-2999fafd v3-prio-nb-3468e96b,5
+yacine,mohammed,nb.likelihood,4,v3-prio-nb-3f48bb10,v3-prio-nb-2999fafd v3-prio-nb-3468e96b,5
+yacine,mohammed,nb.likelihood,4,v3-prio-nb-9084ef7f,v3-prio-nb-2999fafd v3-prio-nb-3468e96b,5
+yacine,mohammed,nb.likelihood,4,v3-prio-nb-9598be99,v3-prio-nb-2999fafd v3-prio-nb-3468e96b,5
+yacine,mohammed,nb.likelihood,4,v3-prio-nb-f8afd1a8,v3-prio-nb-2999fafd v3-prio-nb-3468e96b,5
+yacine,mohammed,nb_lm.langid,4,v3-fin-nb_lm-5a6142c5,v3-fin-nb_lm-2e2826fc v3-fin-nb_lm-33332fb4,5
+yacine,mohammed,nb_lm.langid,4,v3-fin-nb_lm-9a5eee46,v3-fin-nb_lm-2e2826fc v3-fin-nb_lm-33332fb4,5
+yacine,mohammed,nb_lm.langid,4,v3-fin-nb_lm-ae26c683,v3-fin-nb_lm-2e2826fc v3-fin-nb_lm-33332fb4,5
+yacine,mohammed,nb_lm.langid,4,v3-fin-nb_lm-aebbf88a,v3-fin-nb_lm-2e2826fc v3-fin-nb_lm-33332fb4,5
+yacine,mohammed,nb_lm.langid,4,v3-fmt-nb_lm-1ba81034,v3-fin-nb_lm-2e2826fc v3-fin-nb_lm-33332fb4,5
+yacine,mohammed,nb_lm.langid,4,v3-fmt-nb_lm-4e8208a8,v3-fin-nb_lm-2e2826fc v3-fin-nb_lm-33332fb4,5
+yacine,mohammed,nb_lm.langid,4,v3-fmt-nb_lm-6ca44efd,v3-fin-nb_lm-2e2826fc v3-fin-nb_lm-33332fb4,5
+yacine,mohammed,nb_lm.langid,4,v3-fmt-nb_lm-af11cb92,v3-fin-nb_lm-2e2826fc v3-fin-nb_lm-33332fb4,5
+yacine,mohammed,nb_lm.sentence,4,v3-fmt-nb_lm-5d2a789b,v3-fin-nb_lm-a21eed42,5
+yacine,mohammed,prf.average,4,v3-fmt-prf-8021dc26,v3-prio-prf-226a5eb3 v3-prio-prf-84dcdda3,5
+yacine,mohammed,prf.average,4,v3-prio-prf-8aded6c5,v3-prio-prf-226a5eb3 v3-prio-prf-84dcdda3,5
+yacine,mohammed,prf.average,4,v3-prio-prf-b8a4fe77,v3-prio-prf-226a5eb3 v3-prio-prf-84dcdda3,5
+yacine,mohammed,prf.average,4,v3-prio-prf-c4ab6610,v3-prio-prf-226a5eb3 v3-prio-prf-84dcdda3,5
+yacine,mohammed,prf.average,4,v3-prio-prf-f5a95986,v3-prio-prf-226a5eb3 v3-prio-prf-84dcdda3,5
+yacine,mohammed,prf.class,4,v3-fmt-prf-0751970d,v3-prio-prf-32748eae v3-prio-prf-33a4c04c,5
+yacine,mohammed,prf.class,4,v3-fmt-prf-14dce30d,v3-prio-prf-32748eae v3-prio-prf-33a4c04c,5
+yacine,mohammed,prf.class,4,v3-fmt-prf-859aa9ec,v3-prio-prf-32748eae v3-prio-prf-33a4c04c,5
+yacine,mohammed,prf.class,4,v3-fmt-prf-9975122f,v3-prio-prf-32748eae v3-prio-prf-33a4c04c,5
+yacine,mohammed,prf.class,4,v3-fmt-prf-e5ce2dad,v3-prio-prf-32748eae v3-prio-prf-33a4c04c,5
+yacine,mohammed,prf.class,4,v3-fmt-prf-fe1802d9,v3-prio-prf-32748eae v3-prio-prf-33a4c04c,5
+yacine,mohammed,prf.class,4,v3-prio-prf-7795820d,v3-prio-prf-32748eae v3-prio-prf-33a4c04c,5
+yacine,mohammed,prf.class,4,v3-prio-prf-f66abbc0,v3-prio-prf-32748eae v3-prio-prf-33a4c04c,5
+yacine,mohammed,prf1,4,v3-calc-prf1-2a0e8a26,v3-calc-prf1-06e67365,5
+yacine,mohammed,prf1,4,v3-calc-prf1-3ee8b08a,v3-calc-prf1-06e67365,5
+yacine,mohammed,prf_x.from_predictions,4,v3-fmt-prf_x-2618c9da,v3-fin-prf_x-ad2f6732 v3-fin-prf_x-b892903c,5
+yacine,mohammed,prf_x.from_predictions,4,v3-fmt-prf_x-64a798d6,v3-fin-prf_x-ad2f6732 v3-fin-prf_x-b892903c,5
+yacine,mohammed,prf_x.macro_f1,4,v3-fin-prf_x-89056ee8,v3-fin-prf_x-27d05ce1 v3-fin-prf_x-4159258b,5
+yacine,mohammed,prf_x.macro_f1,4,v3-fin-prf_x-fe19cc9b,v3-fin-prf_x-27d05ce1 v3-fin-prf_x-4159258b,5
+yacine,mohammed,prf_x.macro_f1,4,v3-fmt-prf_x-4fc1bafc,v3-fin-prf_x-27d05ce1 v3-fin-prf_x-4159258b,5
+yacine,mohammed,prf_x.macro_f1,4,v3-fmt-prf_x-7ca6af30,v3-fin-prf_x-27d05ce1 v3-fin-prf_x-4159258b,5
+yacine,mohammed,prf_x.macro_f1,4,v3-fmt-prf_x-8344c93c,v3-fin-prf_x-27d05ce1 v3-fin-prf_x-4159258b,5
+yacine,mohammed,prf_x.macro_f1,4,v3-fmt-prf_x-b8ad0ab5,v3-fin-prf_x-27d05ce1 v3-fin-prf_x-4159258b,5
+yacine,mohammed,prf_x.macro_f1,4,v3-fmt-prf_x-de186456,v3-fin-prf_x-27d05ce1 v3-fin-prf_x-4159258b,5
+yacine,mohammed,prf_x.macro_f1,4,v3-fmt-prf_x-f212b0ed,v3-fin-prf_x-27d05ce1 v3-fin-prf_x-4159258b,5
+yacine,mohammed,ppmi,6,v3-calc-ppmi-4ba9a870,v3-calc-ppmi-947b0e22,5
+yacine,mohammed,ppmi,6,v3-calc-ppmi-5c5cdf36,v3-calc-ppmi-947b0e22,5
+yacine,mohammed,tfidf_v3.cosine,6,v3-fmt-tfidf_v3-215569ea,v3-prio-tfidf_v3-18e1ddcf v3-prio-tfidf_v3-707620a0,5
+yacine,mohammed,tfidf_v3.cosine,6,v3-fmt-tfidf_v3-c9e14980,v3-prio-tfidf_v3-18e1ddcf v3-prio-tfidf_v3-707620a0,5
+yacine,mohammed,tfidf_v3.cosine,6,v3-prio-tfidf_v3-2681a3c8,v3-prio-tfidf_v3-18e1ddcf v3-prio-tfidf_v3-707620a0,5
+yacine,mohammed,tfidf_v3.cosine,6,v3-prio-tfidf_v3-67719247,v3-prio-tfidf_v3-18e1ddcf v3-prio-tfidf_v3-707620a0,5
+yacine,mohammed,tfidf_x.modified_vector,6,v3-fmt-tfidf_x-77d4a32e,v3-fin-tfidf_x-53652efd v3-fin-tfidf_x-dd5ee069,5
+yacine,mohammed,tfidf_x.modified_vector,6,v3-fmt-tfidf_x-7e9b9089,v3-fin-tfidf_x-53652efd v3-fin-tfidf_x-dd5ee069,5
+yacine,mohammed,tfidf_x.modified_vector,6,v3-fmt-tfidf_x-8a6f5d0c,v3-fin-tfidf_x-53652efd v3-fin-tfidf_x-dd5ee069,5
+yacine,mohammed,tfidf_x.modified_vector,6,v3-fmt-tfidf_x-b20aaa68,v3-fin-tfidf_x-53652efd v3-fin-tfidf_x-dd5ee069,5
+yacine,mohammed,EX-BM25,12,v3-bank-EX-BM25-03,v3-bank-EX-BM25-01 v3-bank-EX-BM25-02,5
+yacine,mohammed,EX-BM25,12,v3-bank-EX-BM25-04,v3-bank-EX-BM25-01 v3-bank-EX-BM25-02,5
+yacine,mohammed,EX-BM25,12,v3-bank-EX-BM25-05,v3-bank-EX-BM25-01 v3-bank-EX-BM25-02,5
+yacine,mohammed,avg_precision,12,v3-calc-avg_precision-cb247c5e,v3-calc-avg_precision-d92ba219,5
+yacine,mohammed,bm25,12,v3-calc-bm25-1b89be86,v3-calc-bm25-5c11490c v3-calc-bm25-7ac74566,5
+yacine,mohammed,bm25,12,v3-calc-bm25-2ba71033,v3-calc-bm25-5c11490c v3-calc-bm25-7ac74566,5

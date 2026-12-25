@@ -1,0 +1,5 @@
+id,finding,where,next_step,found_by,status,corrected_by,corrected_in,verified_by,verified_on
+v3-fin-perceptron-0b0ac76f,options A and B are the same function,question,corrected in slot AMA-C04 (the question changes); Mohammed verifies it,solver of the results,quarantined,,,,
+v3-fin-perceptron-e8f3e3d8,options A and C are the same function,question,dataset lead: change option C by hand after AMA-C04; another person verifies it,solver of the results,quarantined,,,,
+v3-fmt-perceptron-05c25dbe,options C and D are the same function; the answer is one letter,question,"dataset lead: change option C, or exclude the row; another person verifies it",comparison of all 451 multiple-choice rows,quarantined,,,,
+v3-redirect-26,"the answer holds an internal note of the topic list (""only in lab 7, not slides"")",answer,"dataset lead: remove the note, or exclude the row; another person verifies it",comparison of the published files with V3.1,quarantined,,,,

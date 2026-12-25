@@ -1,0 +1,45 @@
+# Work distribution
+
+<!-- table distribution -->
+| member | corrections | new rows | decisions | reviews (of whom) | follow-up readings | writing (h) | reviewing (h) | reading (h) | total (h) |
+|---|---|---|---|---|---|---|---|---|---|
+| Amani | 63 | 42 | – | 101 (Mohammed) | 55 | 27.0 | 8.9 | 4.3 | **40.3** |
+| Yacine | 46 | 57 | – | 67 (Malak) | 88 | 26.9 | 6.2 | 7.3 | **40.4** |
+| Mohammed | 61 | 40 | – | 105 (Amani) | 80 | 24.1 | 9.7 | 6.7 | **40.5** |
+| Malak | 0 | 67 | 59 | 103 (Yacine) | 66 | 26.0 | 10.1 | 4.4 | **40.5** |
+| **Together** | 170 | 206 | 59 | 376 | 289 | 104.0 | 34.9 | 22.7 | **161.7** |
+<!-- end -->
+
+We balanced **hours**, not rows. A dialogue takes about five times as long as a review of a short piece of code. The times are assumptions, not measurements, and the pilot exists to correct them. Each of the 289 follow-up rows has one named reader (`assignments/readings.csv`), who never wrote the model that the row follows.
+
+## What each person covers
+
+<!-- table coverage -->
+| member | chapters | subjects | special task |
+|---|---|---|---|
+| Amani | 5 (softmax), 7 to 10, 13, 15; beliefs and dialogues in 2 to 14 | neural models, decoding, parser evaluation | patient help for students who are stuck or wrong |
+| Yacine | 2 to 15 | tracing, implementing, repairing code; CKY, parsing, All-Reduce | marking work that is partly right |
+| Mohammed | 2 to 6 and 12 | language models, Naive Bayes, logistic regression, vectors, retrieval | solutions that can be followed line by line |
+| Malak | 1 to 15 | concepts, sources, decisions on waiting rows | conversations that continue or change |
+<!-- end -->
+
+## Three waves
+
+| wave | what | condition to go on |
+|---|---|---|
+| 1. Pilot | 5 slots per person, one or two of each kind of work, and their reviews | We compare real and planned times, repair unclear rules, and rebalance. **Wait for the go of the dataset lead.** |
+| 2. Main work | corrections, concepts, dialogues, code, grading; then the follow-up readings | Hand in packages of 10 to 20 rows. A family can be read once its model correction is accepted. |
+| 3. New exercises | the remaining 42 new mathematics and algorithm exercises | **Closed** until the dataset lead opens them. The investigation may change what these should look like. |
+
+The tools refuse a slot of a closed wave. Also closed, because their questions come from past exams or quizzes: MOH-C08, C14, C17, C39 and AMA-C19. The dataset lead opens them separately; `git pull` brings you the change.
+
+**There are no deadlines yet.** We set them together after the pilot. Work from the top of your worklist to the bottom; finished and reviewed rows are worth more than many started ones.
+
+## Who decides what
+
+| question | who |
+|---|---|
+| Is this row right? | your reviewer. If you disagree, the dataset lead |
+| May I change the topic or level of a slot? | dataset lead, before you write |
+| Is a V3.1 row left out? | you propose, the dataset lead decides |
+| What goes into V3.2, and when? | dataset lead, after the investigation is finished |

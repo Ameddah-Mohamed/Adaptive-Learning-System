@@ -1,0 +1,118 @@
+group,write_a_correction,id,chapter,lo_ids,task_type,structure,defects
+EX-DEC-TEMP,yes,v3-bank-EX-DEC-TEMP-02,5,5.6,calculation_mcq,default,formula_to_result+no_computed_step
+EX-DEC-TEMP,yes,v3-bank-EX-DEC-TEMP-03,5,5.6,calculation_mcq,default,formula_to_result+no_computed_step
+EX-DEC-TEMP,no (follows by program),v3-bank-EX-DEC-TEMP-04,5,5.6,calculation_mcq,default,formula_to_result+no_computed_step
+EX-DEC-TEMP,no (follows by program),v3-bank-EX-DEC-TEMP-05,5,5.6,calculation_mcq,default,formula_to_result+no_computed_step
+perceptron.gate,yes,v3-fin-perceptron-78993377,7,7.2,multi_step_exercise,gate/default,no_computed_step
+perceptron.gate,yes,v3-fin-perceptron-0b0ac76f,7,7.2,calculation_mcq,gate/default,no_computed_step
+perceptron.gate,no (follows by program),v3-fin-perceptron-e8f3e3d8,7,7.2,calculation_mcq,gate/default,no_computed_step
+perceptron.gate,no (follows by program),v3-fmt-perceptron-b5b9b31b,7,7.2,calculation,format:beginner,no_computed_step
+perceptron.gate,no (follows by program),v3-fmt-perceptron-e0c875fc,7,7.2,calculation,format:beginner,no_computed_step
+perceptron.xor_forward,yes,v3-fin-perceptron-15456900,7,7.2,multi_step_exercise,xor_forward/default,packed_step
+perceptron.xor_forward,yes,v3-fin-perceptron-721dfe2a,7,7.2,multi_step_exercise,xor_forward/default,packed_step
+perceptron.xor_forward,no (follows by program),v3-fin-perceptron-79eaed95,7,7.2,multi_step_exercise,xor_forward/default,packed_step
+perceptron.xor_forward,no (follows by program),v3-fin-perceptron-bb553edb,7,7.2,multi_step_exercise,xor_forward/default,packed_step
+perceptron.xor_forward,no (follows by program),v3-fin-perceptron-dcdc50d1,7,7.2,multi_step_exercise,xor_forward/default,packed_step
+perceptron.xor_forward,no (follows by program),v3-fin-perceptron-f1cf7673,7,7.2,multi_step_exercise,xor_forward/default,packed_step
+perceptron.xor_forward,no (follows by program),v3-fmt-perceptron-0960aaf4,7,7.2,calculation,format:result_first,packed_step
+perceptron.xor_forward,no (follows by program),v3-fmt-perceptron-51fae45d,7,7.2,calculation,format:beginner,packed_step
+perceptron.xor_forward,no (follows by program),v3-fmt-perceptron-5f2b8a5b,7,7.2,calculation,format:result_first,packed_step
+perceptron.xor_forward,no (follows by program),v3-fmt-perceptron-bf44c034,7,7.2,calculation,format:beginner,packed_step
+perceptron.xor_forward,no (follows by program),v3-fmt-perceptron-ec5aa3cc,7,7.2,calculation,format:result_first,packed_step
+softmax,yes,v3-calc-softmax-d82b6d09,7,5.6,calculation,default,no_computed_step
+softmax,no (follows by program),v3-calc-softmax-f9ea9419,7,5.6,calculation_mcq,default,no_computed_step
+EX-LSTM-PARAM,yes,v3-bank-EX-LSTM-PARAM-01,8,8.5,calculation_mcq,default,packed_step
+EX-LSTM-PARAM,yes,v3-bank-EX-LSTM-PARAM-02,8,8.5,calculation_mcq,default,packed_step
+EX-LSTM-PARAM,no (follows by program),v3-bank-EX-LSTM-PARAM-03,8,8.5,calculation_mcq,default,packed_step
+EX-LSTM-PARAM,no (follows by program),v3-bank-EX-LSTM-PARAM-04,8,8.5,calculation_mcq,default,packed_step
+EX-LSTM-PARAM,no (follows by program),v3-bank-EX-LSTM-PARAM-05,8,8.5,calculation_mcq,default,packed_step
+rnn_params,yes,v3-calc-rnn_params-34a529f4,8,8.5,calculation,default,packed_step
+rnn_params,yes,v3-calc-rnn_params-3777ddb7,8,8.5,calculation,default,packed_step
+rnn_params,no (follows by program),v3-calc-rnn_params-64fdb682,8,8.5,calculation,default,packed_step
+rnn_params,no (follows by program),v3-calc-rnn_params-689801a4,8,8.5,calculation,default,packed_step
+rnn_params,no (follows by program),v3-fmt-rnn_params-29706c6b,8,8.5,calculation,format:final_answer_line,packed_step
+rnn_params,no (follows by program),v3-fmt-rnn_params-7cb4e9d9,8,8.5,calculation,format:final_answer_line,packed_step
+rnn_params,no (follows by program),v3-fmt-rnn_params-851eab25,8,8.5,calculation,format:final_answer_line,packed_step
+rnn_params,no (follows by program),v3-fmt-rnn_params-9bd87d1a,8,8.5,calculation,format:final_answer_line,packed_step
+rnn_params,no (follows by program),v3-fmt-rnn_params-ba7d0ec6,8,8.5,calculation,format:final_answer_line,packed_step
+rnn_seq.forward,yes,v3-fin-rnn_seq-04506c1f,8,8.3,multi_step_exercise,forward/default,packed_step
+rnn_seq.forward,yes,v3-fin-rnn_seq-3134577a,8,8.3,multi_step_exercise,forward/default,packed_step
+rnn_seq.forward,no (follows by program),v3-fin-rnn_seq-567688e2,8,8.3,multi_step_exercise,forward/default,packed_step
+rnn_seq.forward,no (follows by program),v3-fin-rnn_seq-cc957816,8,8.3,multi_step_exercise,forward/default,packed_step
+rnn_seq.forward,no (follows by program),v3-fin-rnn_seq-e9f1fb00,8,8.3,multi_step_exercise,forward/default,packed_step
+rnn_seq.forward,no (follows by program),v3-fin-rnn_seq-fc0a744a,8,8.3,multi_step_exercise,forward/default,packed_step
+rnn_seq.forward,no (follows by program),v3-fmt-rnn_seq-47dd62f0,8,8.3,calculation,format:result_first,packed_step
+rnn_seq.forward,no (follows by program),v3-fmt-rnn_seq-ffcd0223,8,8.3,calculation,format:result_first,packed_step
+rnn_seq.forward,no (follows by program),v3-fmt-rnn_seq-9ab86c73,8,8.3,calculation_mcq,format:justify_all,packed_step
+rnn_seq.forward,no (follows by program),v3-fmt-rnn_seq-a358502a,8,8.3,calculation_mcq,format:justify_all,packed_step
+rnn_step,yes,v3-calc-rnn_step-1f2d17e9,8,8.1,calculation,default,packed_step
+rnn_step,no (follows by program),v3-calc-rnn_step-34df0233,8,8.1,calculation,default,packed_step
+rnn_step,no (follows by program),v3-calc-rnn_step-bb1dd463,8,8.1,calculation_mcq,default,packed_step
+rnn_v3.stack_params,yes,v3-prio-rnn_v3-1b82738b,8,8.4 8.5,multi_step_exercise,stack_params/default,packed_step
+rnn_v3.stack_params,yes,v3-prio-rnn_v3-1d8fa94e,8,8.4 8.5,multi_step_exercise,stack_params/default,packed_step
+rnn_v3.stack_params,no (follows by program),v3-prio-rnn_v3-619a8262,8,8.4 8.5,multi_step_exercise,stack_params/default,packed_step
+rnn_v3.stack_params,no (follows by program),v3-prio-rnn_v3-838f99ea,8,8.4 8.5,multi_step_exercise,stack_params/default,packed_step
+rnn_v3.stack_params,no (follows by program),v3-prio-rnn_v3-8c5e7d19,8,8.4 8.5,multi_step_exercise,stack_params/default,packed_step
+rnn_v3.stack_params,no (follows by program),v3-prio-rnn_v3-f4cfe685,8,8.4 8.5,multi_step_exercise,stack_params/default,packed_step
+rnn_v3.stack_params,no (follows by program),v3-fmt-rnn_v3-2fb6d955,8,8.4 8.5,calculation,format:beginner,packed_step
+rnn_v3.stack_params,no (follows by program),v3-fmt-rnn_v3-bf500ebb,8,8.4 8.5,calculation,format:beginner,packed_step
+rnn_v3.stack_params,no (follows by program),v3-fmt-rnn_v3-87f46eab,8,8.4 8.5,calculation_mcq,format:justify_all,packed_step
+EX-PE,yes,v3-bank-EX-PE-01,9,9.2 9.6,calculation_mcq,default,no_computed_step
+EX-PE,yes,v3-bank-EX-PE-02,9,9.2 9.6,calculation_mcq,default,no_computed_step
+EX-PE,no (follows by program),v3-bank-EX-PE-03,9,9.2 9.6,calculation_mcq,default,no_computed_step
+EX-PE,no (follows by program),v3-bank-EX-PE-04,9,9.2 9.6,calculation_mcq,default,no_computed_step
+EX-PE,no (follows by program),v3-bank-EX-PE-05,9,9.2 9.6,calculation_mcq,default,no_computed_step
+EX-QUIZ1-Q21,yes,v3-bank-EX-QUIZ1-Q21,9,9.2,exam_exercise,default,packed_step
+attention,yes,v3-calc-attention-2510c95b,9,9.2,calculation,default,no_computed_step
+attention,yes,v3-calc-attention-35a21449,9,9.2,calculation,default,no_computed_step
+attention,no (follows by program),v3-calc-attention-6e775659,9,9.2,calculation,default,no_computed_step
+attention,no (follows by program),v3-calc-attention-fafd01a6,9,9.2,calculation_mcq,default,no_computed_step
+block_params,yes,v3-calc-block_params-dc821365,9,9.4,calculation,default,packed_step
+block_params,no (follows by program),v3-calc-block_params-f0c31fd7,9,9.4,calculation,default,packed_step
+block_params,no (follows by program),v3-calc-block_params-f4257ede,9,9.4,calculation,default,packed_step
+positional_v3.values,yes,v3-prio-positional_v3-0f37c94f,9,9.6,multi_step_exercise,values/default,no_computed_step
+positional_v3.values,yes,v3-prio-positional_v3-124c8918,9,9.6,multi_step_exercise,values/default,no_computed_step
+positional_v3.values,no (follows by program),v3-prio-positional_v3-65abcb17,9,9.6,multi_step_exercise,values/default,no_computed_step
+positional_v3.values,no (follows by program),v3-prio-positional_v3-f58f7a6b,9,9.6,multi_step_exercise,values/default,no_computed_step
+positional_v3.values,no (follows by program),v3-fmt-positional_v3-11489242,9,9.6,calculation,format:result_first,no_computed_step
+positional_v3.values,no (follows by program),v3-fmt-positional_v3-22405f38,9,9.6,calculation,format:result_first,no_computed_step
+positional_v3.values,no (follows by program),v3-fmt-positional_v3-6056908e,9,9.6,calculation,format:beginner,no_computed_step
+positional_v3.values,no (follows by program),v3-fmt-positional_v3-9cfb5645,9,9.6,calculation,format:result_first,no_computed_step
+positional_v3.values,no (follows by program),v3-fmt-positional_v3-a0f747ae,9,9.6,calculation,format:result_first,no_computed_step
+decoding.temperature,yes,v3-prio-decoding-542ed1ed,10,10.2,multi_step_exercise,temperature/default,formula_to_result+no_computed_step
+decoding.temperature,yes,v3-prio-decoding-6b825730,10,10.2,multi_step_exercise,temperature/default,formula_to_result+no_computed_step
+decoding.temperature,no (follows by program),v3-prio-decoding-ae2d4bbe,10,10.2,multi_step_exercise,temperature/default,formula_to_result+no_computed_step
+decoding.temperature,no (follows by program),v3-prio-decoding-203952ab,10,10.2,calculation_mcq,temperature/default,formula_to_result+no_computed_step
+decoding.temperature,no (follows by program),v3-fmt-decoding-062e8b50,10,10.2,calculation,format:beginner,formula_to_result+no_computed_step
+decoding_x.temperature_dist,yes,v3-fin-decoding_x-17b72e6f,10,10.2,multi_step_exercise,temperature_dist/default,no_computed_step
+decoding_x.temperature_dist,yes,v3-fin-decoding_x-22884cca,10,10.2,multi_step_exercise,temperature_dist/default,no_computed_step
+decoding_x.temperature_dist,no (follows by program),v3-fin-decoding_x-3fce9a9e,10,10.2,multi_step_exercise,temperature_dist/default,no_computed_step
+decoding_x.temperature_dist,no (follows by program),v3-fin-decoding_x-bc3fc684,10,10.2,multi_step_exercise,temperature_dist/default,no_computed_step
+decoding_x.temperature_dist,no (follows by program),v3-fmt-decoding_x-92cf175e,10,10.2,calculation,format:result_first,no_computed_step
+decoding_x.topk_temperature,yes,v3-fin-decoding_x-c965ec28,10,10.2,calculation_mcq,topk_temperature/default,formula_to_result
+decoding_x.topk_temperature,yes,v3-fin-decoding_x-d8f12189,10,10.2,calculation_mcq,topk_temperature/default,formula_to_result
+decoding_x.topk_temperature,no (follows by program),v3-fmt-decoding_x-309ba5cd,10,10.2,calculation,format:boxed,formula_to_result
+decoding_x.topk_temperature,no (follows by program),v3-fmt-decoding_x-75bf67b1,10,10.2,calculation,format:round2,formula_to_result
+decoding_x.topk_temperature,no (follows by program),v3-fmt-decoding_x-8588f94b,10,10.2,calculation,format:final_answer_line,formula_to_result
+decoding_x.topk_temperature,no (follows by program),v3-fmt-decoding_x-d39df6c0,10,10.2,calculation_mcq,format:justify_all,formula_to_result
+temperature,yes,v3-calc-temperature-d5c2e373,10,10.2,calculation,default,no_computed_step
+temperature,no (follows by program),v3-calc-temperature-c3660d13,10,10.2,calculation_mcq,default,no_computed_step
+parseval.counts,yes,v3-fin-parseval-4efcd17b,13,13.8,calculation_mcq,counts/default,packed_step
+parseval.counts,yes,v3-fin-parseval-767c4da7,13,13.8,calculation_mcq,counts/default,packed_step
+parseval.counts,no (follows by program),v3-fin-parseval-778e7edb,13,13.8,calculation_mcq,counts/default,packed_step
+parseval.counts,no (follows by program),v3-fmt-parseval-409917ad,13,13.8,calculation,format:beginner,packed_step
+parseval.lists,yes,v3-fin-parseval-48184dbf,13,13.8,multi_step_exercise,lists/default,formula_to_result
+parseval.lists,yes,v3-fin-parseval-b07f4049,13,13.8,multi_step_exercise,lists/default,formula_to_result
+parseval.lists,no (follows by program),v3-fin-parseval-da631f45,13,13.8,multi_step_exercise,lists/default,formula_to_result
+parseval.lists,no (follows by program),v3-fin-parseval-df9c4f67,13,13.8,multi_step_exercise,lists/default,formula_to_result
+parseval.lists,no (follows by program),v3-fin-parseval-e950f4f7,13,13.8,multi_step_exercise,lists/default,formula_to_result
+parseval.lists,no (follows by program),v3-fin-parseval-ec0f25d1,13,13.8,multi_step_exercise,lists/default,formula_to_result
+parseval.lists,no (follows by program),v3-fmt-parseval-01ea3114,13,13.8,calculation,format:result_first,formula_to_result+no_computed_step
+parseval.lists,no (follows by program),v3-fmt-parseval-0732132a,13,13.8,calculation,format:beginner,formula_to_result
+parseval.lists,no (follows by program),v3-fmt-parseval-5fc43b8a,13,13.8,calculation,format:result_first,formula_to_result+no_computed_step
+parseval.lists,no (follows by program),v3-fmt-parseval-5e1152b5,13,13.8,calculation_mcq,format:justify_all,formula_to_result
+EX-DIST,yes,v3-bank-EX-DIST-01,15,15.1,calculation_mcq,default,packed_step
+EX-DIST,yes,v3-bank-EX-DIST-02,15,15.1,calculation_mcq,default,packed_step
+EX-DIST,no (follows by program),v3-bank-EX-DIST-03,15,15.1,calculation_mcq,default,packed_step
+EX-DIST,no (follows by program),v3-bank-EX-DIST-04,15,15.1,calculation_mcq,default,packed_step
+EX-DIST,no (follows by program),v3-bank-EX-DIST-05,15,15.1,calculation_mcq,default,packed_step

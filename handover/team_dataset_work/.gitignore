@@ -1,0 +1,11 @@
+# Private: never publish. private_data/ comes from the private ZIP, shown/ holds texts for reading that the tools write.
+# private/ is a working folder of the dataset lead; members do not have one.
+private_data/
+private/
+shown/
+# the same files, if somebody copies them to another place in this folder
+train.jsonl
+nlp_sft_v3_train.jsonl
+malak_candidates.jsonl
+*.zip
+__pycache__/

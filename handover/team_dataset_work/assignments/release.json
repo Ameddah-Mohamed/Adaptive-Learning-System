@@ -1,0 +1,10 @@
+{
+ "waves": [1],
+ "hold": {
+  "MOH-C08": "question from a past quiz: waits for permission",
+  "MOH-C14": "question from a past exam: waits for permission",
+  "MOH-C17": "question from a past quiz: waits for permission",
+  "MOH-C39": "question from a past exam: waits for permission",
+  "AMA-C19": "question from a past quiz: waits for permission"
+ }
+}

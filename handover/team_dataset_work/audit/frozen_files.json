@@ -1,0 +1,17 @@
+{
+ "note": "Checksums of the files in the private ZIP. validate.py --frozen compares them.",
+ "files": {
+  "private_data/v31/train.jsonl": {
+   "rows": 2005,
+   "sha256": "a11a9c9c1e5a12bee4f1ca032574ba488d5e96b05d71ae29b8261cb0c85fd5c9"
+  },
+  "private_data/v31/nlp_sft_v3_train.jsonl": {
+   "rows": 2005,
+   "sha256": "b8249e95c7416f6fbb9b62fc711438f7bc14717c68b163d1153a19adce512864"
+  },
+  "private_data/malak_candidates.jsonl": {
+   "rows": 59,
+   "sha256": "06413fe2808db30c1777bdcea4d27be5e9d764b587fd6ca2e44988f01f6aac67"
+  }
+ }
+}

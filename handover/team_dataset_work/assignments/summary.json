@@ -1,0 +1,89 @@
+{
+ "mohammed": {
+  "corrections": 61,
+  "extensions": 40,
+  "candidates_to_review": 0,
+  "by_effort": {
+   "math_fix": 61,
+   "math_new": 23,
+   "concept_new": 17
+  },
+  "difficulty_of_extensions": {
+   "intermediate": 19,
+   "advanced": 9,
+   "beginner": 12
+  },
+  "own_hours": 24.1,
+  "review_hours": 9.7,
+  "readings": 80,
+  "reading_hours": 6.7,
+  "total_hours": 40.5,
+  "reviews_work_of": "amani"
+ },
+ "amani": {
+  "corrections": 63,
+  "extensions": 42,
+  "candidates_to_review": 0,
+  "by_effort": {
+   "math_fix": 37,
+   "belief_fix": 26,
+   "math_new": 16,
+   "dialogue": 26
+  },
+  "difficulty_of_extensions": {
+   "beginner": 18,
+   "intermediate": 20,
+   "advanced": 4
+  },
+  "own_hours": 27.0,
+  "review_hours": 8.9,
+  "readings": 55,
+  "reading_hours": 4.3,
+  "total_hours": 40.3,
+  "reviews_work_of": "mohammed"
+ },
+ "yacine": {
+  "corrections": 46,
+  "extensions": 57,
+  "candidates_to_review": 0,
+  "by_effort": {
+   "trace_fix": 27,
+   "review_fix": 19,
+   "math_new": 7,
+   "implement": 14,
+   "debug": 10,
+   "grading": 26
+  },
+  "difficulty_of_extensions": {
+   "beginner": 8,
+   "intermediate": 30,
+   "advanced": 19
+  },
+  "own_hours": 26.9,
+  "review_hours": 6.2,
+  "readings": 88,
+  "reading_hours": 7.3,
+  "total_hours": 40.4,
+  "reviews_work_of": "malak"
+ },
+ "malak": {
+  "corrections": 0,
+  "extensions": 67,
+  "candidates_to_review": 59,
+  "by_effort": {
+   "concept_new": 41,
+   "dialogue": 26
+  },
+  "difficulty_of_extensions": {
+   "intermediate": 27,
+   "beginner": 18,
+   "advanced": 22
+  },
+  "own_hours": 26.0,
+  "review_hours": 10.1,
+  "readings": 66,
+  "reading_hours": 4.4,
+  "total_hours": 40.5,
+  "reviews_work_of": "yacine"
+ }
+}

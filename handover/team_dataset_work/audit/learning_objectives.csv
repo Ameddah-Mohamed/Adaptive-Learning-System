@@ -1,0 +1,95 @@
+lo,chapter,kind,title,slides,labs,historical_exam,difficulty
+1.1,1,concept,"What NLP is; classes of applications (human-machine, human-human, text processing)","4-6, 20-38",Lab 1,,beginner
+1.2,1,concept,"Kinds of linguistic knowledge (phonetics … pragmatics, discourse)",39-41,,,beginner
+1.3,1,concept,Ambiguity at every level and how models handle it,42-50,,,beginner
+1.4,1,concept,"Models and algorithms (state machines, rules, probabilistic models, search, ML)",51-53,,,beginner
+1.5,1,concept,Data growth and multilinguality (Arabic) as motivation,"7-19, 26-30",Lab 1 Part 2,,beginner
+2.1,2,code,"Regular expressions: disjunction, negation, ranges, quantifiers, anchors, Python syntax",4-11,Lab 2 Ex 1-3,Quiz (FIN24-Q07 type),beginner
+2.2,2,concept,False positives/negatives (precision vs recall) when writing patterns,12-15,Lab 2,,intermediate
+2.3,2,code,"Capture groups, substitutions, lookahead; ELIZA",16-25,Lab 2 Ex 4,,intermediate
+2.4,2,concept,"Words, types vs tokens, Heaps' law, corpora and datasheets",26-32,Lab 1,,beginner
+2.5,2,code,"Tokenization: space-based, UNIX pipeline, NLTK, issues, Chinese/Arabic segmentation, MaxMatch",33-45,"Lab 1, Lab 2",Quiz Q3,intermediate
+2.6,2,algorithm,Byte-pair encoding: token learner and segmenter,46-56,Lab 2 Ex 7-8,,intermediate
+2.7,2,concept,"Normalization: case folding, lemmatization, stemming (Porter), sentence segmentation",57-64,Lab 1,Quiz Q1-Q3,beginner
+2.8,2,algorithm,"Minimum edit distance: DP table, backtrace, alignment, complexity, weighted variant",65-89,Lab 2 Ex 5-6,,intermediate
+3.1,3,math,"Chain rule, Markov assumption, unigram/bigram/N-gram models",3-14,Lab 3 Ex 1,Quiz Q4,intermediate
+3.2,3,math,MLE estimation of bigram probabilities from counts; sentence probability,15-22,Lab 3,,beginner
+3.3,3,concept,"Practical issues: log space, toolkits, Google N-grams",23-26,Lab 3,,intermediate
+3.4,3,math,"Evaluation: train/dev/test, perplexity and its relation to probability/branching factor",27-40,Lab 3 Ex 3,"Quiz Q4, Q8",intermediate
+3.5,3,algorithm,Sampling sentences from an LM (Shannon method); genre sensitivity,41-52,Lab 3 Ex 4,,intermediate
+3.6,3,concept,"Overfitting and zeros; unknown words, OOV, <UNK>","53-55, 74",Lab 3,Quiz Q5,intermediate
+3.7,3,math,"Smoothing: add-one/add-k, reconstituted counts",56-65,Lab 3 Ex 2,Quiz Q9,intermediate
+3.8,3,math,Backoff and interpolation; setting lambdas; EM,66-73,"Lab 3 Ex 2, Ex 5",Quiz Q6-Q7,intermediate
+4.1,4,concept,Text classification tasks and methods (rules vs supervised ML),2-13,Lab 4,,beginner
+4.2,4,math,"Naive Bayes: Bayes' rule, bag of words, independence assumption, generative view",14-24,Lab 4 Ex 1,Midterm Ex 1; Final Ex 1,intermediate
+4.3,4,math,"Training multinomial NB: priors, likelihoods, log space, Laplace smoothing, unknown/stop words",25-35,Lab 4 Ex 1,Quiz Q9; Midterm; Final,intermediate
+4.4,4,math,Worked sentiment example with add-1 smoothing,36-38,Lab 4,Midterm Ex 1; Final Ex 1,intermediate
+4.5,4,concept,"Sentiment optimisations: binary NB, negation handling, lexicons",39-48,Lab 4 Ex 2-4,Quiz Q10,intermediate
+4.6,4,concept,NB as a language model; NB for spam and language ID,49-55,,,intermediate
+4.7,4,math,"Evaluation: confusion matrix, precision, recall, F1, micro vs macro averaging",56-66,Lab 4 Ex 1,Quiz Q12-Q14,intermediate
+4.8,4,concept,"Harms in classification: representational harms, censorship, performance disparities",67-72,,Quiz Q11,beginner
+5.1,5,concept,Generative vs discriminative classifiers; components of a probabilistic classifier,2-13,Lab 5,,intermediate
+5.2,5,math,"Binary LR: features, weights, bias, z = w·x + b, sigmoid, decision threshold",14-29,Lab 5 Ex 3,,intermediate
+5.3,5,math,Cross-entropy loss: derivation and application to the sentiment example,30-40,Lab 5 Ex 3,,intermediate
+5.4,5,algorithm,"Gradient descent / SGD: gradient of LR, learning rate, worked update, mini-batches",41-59,Lab 5,,intermediate
+5.5,5,math,"Regularisation: overfitting, L2 (ridge), L1 (lasso)",60-67,Lab 5,,intermediate
+5.6,5,math,Multinomial LR and softmax; features in multinomial LR,68-77,Lab 5 Ex 3,,intermediate
+6.1,6,concept,"Lexical semantics: lemmas, senses, synonymy, similarity, relatedness, antonymy, connotation",2-21,,,beginner
+6.2,6,concept,Distributional hypothesis; words as vectors,22-35,Lab 6,,intermediate
+6.3,6,math,Term-document and word-word (co-occurrence) matrices,36-45,,,intermediate
+6.4,6,math,Dot product and cosine similarity,46-52,Lab 6,Quiz Q16,intermediate
+6.5,6,math,TF-IDF (and PPMI summary); document vectors,53-65,Lab 5 (tf-idf example),Midterm Ex 2; Quiz Q15,intermediate
+6.6,6,algorithm,"Word2vec skip-gram with negative sampling: classifier, training data, loss, gradients, two embeddings",66-93,Lab 6 Ex 1-4,Final Ex 3; Quiz Q16,intermediate
+6.7,6,concept,"Properties: window size, analogies (parallelogram), cultural bias, historical change",94-102,Lab 6 Ex 3,,intermediate
+7.1,7,math,"Neural unit: weighted sum, bias, activations (sigmoid, tanh, ReLU)",2-12,Lab 7,,beginner
+7.2,7,concept,"XOR problem, perceptrons, need for hidden layers",13-21,,,intermediate
+7.3,7,math,"Feedforward networks: notation, layers, softmax output, parameter counts",22-35,Lab 7 Ex 1,,intermediate
+7.4,7,application,"FFNN text classification: hand-built features vs learned embeddings, pooling",36-47,Lab 7 Part 1,,intermediate
+7.5,7,math,"Feedforward neural LM: forward inference, why it beats n-grams",48-61,,,intermediate
+7.6,7,algorithm,"Training: loss, computation graphs, chain rule, backpropagation",62-85,,,intermediate
+8.1,8,math,"RNN recurrence, inference, unrolling, training (BPTT)",2-9,Lab 7,,intermediate
+8.2,8,algorithm,"RNN language models: forward inference, teacher forcing, weight tying, generation","10-17, 23",Lab 7 Part 2,,intermediate
+8.3,8,application,RNNs for sequence labeling and sequence classification,18-22,Lab 7 Part 1,,intermediate
+8.4,8,concept,Stacked and bidirectional RNNs,24-27,Lab 7 Part 3,Quiz Q18,intermediate
+8.5,8,math,"LSTM gates and cell state; vanishing gradients (GRU only in Lab 7, not slides)",28-38,Lab 7,Quiz Q17,intermediate
+8.6,8,algorithm,Encoder-decoder with RNNs; training; attention for seq2seq,39-54,Lab 7 Part 3,Quiz Q19-Q20,intermediate
+9.1,9,concept,Static vs contextual embeddings; intuition of attention,10-19,,,intermediate
+9.2,9,math,"Attention head: Q, K, V projections, scaled dot product, softmax weights",20-31,Lab 8 Part 1,Final Ex 2; Quiz Q21,intermediate
+9.3,9,math,"Multi-head attention: why, shapes, concatenation, W^O, parameter counts","32-33, 53-55",Lab 8 Part 1,Final Ex 2 Part 1,intermediate
+9.4,9,concept,"Transformer block: residual stream, feedforward layer, layer norm, stacking",34-43,Lab 8 Part 1,,intermediate
+9.5,9,math,"Parallel attention with matrices, causal masking, quadratic cost",44-55,Lab 8,,intermediate
+9.6,9,concept,"Token and position embeddings (absolute, sinusoidal, relative)",56-61,Lab 8 Part 1,,intermediate
+9.7,9,math,"Language modelling head, unembedding, weight tying, final model",62-68,Lab 8 Part 3,,intermediate
+10.1,10,concept,LLMs as conditional generators; tasks as next-word prediction; prompting,2-14,Lab 9 Part 1,,intermediate
+10.2,10,algorithm,"Decoding: greedy, random sampling, top-k, top-p, temperature",15-27,Lab 7 Part 2 (temperature),Final Ex 2 Part 2,intermediate
+10.3,10,math,"Pretraining: self-supervision, cross-entropy LM loss, teacher forcing",28-35,,,intermediate
+10.4,10,concept,"Pretraining data: web corpora, The Pile, quality/safety filtering, scraping problems",36-40,,,intermediate
+10.5,10,concept,"Finetuning: continued pretraining, instruction tuning/alignment",41-46,Lab 9 Part 2,,intermediate
+10.6,10,math,"Evaluation (perplexity), scaling laws, estimating parameter counts (KV cache: NOT on slides)",47-55,,,intermediate
+10.7,10,math,Parameter-efficient finetuning: LoRA,56-60,,,intermediate
+10.8,10,concept,"Harms: hallucination, toxicity, bias, privacy, copyright, misinformation",61-67,,,beginner
+11.1,11,concept,Bidirectional encoders vs causal LMs; architecture,2-8,,,intermediate
+11.2,11,math,"BERT architecture: sizes, WordPiece/subwords, context length",9-10,,,intermediate
+11.3,11,algorithm,"Masked language modelling (80/10/10), NSP, training data",11-21,,Final Ex 2 Part 2,intermediate
+11.4,11,application,"Fine-tuning encoders: [CLS] classification, pair classification, sequence labeling, contextual embeddings",22-29,Lab 8 Part 2,,intermediate
+12.1,12,concept,"QA with LLMs: problems of prompting (hallucination, private/stale data); why RAG","2-6, 38-41",Lab 10,,intermediate
+12.2,12,math,"Ad-hoc IR: TF-IDF term weighting, document scoring, variants",7-13,Lab 5,Midterm Ex 2,intermediate
+12.3,12,math,BM25 and its parameters k and b,14-18,,,intermediate
+12.4,12,concept,Stop words and the inverted index,19-21,,,intermediate
+12.5,12,math,"IR evaluation: precision/recall, PR curve, interpolated precision, MAP",22-31,,,intermediate
+12.6,12,algorithm,"Dense retrieval: bi-encoders, rescoring, ANN/efficiency",32-37,Lab 10,,intermediate
+12.7,12,math,"QA evaluation: MMLU, mean reciprocal rank",42-45,,,intermediate
+13.1,13,concept,"Constituency and CFGs: rules, derivations, generativity, L0 grammar",2-13,,CKY exercise,intermediate
+13.2,13,concept,"Agreement, subcategorization, syntactic features",14-29,,,intermediate
+13.3,13,concept,Treebanks and treebank grammars,30-33,,,intermediate
+13.4,13,concept,"Structural ambiguity (attachment, coordination); Catalan counts are NOT on the slides",34-37,,,intermediate
+13.5,13,algorithm,Conversion to Chomsky Normal Form,38-44,,CKY exercise Q1,intermediate
+13.6,13,algorithm,"CKY algorithm: table filling, backpointers, complexity",45-51,,CKY exercise Q2-Q3,intermediate
+13.7,13,algorithm,Span-based neural constituency parsing,52-58,,,intermediate
+13.8,13,math,Parser evaluation: labeled precision/recall (PARSEVAL),59-60,,,intermediate
+14.1,14,concept,"Dependency grammars, head-dependent relations, Universal Dependencies",2-11,,,intermediate
+14.2,14,concept,"Dependency formalisms, single root, projectivity, treebanks",12-16,,,intermediate
+14.3,14,algorithm,"Transition-based (arc-standard) parsing: stack, buffer, SHIFT/LEFTARC/RIGHTARC",17-26,,,intermediate
+14.4,14,algorithm,Training oracle and feature-based / neural classifiers,27-33,,,intermediate
+14.5,14,math,Dependency parser evaluation: UAS and LAS (NOT on the course slides; SLP3 ch.19 only),none,,,intermediate
+15.1,15,algorithm,"Distributed training: ring All-Reduce, data parallelism (Horovod)",AllReduce p1-3,,,intermediate
