@@ -21,9 +21,12 @@ Usage (with the MLX venv, e.g. ~/.venvs/mlx/bin/python):
     python -m src.models.train_mlx report                    # outputs/mlx/BAKEOFF.md
 
 Layouts (--layout on prepare/train/eval):
-    answer-first   the SFT data as written: "**Correct Answer:** X" first, explanation after
-    reason-first   same examples, explanation first and the answer line last, so the model
-                   works the problem before it commits to a letter (outputs/mlx/<model>-reason-first)
+    answer-first   the SFT data as written. Since Dec 17 the builder writes the explanation
+                   first and "**Correct Answer:** X" last, so this is reason-first too; the
+                   Dec 12 answer-first runs used the data from before that change.
+    reason-first   moves an answer-first "**Correct Answer:**" line after the explanation, so the
+                   model works the problem before it commits to a letter; data already in that
+                   order is left unchanged (outputs/mlx/<model>-reason-first)
 """
 
 from __future__ import annotations
@@ -271,8 +274,9 @@ def report() -> Path:
               "reference wording; it does not show whether answers are right.",
               "- MCQ accuracy: greedy decoding, 512 new tokens, letter read from the output. An output "
               "that names no letter (often a base model cut off mid-explanation) counts as wrong.",
-              "- answer-first trains on the data as written (\"**Correct Answer:** X\", then the explanation); "
-              "reason-first moves the answer line after the explanation.",
+              "- answer-first trains on the data as written; reason-first moves an answer-first "
+              "\"**Correct Answer:**\" line after the explanation. Data built since Dec 17 is already "
+              "explanation-first, so both layouts then train on the same text.",
               "- 54 questions: a difference of a few answers can be chance (about +/-13 points at 95%)."]
     path = OUT / "BAKEOFF.md"
     path.write_text("\n".join(lines) + "\n")
