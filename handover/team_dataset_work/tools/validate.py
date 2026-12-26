@@ -70,7 +70,7 @@ def sha(text):
 
 def published():
     """Private files that Git would publish: the folders are ignored, but `git add -f` gets past that."""
-    p = subprocess.run(["git", "-C", str(TEAM), "ls-files", "--", "private_data", "shown"], capture_output=True, text=True)
+    p = subprocess.run(["git", "-C", str(TEAM), "ls-files", "--", "private_data", "shown"], capture_output=True, text=True, encoding="utf-8", errors="replace")
     return p.stdout.split("\n")[:-1] if p.returncode == 0 else []
 
 
@@ -134,12 +134,16 @@ def slots():
 SLOTS = slots()
 
 
+def wave_open(member, wave):
+    return wave in RELEASE["waves"] or wave in RELEASE.get("member_waves", {}).get(member, [])
+
+
 def refused(slot):
     """Why this slot must not be written yet, or an empty string. The dataset lead opens waves and slots in assignments/release.json."""
     if slot in RELEASE["hold"]:
         return RELEASE["hold"][slot]
     wave = int(SLOTS[slot]["wave"])
-    return "" if wave in RELEASE["waves"] else f"wave {wave} has not been opened by the dataset lead"
+    return "" if wave_open(SLOTS[slot]["member"], wave) else f"wave {wave} has not been opened by the dataset lead"
 
 
 def v31_program(row):
@@ -508,7 +512,7 @@ def line_of(row):
 def run(program, seconds=60):
     with tempfile.TemporaryDirectory() as d:
         f = Path(d) / "program.py"
-        f.write_text(program, encoding="utf-8")
+        f.write_text(program, encoding="utf-8", newline="")
         try:
             p = subprocess.run([sys.executable, "-I", "-X", "utf8", str(f)], cwd=d, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=seconds)
         except subprocess.TimeoutExpired:
@@ -608,7 +612,9 @@ def check_candidates(r):
     known, out = candidate_rows(), {}
     for path, x, text in review_files("malak/candidates/*.md", ("corrected_answer",), r):
         where, c, new = f"candidates/{path.name}", known.get(x.get("id")), text.get("corrected_answer", "").strip()
-        if c is None or path.stem != x["id"] or x.get("reviewer") != "malak":
+        if not wave_open("malak", 2):
+            r.e(where, "candidate decisions require wave 2 for malak")
+        elif c is None or path.stem != x["id"] or x.get("reviewer") != "malak":
             r.e(where, "unknown candidate id, wrong file name, or the reviewer is not malak")
         elif x.get("answer_sha256") != sha(c["answer"]):
             r.e(where, "answer_sha256 does not belong to this candidate")

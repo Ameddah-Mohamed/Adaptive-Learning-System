@@ -1,5 +1,6 @@
 {
  "waves": [1],
+ "member_waves": {"malak": [2]},
  "hold": {
   "MOH-C08": "question from a past quiz: waits for permission",
   "MOH-C14": "question from a past exam: waits for permission",

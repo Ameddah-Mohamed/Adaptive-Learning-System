@@ -187,7 +187,7 @@ def review(me):
 
 
 def candidates():
-    if 2 not in V.RELEASE["waves"]:
+    if not V.wave_open("malak", 2):
         sys.exit("The decisions belong to wave 2, which has not been opened by the dataset lead")
     for i, x in V.candidate_rows().items():
         path = V.TEAM / "contributions/malak/candidates" / f"{i}.md"

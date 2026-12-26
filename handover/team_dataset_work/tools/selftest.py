@@ -17,7 +17,10 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
-TMP = Path(tempfile.mkdtemp(prefix="team-selftest-"))
+# Resolve Windows short names before comparing with validate.py's resolved paths.
+# TemporaryDirectory retries removal of read-only Git files on Windows.
+workspace = tempfile.TemporaryDirectory(prefix="team selftest-é-")
+TMP = Path(workspace.name).resolve()
 COPY = TMP / "handover/team_dataset_work"
 for part in ("tools", "assignments", "audit"):          # only what is on the branch
     shutil.copytree(HERE.parent / part, COPY / part, ignore=shutil.ignore_patterns("__pycache__"))
@@ -25,7 +28,7 @@ shutil.copy(HERE.parent / ".gitignore", COPY / ".gitignore")
 (COPY / "private_data/v31").mkdir(parents=True)
 for name in ("v31/train.jsonl", "v31/nlp_sft_v3_train.jsonl", "malak_candidates.jsonl"):          # from the private ZIP
     if not (HERE.parent / "private_data" / name).exists():
-        shutil.rmtree(TMP)
+        workspace.cleanup()
         sys.exit(f"private_data/{name} is missing. Put the private ZIP into the project folder and run there: python -m zipfile -e nlp_team_private_v31.zip .")
     shutil.copy(HERE.parent / "private_data" / name, COPY / "private_data" / name)
 CLOSED = json.loads((COPY / "assignments/release.json").read_text(encoding="utf-8"))
@@ -134,6 +137,9 @@ BELIEF = slot("misconception_correction", kind="correction")
 python = lambda code: f"```python\n{code}\n```"
 program = lambda s: OLD[V.SLOTS[s]["original_id"]]["messages"][1]["content"].split("```python\n")[1].split("```")[0]
 _, printed = V.run(program(OUT_FIX))
+# Use the test output from the generated review draft, including when torch is available.
+review_output = rows[REVIEW_FIX]["code_check"]["expected_stdout"]
+expect("the review fixture includes its printed test result", bool(review_output.strip()))
 GRADE = {"earned_score": 2, "total_score": 4, "criteria_breakdown": [{"criterion": "a", "max_points": 2, "points_awarded": 2, "status": "passed", "comment": "Fine."},
          {"criterion": "b", "max_points": 2, "points_awarded": 0, "status": "failed", "comment": "Test only: the second line adds where it should multiply."}], "strengths": ["a"], "weaknesses": ["b"], "actionable_feedback": "Test only."}
 GOOD = {
@@ -141,7 +147,7 @@ GOOD = {
     "correction": fill(FIX, [("assistant", "TEST ONLY.\n\n$1 + 1 = 2$\n\n" + ends(FIX))], answer_key__choice=ends(FIX).split("** ")[1][0], original__change="Test only, nothing real was changed."),
     "belief": fill(BELIEF, [("assistant", "TEST ONLY. No.")], answer_key__value="test only", original__change="Test only, nothing real was changed."),
     "output": fill(OUT_FIX, [("assistant", "TEST ONLY.\n\n```text\n" + printed.strip() + "\n```"), ("program", "@v31_program"), ("expected_stdout", printed)], original__change="Test only, nothing real was changed."),
-    "review": fill(REVIEW_FIX, [("assistant", "TEST ONLY. Yes."), ("program", "@v31_program"), ("expected_stdout", "")], original__change="Test only, nothing real was changed."),
+    "review": fill(REVIEW_FIX, [("assistant", "TEST ONLY. Yes."), ("program", "@v31_program"), ("expected_stdout", review_output)], original__change="Test only, nothing real was changed."),
     "derivation": fill(slot("derivation", "amani"), [("user", "TEST ONLY. Expand (a+b)c."), ("assistant", "$(a+b)c = ac + bc$")], answer_key__value="ac + bc"),
     "concept": fill(slot("concept_explanation", "malak"), [("user", "TEST ONLY. What is a test row?"), ("assistant", "A row that tests a tool.")], answer_key__value="tests a tool"),
     "choice": fill(slot("concept_mcq"), [("user", "TEST ONLY. Pick the second.\n\nA. one\nB. two\nC. three\nD. four"), ("assistant", "The second is two.\n\n**Correct Answer:** B. two")], answer_key__choice="B"),
@@ -158,6 +164,7 @@ for m in V.MEMBERS:
     code, out = call(V, "--member", m, "--run-code")
     expect(f"complete rows of {m} pass", code == 0, out)
 rows = {x["slot"]: x for p in TEAM.glob("*/*/*.jsonl") for x in NEW_LINES(p)}
+expect("review stdout survives the round trip", rows[REVIEW_FIX]["code_check"]["expected_stdout"] == review_output)
 expect("text survives the round trip", "$5 \\times 4 = 20$" in rows[GOOD["solution"]]["messages"][2]["content"])
 
 # ------------------------------------------------------------------ 3. every rule fires on a row that breaks only that rule
@@ -315,6 +322,7 @@ x = copy.deepcopy(rows[GOOD["debugging"]])
 x["code_check"]["buggy_program"] = x["code_check"]["program"]
 expect("program: bug without effect", "already gives the expected output" in call(V, file(x, name="l.jsonl"), "--run-code")[1])
 expect("program: endless loop", V.run("while True: pass", 1)[0] == "timeout")
+expect("UTF-8 and CRLF subprocess output", V.run("print('é €')\r\nprint('✓')\r\n") == ("ok", "é €\n✓\n"))
 expect("program: accents", V.run("print('é → ü')")[1].strip() == "é → ü")
 
 path = draft_path(GOOD["solution"])
@@ -451,7 +459,7 @@ V.V31_ROWS.unlink()
 expect("a missing frozen file is an error", call(V, "--frozen")[0] == 1)
 V.V31_ROWS.write_bytes(kept)
 if shutil.which("git"):
-    git = lambda *a: subprocess.run(["git", "-C", str(COPY), *a], capture_output=True, text=True)
+    git = lambda *a: subprocess.run(["git", "-C", str(COPY), *a], capture_output=True, text=True, encoding="utf-8", errors="replace")
     git("init", "-q")
     expect("private files outside Git are no error", call(V, "--frozen")[0] == 0)
     git("add", "-A", ".")
@@ -582,12 +590,18 @@ for name in CONTENT:
 # ------------------------------------------------------------------ 8. closed waves and slots, with the settings the dataset lead made
 for s, x in V.SLOTS.items():
     V.RELEASE.update(CLOSED)
-    closed = int(x["wave"]) not in CLOSED["waves"] or s in CLOSED["hold"]
+    opened = CLOSED["waves"] + CLOSED.get("member_waves", {}).get(x["member"], [])
+    closed = int(x["wave"]) not in opened or s in CLOSED["hold"]
     path = draft_path(s)
     path.unlink(missing_ok=True)
     code, out = call(P, "start", s)
     expect(f"start {s} when closed={closed}", (code == 1 and "is closed" in out and not path.exists()) if closed else (code == 0 and path.exists()), out)
-V.RELEASE.update({"waves": [1], "hold": {}})
+V.RELEASE.update({"waves": [1], "member_waves": {"malak": [2]}, "hold": {}})
+expect("only Malak receives the extra wave", all(
+    bool(V.refused(s)) == (x["member"] != "malak") for s, x in V.SLOTS.items() if x["wave"] == "2"))
+expect("member wave opens candidate sheets", call(P, "candidates")[0] == 0)
+V.RELEASE.pop("member_waves")
+expect("closed wave blocks submitted decisions", "candidate decisions require wave 2" in call(V, "--member", "malak")[1])
 expect("the decisions wait for wave 2", call(P, "candidates")[0] == 1)
 sleeping = copy.deepcopy(rows[GOOD["solution"]])
 sleeping["slot"] = next(s for s, x in V.SLOTS.items() if x["wave"] == "3" and x["member"] == "mohammed" and x["task_type"] == "multi_step_exercise")
@@ -597,6 +611,10 @@ expect("a row for a slot on hold is an error", "waits for permission" in str(fin
 if 3 not in CLOSED["waves"]:
     expect("42 exercises of wave 3 are closed", sum(x["wave"] == "3" for x in V.SLOTS.values()) == 42)
 
-shutil.rmtree(TMP)
+readonly = TMP / "read-only"
+readonly.touch()
+readonly.chmod(0o444)
+workspace.cleanup()
+expect("temporary tree including read-only files is gone", not TMP.exists())
 print("\n".join(["FAILED  " + x for x in failed] + [f"{passed} checks passed, {len(failed)} failed"]))
 sys.exit(bool(failed))
