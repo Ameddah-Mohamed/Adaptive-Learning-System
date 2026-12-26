@@ -14,7 +14,15 @@ A row counts when three things are true: the validator reports no error, the aut
 - [ ] It does not repeat a row of V3.1 with other numbers or other words.
 - [ ] It holds no name, e-mail address or other personal detail.
 
+**Concepts and grounded answers**
+
+- [ ] The explanation addresses the actual question at the requested level. Examples clarify the idea. I left out unrelated derivations and filler.
+- [ ] Citations support the claims. I distinguish possible applications from statements in the passages and identify missing evidence.
+
 **Mathematics**
+
+- [ ] I identify the method or formula, explain why its assumptions fit, and substitute the given values.
+- [ ] The intermediate results lead to a clearly stated final answer. Where useful, I check units, bounds, sums or a reverse substitution.
 
 - [ ] Every operation is visible, with at most two between written values.
 - [ ] I recomputed every value with a calculator or a small program.
@@ -23,6 +31,7 @@ A row counts when three things are true: the validator reports no error, the aut
 
 **Tutoring dialogues**
 
+- [ ] I preserve the relevant context, explain what changed and redo affected steps. I address the student’s specific misunderstanding.
 - [ ] The tutor reacts to what this student wrote. The answer would not fit another mistake.
 - [ ] The result does not appear before the last answer (`stuck`, `wrong_method`).
 - [ ] Each hint gives a little more than the one before.
@@ -30,12 +39,14 @@ A row counts when three things are true: the validator reports no error, the aut
 
 **Code**
 
+- [ ] For output prediction I trace relevant variable values, loop iterations, tensor shapes or intermediate computations before revealing stdout.
 - [ ] I ran the program. The output is copied, not predicted.
 - [ ] The buggy version really fails, for the reason I explain.
 - [ ] The program needs no file, no network and no more than a few seconds. It sets a random seed.
 
 **Grading**
 
+- [ ] I refer to the student’s actual steps, credit sound reasoning and show how to correct the first error.
 - [ ] The points of all criteria add up to the score.
 - [ ] Each lost point has a comment that says where the error is and what would be right.
 - [ ] Correct work that follows from an earlier error is not punished twice.
@@ -44,6 +55,7 @@ A row counts when three things are true: the validator reports no error, the aut
 
 1. Open the text of the row in `shown/` and read only the question. **Solve it yourself**, with unrounded values, and write your result in `independent_answer` of your review sheet. A difference in the last digit can come from rounding; find out which value is right.
 2. Then read the answer, line by line. Recompute the values. Run the program, after reading it.
+   Apply the author checks above to the explanation too. Request a fix for a missing method, unsupported leap, output without a trace or feedback that ignores the student’s work, even when the result matches.
 3. Open the slide pages that are named.
 4. Decide: `accept`, `fix` (say what must change) or `reject` (say why it cannot be saved).
 

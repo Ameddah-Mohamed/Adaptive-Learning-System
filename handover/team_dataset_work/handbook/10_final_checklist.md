@@ -11,6 +11,8 @@
 
 - [ ] `pack.py build` and `validate.py` ran after my last change, with 0 errors
 - [ ] every row is `author_checked`, or it is left out of this package
+- [ ] I checked the explanation using the task-specific quality checklist. Calculations justify the method, substitute values, show steps and check the result where useful. Output predictions trace execution before stdout.
+- [ ] Concepts fit the learner. Dialogues and grading address the student's actual reasoning and give a useful next step.
 - [ ] code rows ran with `--run-code`
 - [ ] warnings are repaired or explained
 - [ ] `git status` lists only files in my own folder, and nothing from `shown/` or `private_data/`

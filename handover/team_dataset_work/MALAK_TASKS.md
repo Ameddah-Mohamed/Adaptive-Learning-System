@@ -14,8 +14,18 @@
 The times are planning values. The pilot will correct them. Your reviewer is **Yacine**. Your worklist is `assignments/malak.csv`. You correct no V3.1 rows; the waiting rows take their place.
 
 <!-- table pilot malak -->
-**Your five pilot slots:** MAL-E01, MAL-E02, MAL-E03, MAL-E42 and MAL-E43. Only these are open now.
+**Your five pilot slots:** MAL-E01, MAL-E02, MAL-E03, MAL-E42 and MAL-E43. Wave 2 is also open for you from 26 December 2026.
 <!-- end -->
+
+## Wave 2
+
+Write MAL-E04 through E41 and MAL-E44 through E67. Keep the assigned forms and levels. Include the [pilot edits](audit/malak_pilot.md) in your next package. Work from the markdown guides if your PDF still shows the pilot schedule.
+
+- For E04 and E05, use a different problem from the pilot. Explain a limit or show where a partly correct claim breaks down.
+- E03 covers one partial answer. Choose one of the seven remaining grounded slots for the other. Cite each supported statement, identify any suggested application as such and state exactly what the passages leave open.
+- In E44 and E45, show the conditioning history or interpolation weights when relevant. For a numerical change in E51, recompute the dot product and affected norms before giving the new cosine. In E57 show the shapes and which positions are masked. In E67 trace the stack and buffer through the changed transition. Keep conceptual turns focused on the question.
+- Run any snippets in conversation order and check the printed values yourself. The validator skips programs embedded in dialogues.
+- You can prepare the 59 candidate decisions locally. Keep any repaired candidate text local until the lead confirms permission to publish it. Stage drafts and extensions separately from candidate sheets.
 
 To review Yacine's programs you need to read Python and run it. Rows with PyTorch run in Google Colab.
 

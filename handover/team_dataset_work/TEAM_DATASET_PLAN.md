@@ -111,7 +111,7 @@ Rows that fail keep their V3.1 answer or are corrected by hand. The 289 readings
 | **Together** | 170 | 206 | 59 | 376 | 289 | 104.0 | 34.9 | 22.7 | **161.7** |
 <!-- end -->
 
-The minutes per row are assumptions (`tools/build_assignments.py`). Wave 1 is a pilot of five slots per person that measures them. Wave 2 is the main work. Wave 3 (42 new exercises) stays closed until the dataset lead opens it, because the investigation may change what such exercises should look like. `assignments/release.json` holds the open waves; the tools refuse everything else. It also closes five correction slots whose questions come from past exams or quizzes, until the dataset lead opens them. Deadlines are set after the pilot.
+The minutes per row are assumptions (`tools/build_assignments.py`). Wave 1 is a pilot of five slots per person that measures them. Wave 2 is the main work. Wave 3 (42 new exercises) stays closed until the dataset lead opens it, because the investigation may change what such exercises should look like. `assignments/release.json` lists shared waves under `waves` and additional waves by contributor under `member_waves`. A slot on `hold` stays closed in either case. It also closes five correction slots whose questions come from past exams or quizzes, until the dataset lead opens them. Deadlines are set after the pilot.
 
 Every new or corrected row is solved a second time by another person: Mohammed and Amani review each other, and so do Yacine and Malak. The tools check arithmetic, code, format and repetition. Neither replaces the other.
 
@@ -136,5 +136,5 @@ With one training run per set, differences between runs can also be chance, so r
 - One reviewer per row finds many errors, not all.
 - The validator cannot judge meaning, and it does not know whether a review was really independent.
 - Contributors may have seen exams of past years. They must not reproduce them.
-- The files in `SAMPLE_TEMPLATES/` were first written by an AI. Each file says whether a person has checked it (`verification.status`). The pilot starts only when `pack.py sample` ends with `0 templates still open`.
+- The files in `SAMPLE_TEMPLATES/` were first written by an AI. Each file says whether a person has checked it (`verification.status`). The original pilot target was `0 templates still open`. Malak’s pilot proceeded with unsigned templates. Use the written requirements and treat unsigned samples as drafts until a person checks them.
 - V3.1 is not on this branch. The members receive it complete and unchanged (2,005 training rows) in a private ZIP. It holds passages of the lecture slides and questions of past exams and quizzes of the course; their rights remain with their authors. No question that is kept for testing the models is on this branch or in the ZIP.

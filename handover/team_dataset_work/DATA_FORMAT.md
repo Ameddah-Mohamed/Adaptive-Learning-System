@@ -91,6 +91,7 @@ A `tutoring_dialogue` repeats `user` and `assistant` two to four times. All othe
 ## Rules for the answer text
 
 - Numerical exercises end with a last line `**Result:** ...`. Multiple-choice questions end with `**Correct Answer:** B. <text of B>`, and their options stand on four lines `A.` to `D.`.
+- Identify the method and explain why it fits. Show substitutions and intermediate values. Verify the result when useful, for example by checking that a distribution sums to one.
 - Write each computation as `$expression = value$`. At most **two operations** lie between two written values. Put the numbers into a formula before you give its value.
 - **Rounding.** Calculate with the unrounded values and round only what you write down. Never feed a rounded value into the next step as if it were exact. Show intermediate values with about four *significant* digits (0.04762, not 0.05), so that a student with a calculator gets the same final result. Write `\approx` where you rounded and `=` only where the value is exact. Round the final result as the question asks; if it does not say, three or four significant digits are enough. If the question itself tells the student to round in between, do that and say so.
 - Code output questions trace the program first and end with a `text` code block: the exact output.

@@ -44,6 +44,12 @@ If Git does not know you yet, run `git config --global user.name "Your Name"` an
 
 **V3.1 is private, and the repository is public.** V3.1 holds passages of the slides and questions of past exams. Do not pass the ZIP on, do not upload it, and do not paste its texts into an online AI service. `private_data/`, `shown/` and the ZIP stay on your computer: Git ignores them, so never use `git add -f`. All rules: `private_data/READ_ME_FIRST.md`.
 
+## What a complete answer shows
+
+In the V3.1 investigation, validation loss improved while independent problem solving deteriorated. Models sometimes gave very short code answers and did better when supplied a first step. These observations do not isolate the cause. Write enough for a student to reproduce the solution. Use the [quality checklist](QUALITY_CHECKLIST.md) before hand-in and during review. There is no minimum length.
+
+For calculations, identify the method, explain why it fits, substitute the givens and show intermediate results before the final answer. Check the result where useful. For output prediction, trace the relevant state changes before showing exact output. Run code embedded in other task types yourself. For concepts, explain the key distinction at the requested level. For dialogue and grading, use the student's actual work, retain valid steps and explain how to repair the specific mistake.
+
 ## Every working session
 
 The commands below are short for `python handover/team_dataset_work/tools/pack.py ...` and `python handover/team_dataset_work/tools/validate.py ...`. Example for Mohammed:
