@@ -16,6 +16,7 @@ import { AnalyticsView } from './components/AnalyticsView';
 import { KnowledgeView } from './components/KnowledgeView';
 import { BookmarksView } from './components/BookmarksView';
 import { SettingsView } from './components/SettingsView';
+import { InstructorView } from './components/InstructorView';
 
 type BackendStatus = 'checking' | 'online' | 'offline';
 
@@ -176,6 +177,8 @@ export const App: React.FC = () => {
             onNavigate={navigate}
           />
         );
+      case 'instructor':
+        return <InstructorView onNavigate={navigate} />;
       default:
         return null;
     }

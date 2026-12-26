@@ -15,6 +15,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Settings,
+  ShieldCheck,
   Sparkles,
   X,
 } from 'lucide-react';
@@ -234,6 +235,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
         <div className={cn('shrink-0 border-t border-line p-2.5', desktopCollapsed && 'flex flex-col items-center gap-1')}>
           <div className="space-y-0.5">
+            <NavButton item={{ route: 'instructor', icon: <ShieldCheck className="h-[17px] w-[17px]" /> }} small />
             <NavButton item={{ route: 'bookmarks', icon: <Bookmark className="h-[17px] w-[17px]" /> }} small />
             <NavButton item={{ route: 'settings', icon: <Settings className="h-[17px] w-[17px]" /> }} small />
           </div>
