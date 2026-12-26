@@ -2,7 +2,7 @@
 
     python handover/team_dataset_work/tools/pack.py start MOH-C01 MOH-C02      create drafts for slots of your assignment file
     python handover/team_dataset_work/tools/pack.py build mohammed             drafts/*.md  ->  corrections/ and extensions/ (JSONL)
-    python handover/team_dataset_work/tools/pack.py review amani               review sheets for the finished rows of amani's partner
+    python handover/team_dataset_work/tools/pack.py review amani               review sheets for all rows assigned to Amani
     python handover/team_dataset_work/tools/pack.py candidates                 review sheets for the waiting concept rows (malak)
     python handover/team_dataset_work/tools/pack.py readings amani             the follow-up rows that amani reads, with their questions, in shown/
     python handover/team_dataset_work/tools/pack.py exclude yacine V31_ID REASON "explanation"      propose to leave out a V3.1 row
@@ -25,6 +25,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.dont_write_bytecode = True
+import pilot
 import validate as V  # noqa: E402
 
 SECTIONS = ("user", "assistant", "program", "expected_stdout", "buggy_program")
@@ -88,6 +89,12 @@ def build(member):
             problems.append(str(x))
     if problems:
         sys.exit("Nothing was built.\n" + "\n".join(problems))
+    if member == "malak":
+        pilots = [x for x in rows if x["slot"] in pilot.BY_SLOT]
+        rows = [x for x in rows if x["slot"] not in pilot.BY_SLOT]
+        target = folder / "extensions/feedback_pilot.jsonl"
+        if pilots or target.exists():
+            write(target, dump(pilots))
     for name, kind in V.KINDS.items():
         mine = [x for x in rows if x["record_type"] == kind]
         if mine or (folder / name / f"{name}.jsonl").exists():
@@ -103,7 +110,7 @@ def start(slot):
     if why := V.refused(slot):
         sys.exit(f"{slot} is closed: {why}")
     member, kind, task, letter = x["member"], x["kind"], x["task_type"], slot.split("-")[1][0]
-    new_id = f"team-{member}-{ {'C': 'fix', 'E': 'ext'}[letter] }-{int(slot.split('-')[1][1:]):03d}"
+    new_id = pilot.draft_id(slot, member)
     path = V.TEAM / "contributions" / member / "drafts" / f"{new_id}.md"
     if path.exists():
         print(f"{path.name} already exists; it was not touched")
@@ -125,6 +132,8 @@ def start(slot):
         fields |= {"answer_key.type": "number" if task in V.SOLVE | {"submission_assessment"} else "text", "answer_key.value": ""}
     fields |= {"provenance.author": member, "provenance.created": TODAY, "provenance.method": "human_written", "provenance.ai_tool": None,
                "provenance.sources": [{"doc": f"ch{int(x['chapter']):02d}", "pdf_pages": pages}]}
+    if slot in pilot.BY_SLOT:
+        fields["structure"] = task
     if r:
         fields |= {"original.id": x["original_id"], "original.defects": x["defects"].split("+"), "original.change": ""}
     if task == "tutoring_dialogue":
@@ -136,6 +145,8 @@ def start(slot):
         text += f"# The question and the V3.1 answer are in shown/{new_id}.txt. The build step adds the question.\n\n=== assistant ===\n\n"
         program = "@v31_program"
         printed = "".join(re.findall(r"```text\n(.*?)```", q, re.S)[:1]) if task == "code_review" else ""
+    elif slot in pilot.BY_SLOT:
+        text += "\n=== user ===\n" + pilot.FRAMES[letter] + pilot.SUFFIX[letter] + "\n\n=== assistant ===\n"
     else:
         text += "\n=== user ===\n\n=== assistant ===\n" * (2 if task == "tutoring_dialogue" else 1)
     if task in V.CODE:
@@ -156,17 +167,23 @@ def readings(me):
         sys.exit("There are no follow-up rows for you yet")
     text = "Solve each question yourself and write down your result BEFORE you read the answer.\n"
     for x in map(json.loads, source.read_text(encoding="utf-8").strip().split("\n")):
+        if V.READER.get(x["id"]) != me:
+            sys.exit(f"{x['id']} is not assigned to {me}")
         text += f"\n{'=' * 90}\n{x['id']}\n\n--- QUESTION\n{v31()[x['id']]['messages'][1]['content']}\n\n\n\n--- NEW ANSWER\n{x['answer']}\n"
     write(V.SHOWN / f"readings_{me}.txt", text)
 
 
 def review(me):
     """One sheet per finished row of the partner, and its text in shown/. A sheet whose row has changed is renewed; one that still fits is not touched."""
-    author = next(a for a, b in V.REVIEWER.items() if b == me)
+    authors = {V.SLOTS[s]["member"] for s, reviewer in V.REVIEWER.items() if reviewer == me}
     n = 0
-    for kind in V.KINDS:
-        source = V.TEAM / "contributions" / author / kind / f"{kind}.jsonl"
+    for source in sorted(p for author in authors for kind in V.KINDS
+                         for p in (V.TEAM / "contributions" / author / kind).glob("*.jsonl")):
         for x in map(json.loads, source.read_text(encoding="utf-8").strip().split("\n") if source.exists() and source.stat().st_size else []):
+            if V.REVIEWER.get(x["slot"]) != me or x["provenance"]["author"] == me or V.refused(x["slot"]):
+                continue
+            if not V.ID.fullmatch(x["id"]):
+                sys.exit("Invalid contribution ID. Validate before generating reviews.")
             V.resolve(x, v31())
             path, before = V.TEAM / "contributions" / me / "reviews" / f"{x['id']}.md", ""
             if x["verification"].get("status") != "author_checked":
@@ -183,7 +200,7 @@ def review(me):
             fields = {"id": x["id"], "row_sha256": V.row_sha(x), "reviewer": me, "date": "", "decision": "", "independent_answer": ""} | {f"checks.{c}": False for c in V.CHECKS} | {"notes": ""}
             write(path, head(fields) + before + f"# Question and answer: shown/{x['id']}.txt. Solve the question before you read the answer.\n")
             n += 1
-    print(f"{n} sheets to fill in (rows of {author})")
+    print(f"{n} new or refreshed sheets for {me}")
 
 
 def candidates():
@@ -302,8 +319,10 @@ def main():
     a = sys.argv[1:]
     sys.stdout.reconfigure(encoding="utf-8")
     command = a[0] if a else ""
-    if command in ("build", "review", "readings") and len(a) == 2 and a[1] in V.MEMBERS:
-        {"build": build, "review": review, "readings": readings}[command](a[1])
+    if command == "review" and len(a) == 2 and a[1] in V.REVIEWERS:
+        review(a[1])
+    elif command in ("build", "readings") and len(a) == 2 and a[1] in V.MEMBERS:
+        {"build": build, "readings": readings}[command](a[1])
     elif command == "start" and len(a) > 1:
         for slot in a[1:]:
             start(slot)

@@ -50,13 +50,13 @@ The models that we trained on V3.1 answer fewer test questions correctly than th
 | kind of work | meaning | rows |
 |---|---|---|
 | **Correction** | a better answer to a question that is already in V3.1 | 170 |
-| **Extension** | a new row for something V3.1 lacks | 206 |
+| **Extension** | a new row for something V3.1 lacks | 218 |
 | **Decision** | accept, repair or reject a concept row that was written earlier | 59 |
 | **Exclusion** | a proposal to leave out a bad V3.1 row, whenever you meet one | open |
-| **Review** | solve a partner's row yourself, then judge it | 376 |
+| **Review** | solve a partner's row yourself, then judge it | 388 |
 | **Follow-up reading** | solve and read a V3.1 row whose answer was rewritten after a model correction | 289 |
 
-The 206 new rows are a **first extension, not the final size** of the dataset. What follows is decided after the pilot and the investigation. We ask for few rows, and good ones: new numbers in old exercises would teach little.
+The 218 new rows include a 12-row paired pilot. What follows is decided after the pilot and the investigation. We ask for few rows, and good ones: new numbers in old exercises would teach little.
 
 ## Words used in this handbook
 

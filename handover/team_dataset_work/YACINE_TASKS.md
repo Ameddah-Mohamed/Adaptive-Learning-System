@@ -14,17 +14,17 @@
 | Follow-up readings: solutions | 88 | 5 min | 7.3 h |
 | **Together** | | | **40.4 h** |
 
-The times are planning values. The pilot will correct them. Your reviewer is **Malak**. Your worklist is `assignments/yacine.csv`.
+The times are planning values. The pilot will correct them. Submit YAC-C01, C07, E01, E08 and E22 first. The lead reviews your corrections and E01–31, Amani E32–43, and Mohammed E44–57. Your 67 reviews of Malak’s original rows stay in place. See [team instructions](TEAM_UPDATE.md). Your worklist is `assignments/yacine.csv`.
 
 <!-- table pilot yacine -->
-**Your five pilot slots:** YAC-C01, YAC-C07, YAC-E01, YAC-E08 and YAC-E22. Only these are open now.
+**Your five pilot slots:** YAC-C01, YAC-C07, YAC-E01, YAC-E08 and YAC-E22. Check assignments/release.json for open waves.
 <!-- end -->
 
 You need PyTorch for 12 of the 27 trace corrections, 13 of the 19 code reviews and several new tasks. Google Colab on a CPU is enough. The tools do not install it.
 
 ## Part 1: correct 27 output questions
 
-All 108 answers of this kind in V3.1 give the output first and the reason afterwards. A model that learns this has to guess the output before it has traced the program. Turn the order around: trace, line by line or turn by turn, then the exact output. Your 27 corrections cover 27 types of program and serve as models for all 108 rows; Malak and Amani read the other 81. In the draft, `@v31_program` stands for the program of the question; leave it as it is.
+All 108 answers of this kind in V3.1 give the output first and the reason afterwards. A model that learns this has to guess the output before it has traced the program. Turn the order around: trace, line by line or turn by turn, then the exact output. Your 27 corrections cover 27 types of program and serve as models for all 108 rows; Mohammed and Amani read the other 81. In the draft, `@v31_program` stands for the program of the question; leave it as it is.
 
 ## Part 2: correct 19 reviews of correct code
 
@@ -219,7 +219,7 @@ The answer then ends with a `text` code block that holds only `2`. A comment on 
 
 - [ ] all 103 slots (as far as they were opened) are written and `author_checked`, and `validate.py --member yacine --run-code` reports 0 errors
 - [ ] every program was run (a note says where, if not here), and each buggy one fails for the reason you explain
-- [ ] Malak has accepted at least 98 of the 103 rows, and the others are repaired or reported to the dataset lead
+- [ ] your assigned reviewers have accepted at least 98 of the 103 rows, and the others are repaired or reported to the dataset lead
 - [ ] you solved and reviewed all 67 rows of Malak, and signed all 88 follow-up rows
 
 **Output files** in `contributions/yacine/`: `corrections/corrections.jsonl` (46 rows), `extensions/extensions.jsonl` (57 rows), `reviews/` (67 sheets).

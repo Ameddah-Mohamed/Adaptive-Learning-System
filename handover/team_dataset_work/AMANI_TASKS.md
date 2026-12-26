@@ -8,14 +8,16 @@
 | Corrections of replies to wrong beliefs | 26 | 8 min | 3.5 h |
 | New exercises (two are derivations) | 16 | 20 min | 5.3 h |
 | New tutoring dialogues | 26 | 25 min | 10.8 h |
-| Reviews of Mohammed's rows | 101 | 4 to 7 min | 8.9 h |
-| Follow-up readings: solutions, programs | 55 | 4 to 5 min | 4.3 h |
-| **Together** | | | **40.3 h** |
+| Reviews of Mohammed and Yacine | 113 | varies | 10.1 h |
+| Follow-up readings | 88 | 4 to 5 min | 6.5 h |
+| **Together** | | | **43.7 h** |
+
+Keep your 101 reviews of Mohammed. Add **YAC-E32 through E43** and 33 follow-up program readings in 11 intact families. Spread the extra work over several sessions after the rows arrive. See [team instructions](TEAM_UPDATE.md).
 
 The times are planning values. The pilot will correct them. Your reviewer is **Mohammed**. Your worklist is `assignments/amani.csv`.
 
 <!-- table pilot amani -->
-**Your five pilot slots:** AMA-C01, AMA-C02, AMA-C38, AMA-E01 and AMA-E17. Only these are open now.
+**Your five pilot slots:** AMA-C01, AMA-C02, AMA-C38, AMA-E01 and AMA-E17. Check assignments/release.json for open waves.
 <!-- end -->
 
 ## Part 1: correct 37 existing solutions
@@ -162,7 +164,7 @@ A dialogue has 2 to 4 student turns. A tutor answer is as long as the turn needs
 \* belongs to the pilot.
 <!-- end -->
 
-## Part 5: read 55 follow-up rows
+## Part 5: read 88 follow-up rows
 
 The dataset lead rewrites these rows once the model corrections by Mohammed and Yacine are accepted. The rules are in chapter 8, *Follow-up readings*.
 
@@ -173,7 +175,12 @@ The dataset lead rewrites these rows once the model corrections by Mohammed and 
 | 5 | Logistic Regression & Binary Cross-Entropy (3); Cross-Entropy Loss (2); Logistic Regression (2) | MOH-C34, C35, C36, C37, C38 | 7 |
 | 6 | Positive Pointwise Mutual Information (PPMI) (4); Word2Vec Skip-Gram Negative Sampling Objective (6); Cosine Similarity (8); Skip-gram with Negative Sampling (14) | MOH-C40, C41, C42, C43, C44, C45, C47, C48, C49, C50, C51, C52 | 32 |
 | 9 | programs: attention shapes (3); causal mask (3); heads shape (3); residual (3) | YAC-C30, C31, C32, C33 | 12 |
-| 10 | programs: ignore index (3) | YAC-C41 | 3 |
+| 10 | programs: ignore index (3); cumsum topp (3) | YAC-C40, C41 | 6 |
+| 2 | programs: bpe pairs (3); edit first row (3); regex sub (3) | YAC-C01, C03, C05 | 9 |
+| 3 | programs: bigram zip (3); ppl (3) | YAC-C09, C11 | 6 |
+| 5 | programs: sigmoid (3) | YAC-C16 | 3 |
+| 7 | programs: argmax batch (3); embedding shape (3); no grad (3) | YAC-C23, C25, C27 | 9 |
+| 12 | programs: recall k (3) | YAC-C43 | 3 |
 <!-- end -->
 
 ## Examples
@@ -207,6 +214,6 @@ A reply to the belief *"Converting text to lower case always helps"*:
 - [ ] you recomputed every value; every remaining warning is explained in `verification.notes`
 - [ ] you read each dialogue aloud once, in both roles
 - [ ] Mohammed has accepted at least 100 of the 105 rows, and the others are repaired or reported to the dataset lead
-- [ ] you have reviewed all 101 rows of Mohammed, each with your own independent answer, and signed all 55 follow-up rows
+- [ ] you have reviewed all 101 rows of Mohammed and 12 of Yacine, each with your own independent answer, and signed all 88 follow-up rows
 
-**Output files** in `contributions/amani/`: `corrections/corrections.jsonl` (63 rows), `extensions/extensions.jsonl` (42 rows), `reviews/` (101 sheets).
+**Output files** in `contributions/amani/`: `corrections/corrections.jsonl` (63 rows), `extensions/extensions.jsonl` (42 rows), `reviews/` (113 sheets).

@@ -73,7 +73,7 @@ def slot(task, member=None, kind="extension", n=0, **more):
 
 def draft_path(s):
     x = V.SLOTS[s]
-    return TEAM / x["member"] / "drafts" / f"team-{x['member']}-{'fix' if '-C' in s else 'ext'}-{int(s.split('-')[1][1:]):03d}.md"
+    return TEAM / x["member"] / "drafts" / (V.pilot.draft_id(s, x["member"]) + ".md")
 
 
 def fill(s, sections, **values):
@@ -362,7 +362,7 @@ def sheet(path, answer_text=None, **values):
 
 
 good = {"date": "2026-12-28", "decision": "accept", "independent_answer": "20"} | {f"checks.{c}": "true" for c in V.CHECKS}
-for m in V.MEMBERS:
+for m in V.REVIEWERS:
     expect(f"review sheets of {m}", call(P, "review", m)[0] == 0)
 reviews = sorted((TEAM / "amani/reviews").glob("*.md"))
 expect("one sheet per finished row", len(list(TEAM.glob("*/reviews/*.md"))) == len(GOOD))
@@ -441,7 +441,7 @@ expect("export uses the corrected candidate", any(x["messages"][2]["content"] ==
 
 # ------------------------------------------------------------------ 6. the frozen files; quarantine; label proposals
 expect("no follow-up rows yet", call(P, "readings", "amani")[0] != 0)
-some = next(iter(OLD))
+some = next(k for k, me in V.READER.items() if me == "amani")
 (TEAM / "amani/readings").mkdir(parents=True, exist_ok=True)
 (TEAM / "amani/readings/readings_amani.jsonl").write_text(json.dumps({"id": some, "answer": "TEST ONLY."}) + "\n", encoding="utf-8")
 code, out = call(P, "readings", "amani")
@@ -494,8 +494,11 @@ read = list(csv.DictReader((V.TEAM / "assignments/readings.csv").open(encoding="
 follow = {x["id"]: m for m in ("mohammed", "amani", "yacine") for x in csv.DictReader((V.TEAM / f"audit/family_rows_{m}.csv").open(encoding="utf-8")) if x["write_a_correction"] != "yes"}
 expect("every row that follows a model has one reader", len(read) == len(follow) == 289 and {x["id"] for x in read} == set(follow))
 expect("nobody reads rows made after the own model", all(x["reader"] in V.MEMBERS and x["reader"] != x["author_of_the_model"] == follow[x["id"]] for x in read))
-hours = [x["total_hours"] for x in json.loads((V.TEAM / "assignments/summary.json").read_text(encoding="utf-8")).values()]
-expect("the workloads are balanced", max(hours) - min(hours) <= 1, hours)
+expect("all Yacine slots routed", [sum(s.startswith("YAC-") and me == m for s, me in V.REVIEWER.items())
+                                    for m in ("lead", "amani", "mohammed")] == [77, 12, 14])
+expect("readings handed over", [list(V.READER.values()).count(m) for m in V.MEMBERS] == [113, 88, 88, 0])
+expect("pilot slots have independent reviewers", all(V.REVIEWER[s] == "lead" for s in V.pilot.BY_SLOT))
+expect("no self reviews", all(V.SLOTS[s]["member"] != me for s, me in V.REVIEWER.items()))
 
 # ------------------------------------------------------------------ 7. sample templates (artificial content, in the temporary copy)
 P.SAMPLE_DIR.mkdir(exist_ok=True)
@@ -586,6 +589,43 @@ expect("samples do not enter the export", with_samples[1][0] == 0 and files["wit
 for name in CONTENT:
     row = P.parse(P.SAMPLE_DIR / f"{name}.md", {})
     expect(f"sample {name} is refused as a contribution", "slot 'SAMPLE' is not in your file" in str(findings(row).errors) and "provenance.author must be you" in str(findings(row).errors), findings(row).errors)
+
+# Exercise the paired pilot with synthetic student work. It must stay separate from the original extensions.
+import lead_review
+for s, x in V.pilot.BY_SLOT.items():
+    tag = s[4]
+    target = x["variant"].split()[1]
+    text = ["blue plum", "navy plum and fruit", "yellow melon", "gold melon and juice",
+            "green apple", "lime fruit and apple"][int(s[-1])-1]
+    text = ("letters " if tag == "F" else "counts ") + text
+    answer = text + " was the test input"
+    key = target + ": test only"
+    if tag == "G":
+        key = int(target[0])
+        parts = [dict(criterion=str(j), max_points=1, points_awarded=int(j < key),
+                      status="passed" if j < key else "failed", comment="Artificial test comment that explains the error in this place.") for j in range(4)]
+        answer = json.dumps(dict(GRADE, earned_score=key, criteria_breakdown=parts))
+    fill(s, [("user", V.pilot.FRAMES[tag]+text+V.pilot.SUFFIX[tag]), ("assistant", answer)], answer_key__value=key)
+expect("paired drafts build separately", call(P, "build", "malak")[0] == 0)
+f = TEAM / "malak/extensions/feedback_pilot.jsonl"
+pairs = NEW_LINES(f)
+expect("all paired submissions validate", (t := call(V, "--member", "malak"))[0] == 0 and len(pairs) == 12, t)
+bad = copy.deepcopy(pairs[-1])
+bad["messages"][2]["content"] = json.dumps(GRADE)
+expect("reject wrong pilot breakdown", "four one-point" in str(findings(bad).errors))
+bad = copy.deepcopy(pairs[0])
+bad["answer_key"]["value"] = "incorrect: different label"
+expect("reject wrong pilot verdict", "assigned verdict" in str(findings(bad).errors))
+call(P, "review", "lead")
+expect("lead gets all extra pilot sheets", all((TEAM / "lead/reviews" / (x["id"]+".md")).exists() for x in pairs))
+queue = lead_review.prepare()
+expect("lead queue has no automatic approval", len(queue) == 89 and sum(x[2]=="ready" and x[1].startswith("MAL-") for x in queue)==12)
+expect("blind file omits answer", (V.SHOWN/"lead/MAL-F01.txt").read_text(encoding="utf-8").strip()==V.question(pairs[0]))
+expect("other reader cannot open Amani's assigned batch", call(P, "readings", "mohammed")[0]!=0)
+for s in V.pilot.BY_SLOT:
+    draft_path(s).unlink()
+    (TEAM / "lead/reviews" / draft_path(s).name).unlink()
+call(P, "build", "malak")
 
 # ------------------------------------------------------------------ 8. closed waves and slots, with the settings the dataset lead made
 for s, x in V.SLOTS.items():

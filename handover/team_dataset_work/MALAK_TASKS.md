@@ -7,27 +7,28 @@
 | Decisions on waiting concept rows | 59 | 5 min | 4.9 h |
 | New concept rows (8 of them from course material) | 41 | 15 min | 10.3 h |
 | New tutoring dialogues | 26 | 25 min | 10.8 h |
-| Reviews of Yacine's rows | 103 | 3 to 12 min | 10.1 h |
-| Follow-up readings: output questions | 66 | 4 min | 4.4 h |
-| **Together** | | | **40.5 h** |
+| Feedback and grading pilot | 12 | 15 min | 3 h |
+| **Together** | | | **29.0 h** |
 
 The times are planning values. The pilot will correct them. Your reviewer is **Yacine**. Your worklist is `assignments/malak.csv`. You correct no V3.1 rows; the waiting rows take their place.
 
 <!-- table pilot malak -->
-**Your five pilot slots:** MAL-E01, MAL-E02, MAL-E03, MAL-E42 and MAL-E43. Wave 2 is also open for you from 26 December 2026.
+**Your five pilot slots:** MAL-E01, MAL-E02, MAL-E03, MAL-E42 and MAL-E43. Check assignments/release.json for open waves.
 <!-- end -->
+
+## Current priority
+
+Push the [PR 15 corrections](audit/malak_pr15.md) first. Then start the [12 feedback and grading slots](FEEDBACK_PILOT.md) on a separate branch. Your previous review and reading assignments have been transferred. Yacine reviews E01–67. The lead reviews the new pilot.
 
 ## Wave 2
 
-Write MAL-E04 through E41 and MAL-E44 through E67. Keep the assigned forms and levels. Include the [pilot edits](audit/malak_pilot.md) in your next package. Work from the markdown guides if your PDF still shows the pilot schedule.
+Write MAL-E04 through E41 and MAL-E44 through E67. Keep the assigned forms and levels. See the current priorities above. Work from the markdown guides if your PDF still shows the pilot schedule.
 
 - For E04 and E05, use a different problem from the pilot. Explain a limit or show where a partly correct claim breaks down.
 - E03 covers one partial answer. Choose one of the seven remaining grounded slots for the other. Cite each supported statement, identify any suggested application as such and state exactly what the passages leave open.
 - In E44 and E45, show the conditioning history or interpolation weights when relevant. For a numerical change in E51, recompute the dot product and affected norms before giving the new cosine. In E57 show the shapes and which positions are masked. In E67 trace the stack and buffer through the changed transition. Keep conceptual turns focused on the question.
 - Run any snippets in conversation order and check the printed values yourself. The validator skips programs embedded in dialogues.
-- You can prepare the 59 candidate decisions locally. Keep any repaired candidate text local until the lead confirms permission to publish it. Stage drafts and extensions separately from candidate sheets.
-
-To review Yacine's programs you need to read Python and run it. Rows with PyTorch run in Google Colab.
+- Candidate publication permission was confirmed for PR 15. Keep the original texts private and submit only the decision sheets and authorized repairs.
 
 ## Part 1: decide on 59 waiting concept rows
 
@@ -137,26 +138,6 @@ A dialogue has 2 to 4 student turns. A tutor answer is as long as the turn needs
 \* belongs to the pilot.
 <!-- end -->
 
-## Part 4: read 66 follow-up rows
-
-The dataset lead rewrites these rows once Yacine's model traces are accepted. Seven of the 22 types need PyTorch. The rules are in chapter 8, *Follow-up readings*.
-
-<!-- table readings malak -->
-| ch. | families (rows) | models to follow | rows |
-|---|---|---|---|
-| 2 | programs: bpe pairs (3); counter (3); edit first row (3); regex findall (3); regex sub (3); split tokenise (3) | YAC-C01, C02, C03, C04, C05, C06 | 18 |
-| 3 | programs: bigram zip (3); padded bigrams (3); ppl (3) | YAC-C09, C10, C11 | 9 |
-| 4 | programs: nb train (3) | YAC-C15 | 3 |
-| 5 | programs: sigmoid (3) | YAC-C16 | 3 |
-| 6 | programs: tfidf idf (3) | YAC-C18 | 3 |
-| 7 | programs: argmax batch (3); broadcast (3); embedding shape (3); linear params (3); no grad (3) | YAC-C23, C24, C25, C26, C27 | 15 |
-| 8 | programs: lstm shapes (3) | YAC-C28 | 3 |
-| 10 | programs: cumsum topp (3) | YAC-C40 | 3 |
-| 11 | programs: wordpiece (3) | YAC-C42 | 3 |
-| 12 | programs: recall k (3) | YAC-C43 | 3 |
-| 14 | programs: stack parse (3) | YAC-C45 | 3 |
-<!-- end -->
-
 ## Examples
 
 A student claims: *"Stemming and lemmatisation are the same thing."*
@@ -176,6 +157,6 @@ A follow-up. After an explanation of stop words, the student asks: *"And why did
 - [ ] all 67 slots (as far as they were opened) are written and `author_checked`, and `validate.py --member malak` reports 0 errors
 - [ ] all 59 waiting rows have a decision; each fact was compared with the slides, and the page numbers are right
 - [ ] Yacine has accepted at least 64 of the 67 rows, and the others are repaired or reported to the dataset lead
-- [ ] you solved and reviewed all 103 rows of Yacine, and signed all 66 follow-up rows
+- [ ] the feedback pilot has been submitted separately or remaining slots reported
 
-**Output files** in `contributions/malak/`: `extensions/extensions.jsonl` (67 rows), `candidates/` (59 sheets), `reviews/` (103 sheets).
+**Output files** in `contributions/malak/`: `extensions/extensions.jsonl` (67 rows), `candidates/` (59 sheets), `extensions/feedback_pilot.jsonl` (12 rows).

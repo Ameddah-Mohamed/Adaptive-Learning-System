@@ -7,14 +7,16 @@
 | Corrections of V3.1 solutions | 61 | 12 min | 12.2 h |
 | New exercises (one is a derivation) | 23 | 20 min | 7.7 h |
 | New concept explanations | 17 | 15 min | 4.3 h |
-| Reviews of Amani's rows | 105 | 3 to 8 min | 9.7 h |
-| Follow-up readings: solutions | 80 | 5 min | 6.7 h |
-| **Together** | | | **40.5 h** |
+| Reviews of Amani and Yacine | 119 | varies | 11.1 h |
+| Follow-up readings | 113 | 4 to 5 min | 8.9 h |
+| **Together** | | | **44.1 h** |
+
+Keep your 105 reviews of Amani. Add **YAC-E44 through E57** and 33 follow-up program readings in 11 intact families. Spread the extra work over several sessions after the rows arrive. See [team instructions](TEAM_UPDATE.md).
 
 The times are planning values. The pilot will correct them. Your reviewer is **Amani**. Your worklist is `assignments/mohammed.csv`.
 
 <!-- table pilot mohammed -->
-**Your five pilot slots:** MOH-C01, MOH-C02, MOH-E01, MOH-E02 and MOH-E24. Only these are open now.
+**Your five pilot slots:** MOH-C01, MOH-C02, MOH-E01, MOH-E02 and MOH-E24. Check assignments/release.json for open waves.
 <!-- end -->
 
 ## Part 1: correct 61 existing solutions
@@ -122,13 +124,21 @@ Six objectives have too few explanations. Each form has another reader: *beginne
 \* holds pilot slots.
 <!-- end -->
 
-## Part 4: read 80 follow-up rows
+## Part 4: read 113 follow-up rows
 
-The dataset lead rewrites these rows once Amani's model corrections are accepted. The rules are in chapter 8, *Follow-up readings*.
+The dataset lead rewrites these rows once Amani’s and Yacine’s model corrections are accepted. The rules are in chapter 8, *Follow-up readings*.
 
 <!-- table readings mohammed -->
 | ch. | families (rows) | models to follow | rows |
 |---|---|---|---|
+| 2 | programs: counter (3); regex findall (3); split tokenise (3) | YAC-C02, C04, C06 | 9 |
+| 3 | programs: padded bigrams (3) | YAC-C10 | 3 |
+| 4 | programs: nb train (3) | YAC-C15 | 3 |
+| 6 | programs: tfidf idf (3) | YAC-C18 | 3 |
+| 7 | programs: broadcast (3); linear params (3) | YAC-C24, C26 | 6 |
+| 8 | programs: lstm shapes (3) | YAC-C28 | 3 |
+| 11 | programs: wordpiece (3) | YAC-C42 | 3 |
+| 14 | programs: stack parse (3) | YAC-C45 | 3 |
 | 5 | Temperature-Scaled Softmax Probability (2) | AMA-C01, C02 | 2 |
 | 7 | Perceptrons and the XOR Problem (12); Softmax (1) | AMA-C03, C04, C05, C06, C07 | 13 |
 | 8 | LSTM Cell Parameter Counting (3); RNN and LSTM Parameters (7); RNNs for Sequence Labeling and Classification (8); Recurrent Neural Networks (2); Stacked and Bidirectional RNNs (7) | AMA-C08, C09, C10, C11, C12, C13, C14, C15, C16 | 27 |
@@ -165,6 +175,6 @@ $0.0625 \times 0.25 \approx 0.0156$
 - [ ] all 101 slots (as far as they were opened) are written and `author_checked`, and `validate.py --member mohammed` reports 0 errors
 - [ ] you recomputed every value; every remaining warning is explained in `verification.notes`
 - [ ] Amani has accepted at least 95 of the 101 rows, and the others are repaired or reported to the dataset lead
-- [ ] you have reviewed all 105 rows of Amani, each with your own independent answer, and signed all 80 follow-up rows
+- [ ] you have reviewed all 105 rows of Amani and 14 of Yacine, each with your own independent answer, and signed all 113 follow-up rows
 
-**Output files** in `contributions/mohammed/`: `corrections/corrections.jsonl` (61 rows), `extensions/extensions.jsonl` (40 rows), `reviews/` (105 sheets).
+**Output files** in `contributions/mohammed/`: `corrections/corrections.jsonl` (61 rows), `extensions/extensions.jsonl` (40 rows), `reviews/` (119 sheets).
