@@ -26,13 +26,18 @@ verification.notes:
 For one attention head in a causal language model, a sequence has 4 tokens. How many attention scores does QKᵀ contain, and how many does the mask remove?
 
 === assistant ===
-Packing the N = 4 token embeddings as rows of a matrix X, the head computes Q and K for all tokens at once, and one matrix product $QK^T$ gives every query-key score. Its shape is [N × N], so:
+**Shapes.** The 4 token embeddings are the rows of X, [4 × d]. Then Q = X W^Q and K = X W^K are both [4 × d_k], so $K^T$ is [d_k × 4] and $QK^T$ is [4 × 4]:
 
 $4 \times 4 = 16$ scores
 
-Row i holds the scores of token i against every token, including the ones after it. In a language model, a token must not see the future: guessing the next word is easy if you already know it. So the mask adds $-\infty$ to every cell above the diagonal, and the softmax turns those cells into 0.
+**Which positions are masked.** Cell (i, j) is the score of query i against key j. A token must not see the future, so the mask adds $-\infty$ to every cell with j > i, above the diagonal, and the softmax turns them into 0:
 
-The cells above the diagonal: row 1 has 3, row 2 has 2, row 3 has 1, row 4 has 0, so $3 + 2 + 1 = 6$ are masked, and $16 - 6 = 10$ are kept.
+- row 1: (1,2), (1,3), (1,4)
+- row 2: (2,3), (2,4)
+- row 3: (3,4)
+- row 4: none
+
+So $3 + 2 + 1 = 6$ are masked, and $16 - 6 = 10$ are kept.
 
 Then the scores are divided by $\sqrt{d_k}$, passed through the softmax and multiplied by V, giving one attention vector per token.
 
@@ -43,7 +48,7 @@ and if the sequence has 8 tokens instead?
 The method is the same; only N changes from 4 to 8.
 
 - Scores: $8 \times 8 = 64$
-- Masked cells above the diagonal: rows 1 to 7 have 7, 6, …, 1 of them. That is half of the $8 \times 7$ off-diagonal cells: $8 \times 7 / 2 = 28$
+- Masked cells, those with j > i: rows 1 to 7 have 7, 6, …, 1 of them. That is half of the $8 \times 7$ off-diagonal cells: $8 \times 7 / 2 = 28$
 - Kept: $64 - 28 = 36$
 
 Doubling the length multiplied the number of scores by $64 / 16 = 4$. This is what the slides mean by attention being quadratic in the input length: N tokens need N × N scores, which makes very long documents, like entire novels, expensive to process, even though modern models do handle contexts of thousands or tens of thousands of tokens.
