@@ -21,13 +21,15 @@ import {
   SlidersHorizontal,
   Sparkles,
   Trash2,
+  User,
   Zap,
 } from 'lucide-react';
 import type { KnowledgeStats, Route } from '../lib/types';
 import { CHAPTERS, TOTAL_CHUNKS, chapterLabel } from '../lib/curriculum';
+import { resetLearnerState } from '../lib/api';
 import { chatStore } from '../lib/chatStore';
 import { learningStore, useLearning } from '../lib/learningStore';
-import { MODEL_OPTIONS, preferencesStore, usePreferences } from '../lib/preferences';
+import { DEFAULT_STUDENT_ID, MODEL_OPTIONS, preferencesStore, usePreferences } from '../lib/preferences';
 import { cn } from '../lib/utils';
 import { Badge } from './ui/Badge';
 import { Button } from './ui/Button';
@@ -104,6 +106,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ knowledgeStats, back
   const toast = useToast();
   const [confirmClear, setConfirmClear] = useState(false);
   const [retrying, setRetrying] = useState(false);
+  const [studentDraft, setStudentDraft] = useState(preferences.studentId);
+  const [resettingServer, setResettingServer] = useState(false);
 
   const moduleCount = CHAPTERS.filter((chapter) => chapter.number != null).length;
 
@@ -165,7 +169,28 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ knowledgeStats, back
 
   const handleResetPreferences = () => {
     preferencesStore.reset();
+    setStudentDraft(DEFAULT_STUDENT_ID);
     toast.info('Preferences reset', 'Model, retrieval, and appearance settings were restored to defaults.');
+  };
+
+  const handleSaveStudentId = (e: React.FormEvent) => {
+    e.preventDefault();
+    preferencesStore.update({ studentId: studentDraft });
+    const saved = preferencesStore.getSnapshot().studentId;
+    setStudentDraft(saved);
+    toast.success('Student ID updated', `Active profile is now "${saved}".`);
+  };
+
+  const handleResetServerMastery = async () => {
+    setResettingServer(true);
+    try {
+      await resetLearnerState(preferences.studentId);
+      toast.success('Server mastery reset', `Progress for "${preferences.studentId}" was reset to baseline.`);
+    } catch (err: any) {
+      toast.error('Could not reset server mastery', err?.message || 'Check backend connection.');
+    } finally {
+      setResettingServer(false);
+    }
   };
 
   return (
@@ -199,6 +224,26 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ knowledgeStats, back
 
           <div className="grid gap-x-8 gap-y-0 md:grid-cols-2">
             <div>
+              <FieldRow
+                icon={<User className="h-3.5 w-3.5" />}
+                label="Student ID"
+                description="Used for backend BKT mastery tracking and pilot study sessions (e.g. P01)."
+              >
+                <form onSubmit={handleSaveStudentId} className="flex items-center gap-1.5 sm:justify-end">
+                  <input
+                    type="text"
+                    value={studentDraft}
+                    onChange={(event) => setStudentDraft(event.target.value)}
+                    placeholder="default_student"
+                    className="focus-ring h-8 w-36 rounded-lg border border-line bg-surface px-2.5 font-mono text-[11.5px] text-ink placeholder:text-subtle"
+                    aria-label="Student ID"
+                  />
+                  <Button type="submit" size="xs" variant="secondary">
+                    Save
+                  </Button>
+                </form>
+              </FieldRow>
+
               <FieldRow icon={<Sparkles className="h-3.5 w-3.5" />} label="Tutor model" description="Local Ollama model served by FastAPI.">
                 <div className="relative">
                   <select
@@ -428,6 +473,16 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ knowledgeStats, back
             </Button>
             <Button size="sm" variant="ghost" onClick={handleResetPreferences} leading={<RotateCcw className="h-3.5 w-3.5" />}>
               Reset preferences
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={handleResetServerMastery}
+              loading={resettingServer}
+              disabled={backendStatus !== 'online'}
+              leading={<RotateCcw className="h-3.5 w-3.5" />}
+            >
+              Reset BKT mastery
             </Button>
             <Button
               size="sm"

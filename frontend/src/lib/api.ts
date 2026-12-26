@@ -1,19 +1,28 @@
-import { 
-  CitationItem, 
-  QuizResponse, 
-  EvaluationResult, 
-  CodingTask, 
-  SandboxResponse, 
+import {
+  BackendLearningEvent,
+  CitationItem,
+  QuizResponse,
+  QuizSubmitResponse,
+  LearnerProfile,
+  PracticeRecommendation,
+  EvaluationResult,
+  CodingTask,
+  SandboxResponse,
   KnowledgeChunk,
-  KnowledgeStats
+  KnowledgeStats,
 } from './types';
+import { preferencesStore } from './preferences';
 
 const API_BASE = import.meta.env.VITE_API_BASE || '/api';
 
+function activeStudentId(override?: string): string {
+  return (override || preferencesStore.getSnapshot().studentId || 'default_student').trim() || 'default_student';
+}
+
 export async function askTutor(
-  question: string, 
-  options: { model?: string; chapter_filter?: number | null; top_k?: number } = {}
-): Promise<{ question: string; answer: string; citations: CitationItem[] }> {
+  question: string,
+  options: { model?: string; chapter_filter?: number | null; top_k?: number; session_id?: string; student_id?: string } = {}
+): Promise<{ question: string; answer: string; citations: CitationItem[]; session_id?: string; abstained?: boolean }> {
   const res = await fetch(`${API_BASE}/tutor/chat`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -21,7 +30,9 @@ export async function askTutor(
       question,
       model: options.model,
       chapter_filter: options.chapter_filter,
-      top_k: options.top_k || 3
+      top_k: options.top_k || 3,
+      session_id: options.session_id || 'default_session',
+      student_id: activeStudentId(options.student_id),
     })
   });
   if (!res.ok) {
@@ -32,10 +43,11 @@ export async function askTutor(
 }
 
 export async function generateQuiz(
-  topic: string, 
-  difficulty: string, 
+  topic: string,
+  difficulty: string,
   questionType: string,
-  model?: string
+  model?: string,
+  options: { chapter?: number | null; student_id?: string; adaptive?: boolean } = {}
 ): Promise<QuizResponse> {
   const res = await fetch(`${API_BASE}/quiz/generate`, {
     method: 'POST',
@@ -44,7 +56,10 @@ export async function generateQuiz(
       topic,
       difficulty,
       question_type: questionType,
-      model
+      model,
+      chapter: options.chapter ?? null,
+      student_id: activeStudentId(options.student_id),
+      adaptive: Boolean(options.adaptive),
     })
   });
   if (!res.ok) {
@@ -54,11 +69,93 @@ export async function generateQuiz(
   return res.json();
 }
 
+export interface QuizSubmitPayload {
+  chapter?: number | null;
+  topic: string;
+  difficulty: string;
+  selected_answer: string;
+  correct_answer: string;
+  points?: number;
+  awarded_points?: number;
+  student_id?: string;
+  question_text?: string;
+}
+
+export async function submitQuizAnswer(payload: QuizSubmitPayload): Promise<QuizSubmitResponse> {
+  const res = await fetch(`${API_BASE}/quiz/submit`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      ...payload,
+      student_id: activeStudentId(payload.student_id),
+    }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: 'Network error' }));
+    throw new Error(err.detail || 'Failed to submit quiz answer');
+  }
+  return res.json();
+}
+
+export async function getQuizRecommendation(studentId?: string): Promise<PracticeRecommendation> {
+  const sid = encodeURIComponent(activeStudentId(studentId));
+  const res = await fetch(`${API_BASE}/quiz/recommendation?student_id=${sid}`);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: 'Network error' }));
+    throw new Error(err.detail || 'Failed to fetch quiz recommendation');
+  }
+  return res.json();
+}
+
+export async function getLearnerProfile(studentId?: string): Promise<LearnerProfile> {
+  const sid = encodeURIComponent(activeStudentId(studentId));
+  const res = await fetch(`${API_BASE}/learner/profile?student_id=${sid}`);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: 'Network error' }));
+    throw new Error(err.detail || 'Failed to fetch learner profile');
+  }
+  return res.json();
+}
+
+export async function getLearnerRecommendations(studentId?: string): Promise<PracticeRecommendation> {
+  const sid = encodeURIComponent(activeStudentId(studentId));
+  const res = await fetch(`${API_BASE}/learner/recommendations?student_id=${sid}`);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: 'Network error' }));
+    throw new Error(err.detail || 'Failed to fetch learner recommendations');
+  }
+  return res.json();
+}
+
+export async function getLearnerEvents(studentId?: string, limit: number = 50): Promise<BackendLearningEvent[]> {
+  const sid = encodeURIComponent(activeStudentId(studentId));
+  const res = await fetch(`${API_BASE}/learner/events?student_id=${sid}&limit=${limit}`);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: 'Network error' }));
+    throw new Error(err.detail || 'Failed to fetch learning events');
+  }
+  return res.json();
+}
+
+export async function resetLearnerState(studentId?: string): Promise<{ status: string; message: string }> {
+  const res = await fetch(`${API_BASE}/learner/reset`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ student_id: activeStudentId(studentId) }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: 'Network error' }));
+    throw new Error(err.detail || 'Failed to reset learner progress');
+  }
+  return res.json();
+}
+
 export async function gradeSubmission(
   problemStatement: string,
   markingScheme: string,
   studentSubmission: string,
-  model?: string
+  model?: string,
+  options: { student_id?: string; chapter?: number | null; topic?: string | null } = {}
 ): Promise<{ problem_statement: string; student_submission: string; evaluation: EvaluationResult }> {
   const res = await fetch(`${API_BASE}/evaluator/grade`, {
     method: 'POST',
@@ -67,7 +164,10 @@ export async function gradeSubmission(
       problem_statement: problemStatement,
       marking_scheme: markingScheme,
       student_submission: studentSubmission,
-      model
+      model,
+      student_id: activeStudentId(options.student_id),
+      chapter: options.chapter ?? null,
+      topic: options.topic ?? null,
     })
   });
   if (!res.ok) {
@@ -84,9 +184,10 @@ export async function getCodingTasks(): Promise<CodingTask[]> {
 }
 
 export async function runCodeSubmission(
-  taskId: string, 
-  code: string, 
-  model?: string
+  taskId: string,
+  code: string,
+  model?: string,
+  options: { request_ai_diagnosis?: boolean; student_id?: string } = {}
 ): Promise<SandboxResponse> {
   const res = await fetch(`${API_BASE}/sandbox/run`, {
     method: 'POST',
@@ -94,8 +195,9 @@ export async function runCodeSubmission(
     body: JSON.stringify({
       task_id: taskId,
       code,
-      request_ai_diagnosis: true,
-      model
+      request_ai_diagnosis: options.request_ai_diagnosis ?? true,
+      model,
+      student_id: activeStudentId(options.student_id),
     })
   });
   if (!res.ok) {
@@ -142,7 +244,7 @@ export interface StreamHandlers {
  */
 export async function streamTutor(
   question: string,
-  options: { model?: string; chapter_filter?: number | null; top_k?: number } = {},
+  options: { model?: string; chapter_filter?: number | null; top_k?: number; session_id?: string; student_id?: string } = {},
   handlers: StreamHandlers = {}
 ): Promise<{ answer: string; citations: CitationItem[] }> {
   const res = await fetch(`${API_BASE}/tutor/chat/stream`, {
@@ -153,6 +255,8 @@ export async function streamTutor(
       model: options.model,
       chapter_filter: options.chapter_filter,
       top_k: options.top_k || 3,
+      session_id: options.session_id || 'default_session',
+      student_id: activeStudentId(options.student_id),
     }),
     signal: handlers.signal,
   });

@@ -25,12 +25,13 @@ class QuizRequest(BaseModel):
 
 
 class QuizSubmitRequest(BaseModel):
-    chapter: int
+    chapter: Optional[int] = None
     topic: str
     difficulty: str
     selected_answer: str
     correct_answer: str
     points: Optional[float] = 1.0
+    awarded_points: Optional[float] = None
     student_id: Optional[str] = "default_student"
     question_text: Optional[str] = None
 
@@ -91,12 +92,18 @@ async def submit_quiz_answer(req: QuizSubmitRequest):
     and returns immediate feedback and the next recommended practice topic.
     """
     try:
-        # Evaluate correctness (case and whitespace insensitive)
-        clean_sel = req.selected_answer.strip().upper()
-        clean_ans = req.correct_answer.strip().upper()
-        is_correct = clean_sel == clean_ans or (len(clean_ans) == 1 and clean_sel.startswith(clean_ans))
-
-        awarded = float(req.points) if is_correct else 0.0
+        max_points = float(req.points or 1.0)
+        if req.awarded_points is not None:
+            awarded = max(0.0, min(max_points, float(req.awarded_points)))
+            is_correct = awarded >= (max_points * 0.5)
+        else:
+            # Evaluate correctness (case and whitespace insensitive)
+            clean_sel = req.selected_answer.strip().upper()
+            clean_ans = req.correct_answer.strip().upper()
+            is_correct = bool(clean_ans) and (
+                clean_sel == clean_ans or (len(clean_ans) == 1 and clean_sel.startswith(clean_ans))
+            )
+            awarded = max_points if is_correct else 0.0
 
         # Update mastery in SQLite
         update_info = engine.update_from_quiz_attempt(
@@ -106,7 +113,7 @@ async def submit_quiz_answer(req: QuizSubmitRequest):
             difficulty=req.difficulty,
             is_correct=is_correct,
             score=awarded,
-            max_score=req.points or 1.0,
+            max_score=max_points,
             details={
                 "selected": req.selected_answer,
                 "correct": req.correct_answer,

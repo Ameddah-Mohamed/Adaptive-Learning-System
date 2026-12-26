@@ -43,11 +43,108 @@ export interface QuizQuestion {
 }
 
 export interface QuizResponse {
+  id?: string;
+  chapter?: number | null;
+  chapter_title?: string | null;
   topic: string;
   difficulty: string;
+  requested_difficulty?: string;
   question_type: string;
+  type?: string;
+  source?: string;
+  verified?: boolean;
+  question?: string;
+  options?: Record<string, string> | null;
+  correct_answer?: string | null;
+  points?: number;
+  explanation?: string;
   exercise: QuizQuestion;
   grounding_sources?: string[];
+  adaptive_selection?: {
+    active: boolean;
+    reason: string;
+    target_chapter?: number | null;
+    target_difficulty?: string;
+  };
+}
+
+export interface MasteryUpdate {
+  tracked?: boolean;
+  chapter?: number | null;
+  topic?: string | null;
+  difficulty?: string;
+  credit?: number;
+  prior_mastery?: number | null;
+  new_mastery?: number | null;
+  delta?: number;
+  mastered?: boolean;
+  reason?: string;
+}
+
+export interface PracticeRecommendationBrief {
+  chapter: number;
+  topic: string;
+  mastery: number;
+}
+
+export interface PracticeRecommendation {
+  topic: string;
+  chapter: number;
+  recommended_difficulty: 'beginner' | 'intermediate' | 'advanced';
+  mastery?: number;
+  reason: string;
+  prerequisites?: PracticeRecommendationBrief[];
+  alternatives?: PracticeRecommendationBrief[];
+}
+
+export interface QuizSubmitResponse {
+  is_correct: boolean;
+  awarded_points: number;
+  max_points: number;
+  mastery_update: MasteryUpdate;
+  next_recommendation: PracticeRecommendation;
+}
+
+export type ChapterMasteryStatus = 'mastered' | 'in_progress' | 'ready' | 'locked';
+
+export interface ChapterMasteryItem {
+  chapter: number;
+  topic: string;
+  mastery: number;
+  mastery_pct: number;
+  attempts: number;
+  correct: number;
+  status: ChapterMasteryStatus;
+  prerequisites: number[];
+}
+
+export interface LearnerProfile {
+  student_id: string;
+  overall_mastery: number;
+  overall_mastery_pct: number;
+  chapters_total?: number;
+  chapters_mastered?: number;
+  chapters_practised?: number;
+  mastery_by_topic: Record<string, number>;
+  chapter_breakdown?: ChapterMasteryItem[];
+  strengths?: PracticeRecommendationBrief[];
+  focus_areas?: PracticeRecommendationBrief[];
+  activity_counts?: {
+    quizzes_taken: number;
+    code_runs: number;
+    gradings: number;
+    tutor_questions: number;
+  };
+  recommendation: string;
+  next_practice?: PracticeRecommendation;
+}
+
+export interface BackendLearningEvent {
+  id: string;
+  kind: string;
+  chapter: number | null;
+  details: Record<string, any>;
+  timestamp: number;
 }
 
 export interface RubricCriterion {
@@ -76,19 +173,30 @@ export interface CodingTask {
   description: string;
 }
 
+export interface ExecutionTestDetail {
+  name: string;
+  status: 'PASSED' | 'FAILED' | 'ERROR' | string;
+  message?: string;
+  line?: number | null;
+}
+
 export interface ExecutionResult {
   success: boolean;
   passed: number;
   total: number;
-  returncode: number;
+  returncode: number | null;
   elapsed_seconds: number;
   output: string;
   has_error: boolean;
+  error_type?: string | null;
+  error_line?: number | null;
+  details?: ExecutionTestDetail[];
 }
 
 export interface SandboxResponse {
   execution: ExecutionResult;
   ai_diagnosis?: string | null;
+  mastery_update?: MasteryUpdate | null;
   /** Intrusion-detection verdict for this submission (null when clean analysis unavailable). */
   intrusion?: IntrusionResult | null;
 }

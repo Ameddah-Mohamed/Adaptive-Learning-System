@@ -25,10 +25,11 @@ import {
   XCircle,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
-import type { QuizResponse, Route } from '../lib/types';
-import { generateQuiz } from '../lib/api';
-import { CHAPTERS } from '../lib/curriculum';
+import type { PracticeRecommendation, QuizResponse, QuizSubmitResponse, Route } from '../lib/types';
+import { generateQuiz, getLearnerRecommendations, submitQuizAnswer } from '../lib/api';
+import { CHAPTERS, getChapterByPracticeTopic } from '../lib/curriculum';
 import { learningStore, useLearning } from '../lib/learningStore';
+import { usePreferences } from '../lib/preferences';
 import { cn, formatRelativeTime, pct } from '../lib/utils';
 import { MathRenderer } from './MathRenderer';
 import { Badge } from './ui/Badge';
@@ -111,13 +112,18 @@ function getCorrectOption(options: Record<string, string>, solution: string): st
 
 export const QuizView: React.FC<QuizViewProps> = ({ selectedModel, initialTopic, onNavigate }) => {
   const learning = useLearning();
+  const preferences = usePreferences();
   const toast = useToast();
 
   const [topic, setTopic] = useState(initialTopic || 'Self-Attention and Multi-Head Attention');
   const [difficulty, setDifficulty] = useState<'beginner' | 'intermediate' | 'advanced'>('intermediate');
   const [format, setFormat] = useState<'mcq' | 'calculation' | 'derivation' | 'coding'>('mcq');
+  const [adaptiveMode, setAdaptiveMode] = useState(!initialTopic);
+  const [recommendation, setRecommendation] = useState<PracticeRecommendation | null>(null);
   const [loading, setLoading] = useState(false);
   const [quizData, setQuizData] = useState<QuizResponse | null>(null);
+  const [submitResult, setSubmitResult] = useState<QuizSubmitResponse | null>(null);
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [showRubric, setShowRubric] = useState(false);
@@ -130,10 +136,26 @@ export const QuizView: React.FC<QuizViewProps> = ({ selectedModel, initialTopic,
   useEffect(() => {
     if (initialTopic && initialTopic !== topic) {
       setTopic(initialTopic);
+      setAdaptiveMode(false);
       setQuizData(null);
+      setSubmitResult(null);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialTopic]);
+
+  useEffect(() => {
+    let cancelled = false;
+    getLearnerRecommendations(preferences.studentId)
+      .then((rec) => {
+        if (!cancelled) setRecommendation(rec);
+      })
+      .catch(() => {
+        /* non-blocking when backend is offline */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [preferences.studentId]);
 
   useEffect(() => {
     if (!loading) {
@@ -146,12 +168,18 @@ export const QuizView: React.FC<QuizViewProps> = ({ selectedModel, initialTopic,
 
   const exercise = quizData?.exercise;
   const options = exercise?.options ?? null;
-  const correctKey = useMemo(
-    () => (options && exercise ? getCorrectOption(options, exercise.solution) : null),
-    [options, exercise],
-  );
+  const correctKey = useMemo(() => {
+    if (!options || !exercise) return null;
+    if (quizData?.correct_answer && options[quizData.correct_answer]) {
+      return quizData.correct_answer;
+    }
+    return getCorrectOption(options, exercise.solution);
+  }, [options, exercise, quizData?.correct_answer]);
   const isMcq = Boolean(options && Object.keys(options).length > 0);
   const answered = isMcq ? selectedOption !== null : selfAssessment !== null;
+  const activeTopic = quizData?.topic || topic;
+  const activeDifficulty = (quizData?.difficulty as 'beginner' | 'intermediate' | 'advanced') || difficulty;
+  const activeChapter = quizData?.chapter ?? getChapterByPracticeTopic(activeTopic)?.number ?? null;
 
   const overall = useMemo(() => {
     if (learning.quizAttempts.length === 0) return { attempts: 0, accuracy: 0 };
@@ -164,8 +192,9 @@ export const QuizView: React.FC<QuizViewProps> = ({ selectedModel, initialTopic,
     return Array.from(new Set([topic, ...fromCurriculum]));
   }, [topic]);
 
-  const handleGenerate = async () => {
-    if (!topic.trim()) return;
+  const handleGenerate = async (forceAdaptive?: boolean) => {
+    const useAdaptive = forceAdaptive ?? adaptiveMode;
+    if (!useAdaptive && !topic.trim()) return;
     setLoading(true);
     setError(null);
     setSelectedOption(null);
@@ -174,8 +203,20 @@ export const QuizView: React.FC<QuizViewProps> = ({ selectedModel, initialTopic,
     setShowRubric(false);
     setShowSolution(false);
     setQuizData(null);
+    setSubmitResult(null);
     try {
-      const res = await generateQuiz(topic, difficulty, format, selectedModel);
+      const targetChapter = useAdaptive ? null : (getChapterByPracticeTopic(topic)?.number ?? null);
+      const res = await generateQuiz(
+        useAdaptive ? 'auto' : topic,
+        difficulty,
+        format,
+        selectedModel,
+        {
+          chapter: targetChapter,
+          student_id: preferences.studentId,
+          adaptive: useAdaptive,
+        },
+      );
       if (!res.exercise) throw new Error('The generator returned an empty exercise.');
       setQuizData(res);
       setShowSolution(false);
@@ -191,12 +232,50 @@ export const QuizView: React.FC<QuizViewProps> = ({ selectedModel, initialTopic,
   };
 
   const recordAttempt = (correct: boolean, score: number, selfReported = false) => {
-    learningStore.recordQuizAttempt({ topic, difficulty, format, correct, score, selfReported });
+    learningStore.recordQuizAttempt({
+      topic: activeTopic,
+      difficulty: activeDifficulty,
+      format,
+      correct,
+      score,
+      selfReported,
+    });
     setSession((current) => ({
       answered: current.answered + 1,
       score: current.score + score,
       correct: current.correct + (score === 1 ? 1 : 0),
     }));
+  };
+
+  const syncSubmissionToBackend = async (payload: {
+    selectedAnswer: string;
+    correctAnswer: string;
+    awardedPoints?: number;
+  }) => {
+    if (!quizData || !exercise) return;
+    setSubmitting(true);
+    try {
+      const maxPts = quizData.points ?? exercise.total_points ?? 1.0;
+      const res = await submitQuizAnswer({
+        chapter: activeChapter,
+        topic: activeTopic,
+        difficulty: activeDifficulty,
+        selected_answer: payload.selectedAnswer,
+        correct_answer: payload.correctAnswer,
+        points: maxPts,
+        awarded_points: payload.awardedPoints,
+        student_id: preferences.studentId,
+        question_text: exercise.question,
+      });
+      setSubmitResult(res);
+      if (res.next_recommendation) {
+        setRecommendation(res.next_recommendation);
+      }
+    } catch (err: any) {
+      toast.error('Mastery sync skipped', err?.message || 'Saved locally, but could not reach /api/quiz/submit.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleOptionSelect = (key: string) => {
@@ -208,19 +287,31 @@ export const QuizView: React.FC<QuizViewProps> = ({ selectedModel, initialTopic,
       confetti({ particleCount: 70, spread: 60, origin: { y: 0.72 }, colors: ['#7b78ff', '#7dd3fc', '#4ade80'] });
     }
     recordAttempt(correct, correct ? 1 : 0);
+    void syncSubmissionToBackend({
+      selectedAnswer: key,
+      correctAnswer: correctKey || quizData?.correct_answer || '',
+    });
   };
 
   const handleSelfAssessment = (value: 'correct' | 'partial' | 'missed') => {
-    if (selfAssessment) return;
+    if (selfAssessment || !exercise) return;
     setSelfAssessment(value);
-    recordAttempt(value === 'correct', value === 'correct' ? 1 : value === 'partial' ? 0.5 : 0, true);
+    const ratio = value === 'correct' ? 1 : value === 'partial' ? 0.5 : 0;
+    const maxPts = quizData?.points ?? exercise.total_points ?? 1.0;
+    recordAttempt(value === 'correct', ratio, true);
     if (value === 'correct') {
       confetti({ particleCount: 60, spread: 55, origin: { y: 0.72 }, colors: ['#7b78ff', '#7dd3fc', '#4ade80'] });
     }
+    void syncSubmissionToBackend({
+      selectedAnswer: value.toUpperCase(),
+      correctAnswer: 'SELF_ASSESSED',
+      awardedPoints: maxPts * ratio,
+    });
   };
 
   const resetSession = () => {
     setQuizData(null);
+    setSubmitResult(null);
     setSelectedOption(null);
     setSelfAssessment(null);
     setDraftAnswer('');
@@ -231,6 +322,7 @@ export const QuizView: React.FC<QuizViewProps> = ({ selectedModel, initialTopic,
 
   const openSetup = () => {
     setQuizData(null);
+    setSubmitResult(null);
     setSelectedOption(null);
     setSelfAssessment(null);
     setDraftAnswer('');
@@ -324,13 +416,20 @@ export const QuizView: React.FC<QuizViewProps> = ({ selectedModel, initialTopic,
                       {quizData.difficulty}
                     </Badge>
                     <Badge variant="neutral">{quizData.question_type}</Badge>
+                    {quizData.adaptive_selection?.active && <Badge variant="cyan">adaptive</Badge>}
                     {session.answered > 0 && <Badge variant="outline">session {session.answered}</Badge>}
                   </div>
                   <div className="flex items-center gap-1.5 text-[10.5px] text-subtle">
                     <FlaskConical className="h-3 w-3" />
-                    <span className="max-w-[260px] truncate">{topic}</span>
+                    <span className="max-w-[260px] truncate">{activeTopic}</span>
                   </div>
                 </div>
+
+                {quizData.adaptive_selection?.reason && (
+                  <p className="mt-3 rounded-lg border border-accent/20 bg-accent/[0.05] px-3 py-2 text-[11px] leading-relaxed text-muted">
+                    <span className="font-medium text-accent-soft">Adaptive choice:</span> {quizData.adaptive_selection.reason}
+                  </p>
+                )}
 
                 <div className="pt-5">
                   <p className="label-caps mb-3">Exercise</p>
@@ -468,6 +567,53 @@ export const QuizView: React.FC<QuizViewProps> = ({ selectedModel, initialTopic,
                     Self-assessment recorded as {selfAssessment === 'correct' ? 'correct' : selfAssessment === 'partial' ? 'partial credit' : 'missed'}.
                   </div>
                 )}
+
+                {answered && (submitting || submitResult) && (
+                  <div className="mt-4 rounded-xl border border-line bg-surface2/40 px-4 py-3">
+                    {submitting ? (
+                      <div className="flex items-center gap-2 text-[11px] text-muted">
+                        <Loader2 className="h-3.5 w-3.5 animate-spin text-accent" />
+                        Updating BKT mastery for <span className="font-mono text-ink">{preferences.studentId}</span>…
+                      </div>
+                    ) : submitResult ? (
+                      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="text-[11px] leading-relaxed text-muted">
+                          {submitResult.mastery_update?.tracked &&
+                          submitResult.mastery_update.prior_mastery != null &&
+                          submitResult.mastery_update.new_mastery != null ? (
+                            <span>
+                              Mastery ({submitResult.mastery_update.topic || activeTopic}):{' '}
+                              <span className="font-mono text-ink">
+                                {Math.round(submitResult.mastery_update.prior_mastery * 100)}% →{' '}
+                                {Math.round(submitResult.mastery_update.new_mastery * 100)}%
+                              </span>{' '}
+                              <span
+                                className={cn(
+                                  'font-mono',
+                                  (submitResult.mastery_update.delta ?? 0) >= 0 ? 'text-success' : 'text-danger',
+                                )}
+                              >
+                                ({(submitResult.mastery_update.delta ?? 0) >= 0 ? '+' : ''}
+                                {Math.round((submitResult.mastery_update.delta ?? 0) * 100)}%)
+                              </span>
+                            </span>
+                          ) : (
+                            <span>Attempt synced for {preferences.studentId}.</span>
+                          )}
+                          {submitResult.next_recommendation && (
+                            <span className="mt-0.5 block text-[10px] text-subtle">
+                              Next recommended: Ch {submitResult.next_recommendation.chapter} ·{' '}
+                              {submitResult.next_recommendation.topic} ({submitResult.next_recommendation.recommended_difficulty})
+                            </span>
+                          )}
+                        </div>
+                        {submitResult.mastery_update?.mastered && (
+                          <Badge variant="success">Chapter mastered</Badge>
+                        )}
+                      </div>
+                    ) : null}
+                  </div>
+                )}
               </div>
 
               {(showSolution || answered) && exercise && (
@@ -477,7 +623,9 @@ export const QuizView: React.FC<QuizViewProps> = ({ selectedModel, initialTopic,
                       <Lightbulb className="h-4 w-4 text-warning" />
                       <h3 className="text-[12px] font-semibold text-ink">Reference solution & explanation</h3>
                     </div>
-                    <Badge variant="neutral">model-generated</Badge>
+                    <Badge variant={quizData.verified ? 'success' : 'neutral'}>
+                      {quizData.verified ? 'verified bank' : 'model-generated'}
+                    </Badge>
                   </div>
 
                   <div className="mt-3 rounded-lg border border-line bg-surface2/40 px-3.5 py-3">
@@ -535,10 +683,23 @@ export const QuizView: React.FC<QuizViewProps> = ({ selectedModel, initialTopic,
               )}
 
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <Button variant="primary" size="sm" onClick={handleGenerate} leading={<Sparkles className="h-3.5 w-3.5" />}>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button variant="primary" size="sm" onClick={() => handleGenerate()} leading={<Sparkles className="h-3.5 w-3.5" />}>
                     Next exercise
                   </Button>
+                  {submitResult?.next_recommendation && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setAdaptiveMode(true);
+                        void handleGenerate(true);
+                      }}
+                      leading={<Target className="h-3.5 w-3.5" />}
+                    >
+                      Practice recommended (Ch {submitResult.next_recommendation.chapter})
+                    </Button>
+                  )}
                   <Button variant="ghost" size="sm" onClick={openSetup} leading={<FlaskConical className="h-3.5 w-3.5" />}>
                     Change setup
                   </Button>
@@ -553,61 +714,112 @@ export const QuizView: React.FC<QuizViewProps> = ({ selectedModel, initialTopic,
           ) : (
             <div className="space-y-4">
               <div className="surface-card p-5 sm:p-6">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <p className="text-[12px] font-semibold text-ink">Build an exercise</p>
-                    <p className="mt-0.5 text-[10.5px] text-subtle">Choose a topic, difficulty, and response format.</p>
+                    <p className="mt-0.5 text-[10.5px] text-subtle">
+                      Let BKT adapt to your mastery or choose a specific topic and difficulty.
+                    </p>
                   </div>
-                  <FlaskConical className="h-4 w-4 text-subtle" />
+                  <div className="inline-flex rounded-lg border border-line bg-surface p-0.5">
+                    <button
+                      type="button"
+                      onClick={() => setAdaptiveMode(true)}
+                      className={cn(
+                        'focus-ring rounded-md px-2.5 py-1 text-[10.5px] font-medium transition-colors',
+                        adaptiveMode ? 'bg-accent/20 text-accent-soft' : 'text-subtle hover:text-muted',
+                      )}
+                    >
+                      Adaptive
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setAdaptiveMode(false)}
+                      className={cn(
+                        'focus-ring rounded-md px-2.5 py-1 text-[10.5px] font-medium transition-colors',
+                        !adaptiveMode ? 'bg-white/[0.08] text-ink' : 'text-subtle hover:text-muted',
+                      )}
+                    >
+                      Manual
+                    </button>
+                  </div>
                 </div>
 
                 <div className="mt-5 space-y-5">
-                  <div>
-                    <label htmlFor="practice-topic" className="mb-1.5 block text-[11px] font-medium text-muted">
-                      Syllabus topic
-                    </label>
-                    <div className="relative">
-                      <select
-                        id="practice-topic"
-                        value={topic}
-                        onChange={(event) => setTopic(event.target.value)}
-                        className="focus-ring h-10 w-full appearance-none rounded-lg border border-line bg-surface2/50 px-3 pr-9 text-[12px] text-ink"
-                      >
-                        {CHAPTERS.filter((chapter) => chapter.number != null).map((chapter) => (
-                          <optgroup key={chapter.slug} label={`Chapter ${String(chapter.number).padStart(2, '0')} · ${chapter.shortTitle}`}>
-                            <option value={chapter.practiceTopic}>{chapter.practiceTopic}</option>
-                          </optgroup>
-                        ))}
-                        {!topicOptions.includes(topic) && <option value={topic}>{topic}</option>}
-                      </select>
-                      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-subtle" />
+                  {adaptiveMode ? (
+                    <div className="rounded-xl border border-accent/25 bg-accent/[0.05] p-4">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="flex items-center gap-1.5 text-[11px] font-semibold text-ink">
+                          <Sparkles className="h-3.5 w-3.5 text-accent-soft" />
+                          Adaptive recommendation for <span className="font-mono">{preferences.studentId}</span>
+                        </span>
+                        {recommendation && (
+                          <Badge variant="cyan">
+                            Ch {String(recommendation.chapter).padStart(2, '0')} · {recommendation.recommended_difficulty}
+                          </Badge>
+                        )}
+                      </div>
+                      {recommendation ? (
+                        <>
+                          <p className="mt-2 text-[12px] font-medium text-ink">{recommendation.topic}</p>
+                          <p className="mt-1 text-[11px] leading-relaxed text-muted">{recommendation.reason}</p>
+                        </>
+                      ) : (
+                        <p className="mt-1.5 text-[11px] text-muted">
+                          The learner engine will pick your weakest unlocked chapter and calibrate difficulty automatically.
+                        </p>
+                      )}
                     </div>
-                  </div>
+                  ) : (
+                    <>
+                      <div>
+                        <label htmlFor="practice-topic" className="mb-1.5 block text-[11px] font-medium text-muted">
+                          Syllabus topic
+                        </label>
+                        <div className="relative">
+                          <select
+                            id="practice-topic"
+                            value={topic}
+                            onChange={(event) => setTopic(event.target.value)}
+                            className="focus-ring h-10 w-full appearance-none rounded-lg border border-line bg-surface2/50 px-3 pr-9 text-[12px] text-ink"
+                          >
+                            {CHAPTERS.filter((chapter) => chapter.number != null).map((chapter) => (
+                              <optgroup key={chapter.slug} label={`Chapter ${String(chapter.number).padStart(2, '0')} · ${chapter.shortTitle}`}>
+                                <option value={chapter.practiceTopic}>{chapter.practiceTopic}</option>
+                              </optgroup>
+                            ))}
+                            {!topicOptions.includes(topic) && <option value={topic}>{topic}</option>}
+                          </select>
+                          <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-subtle" />
+                        </div>
+                      </div>
 
-                  <div>
-                    <p className="mb-1.5 text-[11px] font-medium text-muted">Difficulty</p>
-                    <div className="grid gap-2 sm:grid-cols-3">
-                      {DIFFICULTIES.map((item) => (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => setDifficulty(item.id)}
-                          className={cn(
-                            'focus-ring rounded-lg border px-3 py-2.5 text-left transition-colors',
-                            difficulty === item.id
-                              ? 'border-accent/30 bg-accent/[0.06]'
-                              : 'border-line bg-surface2/30 hover:border-line-strong',
-                          )}
-                        >
-                          <span className={cn('flex items-center gap-1.5 text-[11px] font-medium', difficulty === item.id ? 'text-ink' : 'text-muted')}>
-                            <span className={cn('h-1.5 w-1.5 rounded-full bg-current', item.tone)} />
-                            {item.label}
-                          </span>
-                          <span className="mt-1 block text-[9.5px] leading-snug text-subtle">{item.description}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
+                      <div>
+                        <p className="mb-1.5 text-[11px] font-medium text-muted">Difficulty</p>
+                        <div className="grid gap-2 sm:grid-cols-3">
+                          {DIFFICULTIES.map((item) => (
+                            <button
+                              key={item.id}
+                              type="button"
+                              onClick={() => setDifficulty(item.id)}
+                              className={cn(
+                                'focus-ring rounded-lg border px-3 py-2.5 text-left transition-colors',
+                                difficulty === item.id
+                                  ? 'border-accent/30 bg-accent/[0.06]'
+                                  : 'border-line bg-surface2/30 hover:border-line-strong',
+                              )}
+                            >
+                              <span className={cn('flex items-center gap-1.5 text-[11px] font-medium', difficulty === item.id ? 'text-ink' : 'text-muted')}>
+                                <span className={cn('h-1.5 w-1.5 rounded-full bg-current', item.tone)} />
+                                {item.label}
+                              </span>
+                              <span className="mt-1 block text-[9.5px] leading-snug text-subtle">{item.description}</span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </>
+                  )}
 
                   <div>
                     <p className="mb-1.5 text-[11px] font-medium text-muted">Response format</p>
@@ -638,9 +850,13 @@ export const QuizView: React.FC<QuizViewProps> = ({ selectedModel, initialTopic,
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
-                    <p className="text-[9.5px] text-subtle">Local generation · solution and rubric included</p>
-                    <Button variant="primary" onClick={handleGenerate} leading={<Sparkles className="h-3.5 w-3.5" />}>
-                      Generate exercise
+                    <p className="text-[9.5px] text-subtle">
+                      {adaptiveMode
+                        ? 'Synced with BKT mastery & prerequisite graph'
+                        : 'Checked bank + local generation · solution and rubric included'}
+                    </p>
+                    <Button variant="primary" onClick={() => handleGenerate()} leading={<Sparkles className="h-3.5 w-3.5" />}>
+                      {adaptiveMode ? 'Start adaptive exercise' : 'Generate exercise'}
                     </Button>
                   </div>
                 </div>

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Activity,
   AlertTriangle,
@@ -12,17 +12,27 @@ import {
   Code2,
   Download,
   FlaskConical,
-  Flame,
+  Lock,
   MessageSquareText,
+  RefreshCw,
   Sparkles,
   Target,
   TrendingDown,
   TrendingUp,
-  X,
 } from 'lucide-react';
-import type { CodeAttempt, GradeAttempt, LearningEvent, QuizAttempt, Route } from '../lib/types';
-import { CHAPTERS, getChapterByPracticeTopic } from '../lib/curriculum';
+import type {
+  BackendLearningEvent,
+  CodeAttempt,
+  GradeAttempt,
+  LearnerProfile,
+  LearningEvent,
+  QuizAttempt,
+  Route,
+} from '../lib/types';
+import { getLearnerEvents, getLearnerProfile } from '../lib/api';
+import { CHAPTERS, getChapter, getChapterByPracticeTopic } from '../lib/curriculum';
 import { useLearning } from '../lib/learningStore';
+import { usePreferences } from '../lib/preferences';
 import { cn, dayKey, formatRelativeTime, pct, startOfDay } from '../lib/utils';
 import { Badge } from './ui/Badge';
 import { Button } from './ui/Button';
@@ -121,12 +131,148 @@ const ACTIVITY_LABEL: Record<string, string> = {
   bookmark: 'Bookmark',
 };
 
+function mapBackendEvents(backendEvents: BackendLearningEvent[]): {
+  events: LearningEvent[];
+  quizAttempts: QuizAttempt[];
+  codeAttempts: CodeAttempt[];
+  gradeAttempts: GradeAttempt[];
+} {
+  const events: LearningEvent[] = [];
+  const quizAttempts: QuizAttempt[] = [];
+  const codeAttempts: CodeAttempt[] = [];
+  const gradeAttempts: GradeAttempt[] = [];
+
+  for (const ev of backendEvents) {
+    const d = ev.details || {};
+    const kind = (['tutor', 'quiz', 'code', 'grade', 'search', 'library', 'bookmark'].includes(ev.kind)
+      ? ev.kind
+      : 'tutor') as LearningEvent['kind'];
+    const chMeta = getChapter(ev.chapter);
+    const topicName = d.topic || chMeta?.practiceTopic || (ev.chapter ? `Chapter ${ev.chapter}` : 'NLP');
+
+    if (kind === 'quiz') {
+      const credit = typeof d.credit === 'number' ? d.credit : d.is_correct ? 1 : 0;
+      const isCorrect = typeof d.is_correct === 'boolean' ? d.is_correct : credit >= 0.5;
+      quizAttempts.push({
+        id: `be-quiz-${ev.id}`,
+        topic: topicName,
+        difficulty: d.difficulty || 'intermediate',
+        format: d.selected === 'CORRECT' || d.selected === 'PARTIAL' || d.selected === 'MISSED' ? 'derivation' : 'mcq',
+        correct: isCorrect,
+        score: credit,
+        selfReported: d.correct === 'SELF_ASSESSED',
+        timestamp: ev.timestamp,
+      });
+      events.push({
+        id: `be-evt-${ev.id}`,
+        kind: 'quiz',
+        title: isCorrect ? 'Correct answer' : 'Practice attempt',
+        detail: topicName,
+        chapter: ev.chapter,
+        timestamp: ev.timestamp,
+      });
+    } else if (kind === 'code') {
+      const passed = Number(d.passed_tests ?? 0);
+      const total = Number(d.total_tests ?? 0);
+      const success = Boolean(d.is_success);
+      codeAttempts.push({
+        id: `be-code-${ev.id}`,
+        taskId: d.task_id || 'task',
+        taskTitle: d.task_id || 'Coding assignment',
+        passed,
+        total,
+        success,
+        timestamp: ev.timestamp,
+      });
+      events.push({
+        id: `be-evt-${ev.id}`,
+        kind: 'code',
+        title: success ? 'All tests passed' : d.error_type || 'Test run failed',
+        detail: `${d.task_id || 'task'} · ${passed}/${total} tests`,
+        chapter: ev.chapter,
+        timestamp: ev.timestamp,
+      });
+    } else if (kind === 'grade') {
+      const earned = Number(d.earned_score ?? 0);
+      const total = Number(d.total_score ?? 1);
+      gradeAttempts.push({
+        id: `be-grade-${ev.id}`,
+        title: topicName,
+        earned,
+        total,
+        timestamp: ev.timestamp,
+      });
+      events.push({
+        id: `be-evt-${ev.id}`,
+        kind: 'grade',
+        title: 'Submission evaluated',
+        detail: `${topicName} · ${earned}/${total}`,
+        chapter: ev.chapter,
+        timestamp: ev.timestamp,
+      });
+    } else {
+      events.push({
+        id: `be-evt-${ev.id}`,
+        kind,
+        title: d.question || topicName,
+        detail: chMeta ? `Ch ${chMeta.number} · ${chMeta.shortTitle}` : undefined,
+        chapter: ev.chapter,
+        timestamp: ev.timestamp,
+      });
+    }
+  }
+
+  return { events, quizAttempts, codeAttempts, gradeAttempts };
+}
+
 export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onNavigate, onPracticeTopic }) => {
   const learning = useLearning();
+  const preferences = usePreferences();
   const toast = useToast();
   const [sampleMode, setSampleMode] = useState(false);
+  const [profile, setProfile] = useState<LearnerProfile | null>(null);
+  const [backendEvents, setBackendEvents] = useState<BackendLearningEvent[] | null>(null);
+  const [syncLoading, setSyncLoading] = useState(false);
+  const [syncError, setSyncError] = useState<string | null>(null);
+
+  const loadBackendLearner = useCallback(async () => {
+    setSyncLoading(true);
+    setSyncError(null);
+    try {
+      const [profRes, evtsRes] = await Promise.allSettled([
+        getLearnerProfile(preferences.studentId),
+        getLearnerEvents(preferences.studentId, 100),
+      ]);
+      if (profRes.status === 'fulfilled') {
+        setProfile(profRes.value);
+      }
+      if (evtsRes.status === 'fulfilled') {
+        setBackendEvents(evtsRes.value);
+      }
+      if (profRes.status === 'rejected' && evtsRes.status === 'rejected') {
+        throw profRes.reason || evtsRes.reason;
+      }
+    } catch (err: any) {
+      setSyncError(err?.message || 'Backend learner service offline');
+    } finally {
+      setSyncLoading(false);
+    }
+  }, [preferences.studentId]);
+
+  useEffect(() => {
+    void loadBackendLearner();
+  }, [loadBackendLearner]);
+
   const sample = useMemo(() => buildSampleData(), []);
-  const data = sampleMode ? sample : learning;
+  const mappedBackend = useMemo(
+    () => (backendEvents ? mapBackendEvents(backendEvents) : null),
+    [backendEvents],
+  );
+  const data = sampleMode
+    ? sample
+    : mappedBackend && (mappedBackend.events.length > 0 || learning.events.length === 0)
+      ? mappedBackend
+      : learning;
 
   const totals = useMemo(() => {
     const attempts = data.quizAttempts;
@@ -232,10 +378,21 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onNavigate, onPrac
           <p className="label-caps mb-2">Progress & analytics</p>
           <h1 className="text-[25px] font-semibold tracking-[-0.03em] text-ink">Evidence, not guesswork.</h1>
           <p className="mt-1.5 max-w-xl text-[13px] leading-relaxed text-muted">
-            Every number here comes from actions you take in this browser. Nothing is inferred from a profile, and no instructor grade is predicted.
+            Bayesian Knowledge Tracing and activity history for student{' '}
+            <span className="font-mono text-ink">{preferences.studentId}</span>
+            {profile ? ' · synced with SQLite backend.' : ' · showing local browser data.'}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => void loadBackendLearner()}
+            loading={syncLoading}
+            leading={<RefreshCw className="h-3.5 w-3.5" />}
+          >
+            Sync
+          </Button>
           <div className="flex items-center gap-2 rounded-lg border border-line bg-surface px-2.5 py-1.5">
             <span className="text-[10px] text-muted">Sample preview</span>
             <button
@@ -270,6 +427,118 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onNavigate, onPrac
             <span className="font-medium text-warning">Sample data preview.</span> These charts are illustrative, not your results. Turn the switch off to return to your local learning data.
           </p>
         </div>
+      )}
+
+      {!sampleMode && syncError && (
+        <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-warning/25 bg-warning/[0.05] px-3.5 py-2.5">
+          <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warning" />
+          <p className="text-[11px] leading-relaxed text-muted">
+            Could not reach <span className="font-mono">/api/learner/profile</span> ({syncError}). Showing local browser history.
+          </p>
+        </div>
+      )}
+
+      {!sampleMode && profile && (
+        <section className="surface-card mb-4 p-5">
+          <div className="flex flex-col justify-between gap-4 border-b border-line pb-4 lg:flex-row lg:items-center">
+            <div>
+              <div className="flex items-center gap-2">
+                <p className="label-caps">Adaptive BKT mastery</p>
+                <Badge variant="cyan" className="font-mono">{profile.student_id}</Badge>
+              </div>
+              <div className="mt-2 flex flex-wrap items-baseline gap-3">
+                <span className="font-mono text-2xl font-semibold text-ink">
+                  {profile.overall_mastery_pct?.toFixed(1) ?? Math.round(profile.overall_mastery * 100)}%
+                </span>
+                <span className="text-[11px] text-muted">
+                  overall mastery · {profile.chapters_mastered ?? 0}/{profile.chapters_total ?? 14} chapters mastered ·{' '}
+                  {profile.chapters_practised ?? 0} practised
+                </span>
+              </div>
+            </div>
+
+            {profile.next_practice && (
+              <div className="flex flex-col gap-2 rounded-xl border border-accent/25 bg-accent/[0.06] px-4 py-3 sm:flex-row sm:items-center sm:justify-between lg:max-w-[540px]">
+                <div className="min-w-0">
+                  <p className="text-[10px] font-medium uppercase tracking-wider text-accent-soft">
+                    Recommended next · Ch {String(profile.next_practice.chapter).padStart(2, '0')} ·{' '}
+                    {profile.next_practice.recommended_difficulty}
+                  </p>
+                  <p className="mt-0.5 truncate text-[12px] font-semibold text-ink">{profile.next_practice.topic}</p>
+                  <p className="mt-0.5 line-clamp-2 text-[10.5px] leading-relaxed text-muted">{profile.next_practice.reason}</p>
+                </div>
+                <Button
+                  size="sm"
+                  variant="primary"
+                  className="shrink-0"
+                  onClick={() => onPracticeTopic(getChapter(profile.next_practice?.chapter)?.practiceTopic || profile.next_practice!.topic)}
+                  trailing={<ArrowRight className="h-3.5 w-3.5" />}
+                >
+                  Practice
+                </Button>
+              </div>
+            )}
+          </div>
+
+          {profile.chapter_breakdown && profile.chapter_breakdown.length > 0 && (
+            <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {profile.chapter_breakdown.map((ch) => {
+                const chapterMeta = getChapter(ch.chapter);
+                const statusVariant =
+                  ch.status === 'mastered'
+                    ? 'success'
+                    : ch.status === 'in_progress'
+                      ? 'warning'
+                      : ch.status === 'ready'
+                        ? 'cyan'
+                        : 'neutral';
+                return (
+                  <button
+                    key={ch.chapter}
+                    type="button"
+                    disabled={ch.status === 'locked'}
+                    onClick={() => onPracticeTopic(chapterMeta?.practiceTopic || ch.topic)}
+                    className={cn(
+                      'focus-ring rounded-xl border p-3 text-left transition-colors',
+                      ch.status === 'locked'
+                        ? 'cursor-not-allowed border-line/60 bg-surface2/20 opacity-60'
+                        : 'border-line bg-surface2/35 hover:border-line-strong hover:bg-surface2/60',
+                    )}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-[10px] text-subtle">Ch {String(ch.chapter).padStart(2, '0')}</span>
+                      <Badge variant={statusVariant}>
+                        {ch.status === 'locked' && <Lock className="mr-1 h-2.5 w-2.5" />}
+                        {ch.status.replace('_', ' ')}
+                      </Badge>
+                    </div>
+                    <p className="mt-1.5 truncate text-[11.5px] font-medium text-ink">
+                      {chapterMeta?.shortTitle || ch.topic}
+                    </p>
+                    <div className="mt-2 flex items-center gap-2">
+                      <ProgressBar
+                        value={ch.mastery_pct}
+                        size="xs"
+                        barClassName={
+                          ch.status === 'mastered'
+                            ? 'bg-success'
+                            : ch.mastery >= 0.5
+                              ? 'bg-accent'
+                              : 'bg-warning'
+                        }
+                        className="flex-1"
+                      />
+                      <span className="font-mono text-[10px] text-muted">{Math.round(ch.mastery_pct)}%</span>
+                    </div>
+                    <p className="mt-1 text-[9px] text-subtle">
+                      {ch.attempts ? `${ch.correct}/${ch.attempts} correct` : ch.prerequisites.length ? `Needs Ch ${ch.prerequisites.join(', ')}` : 'Ready to start'}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </section>
       )}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -671,7 +940,9 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onNavigate, onPrac
 
       <p className="mt-4 flex items-center justify-center gap-1.5 text-[9.5px] text-subtle">
         <Target className="h-3 w-3" />
-        All metrics derive from local browser storage. Clearing site data removes this history.
+        {profile
+          ? `Mastery and learning events are synced with SQLite via /api/learner/profile for ${profile.student_id}.`
+          : 'All metrics derive from local browser storage when the backend learner engine is offline.'}
       </p>
     </div>
   );
