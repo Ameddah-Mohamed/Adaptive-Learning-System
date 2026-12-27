@@ -9,7 +9,7 @@ structure: work_feedback
 difficulty: intermediate
 request_style: none
 answer_key.type: text
-answer_key.value: incorrect: the histories and factors are right, but the probability of both steps is their product, not their sum; 0.4 x 0.25 = 0.1, and 0.65 cannot exceed P(B|A) = 0.4
+answer_key.value: incorrect: the histories and factors are right, but the probability of both steps is their product, not their sum; 0.4 x 0.25 = 0.1, and 0.65 exceeds P(B|A) = 0.4, so it cannot be the continuation probability
 provenance.author: malak
 provenance.created: 2026-12-27
 provenance.method: ai_draft_human_edited
@@ -17,7 +17,7 @@ provenance.ai_tool: Claude (Anthropic)
 provenance.sources: [{"doc": "ch03", "pdf_pages": [6, 7, 9, 10, 13]}]
 verification.status: author_checked
 verification.author_check: Checked the student work and feedback against ch03 pages 6-13, recomputed 0.4 x 0.25 and confirmed the verdict. 
-verification.notes: Checked: 0.4 x 0.25 = 0.1; 0.7 + 0.6 = 1.3 used only as an illustration that sums can exceed 1.
+verification.notes: Checked: 0.4 x 0.25 = 0.1; 0.7 + 0.6 = 1.3 used only as an illustration that sums can exceed 1. Author check covers the original submission at 16b6f22. Subsequent Codex edits await independent human review.
 
 # TASK: Write a long incorrect attempt and specific feedback. See FEEDBACK_PILOT.md.
 
@@ -44,7 +44,7 @@ and the bigram assumption replaces $P(C \mid A\,B)$ by $P(C \mid B)$. So:
 
 $0.4 \times 0.25 = 0.1$
 
-Why adding fails: a sum of probabilities is used for alternatives, such as "B or D comes next", where either outcome counts. A sequence needs every step to happen, so each step can only make the whole less likely.
+Why adding fails: B and D are mutually exclusive choices for the next word after A, so you could add their probabilities given A. Here C must follow B. Extending a sequence cannot increase its probability because the next conditional probability is at most 1.
 
 Two checks show 0.65 can't be right:
 

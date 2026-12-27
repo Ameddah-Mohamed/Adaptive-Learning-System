@@ -17,7 +17,7 @@ provenance.ai_tool: Claude (Anthropic)
 provenance.sources: [{"doc": "ch03", "pdf_pages": [6, 7, 9, 10, 13]}]
 verification.status: author_checked
 verification.author_check: Checked the student work and feedback against ch03 pages 6-13, recomputed 0.4 x 0.25 and confirmed the verdict. 
-verification.notes: Checked: 0.4 x 0.25 = 0.1.
+verification.notes: Checked: 0.4 x 0.25 = 0.1. Author check covers the original submission at 16b6f22. Subsequent Codex edits await independent human review.
 
 # TASK: Write a long correct attempt and specific feedback. See FEEDBACK_PILOT.md.
 
@@ -43,6 +43,6 @@ The arithmetic holds: $0.4 \times 0.25 = 0.1$.
 
 Your reason for ignoring P(C) = 0.6 is the right one. P(C) ignores the context entirely, while in a bigram model each word is conditioned on the word before it, so P(C) never enters this product.
 
-Two checks agree with your result. First, 0.25 is a quarter, and a quarter of 0.4 is 0.1. Second, the result is smaller than both factors, as a product of probabilities has to be.
+Two checks agree with your result. First, 0.25 is a quarter, and a quarter of 0.4 is 0.1. Second, a product of two probabilities cannot exceed either factor. Here it is strictly smaller than both because each lies strictly between 0 and 1.
 
 So your reasoning is correct, and P(B C | A) = 0.1.

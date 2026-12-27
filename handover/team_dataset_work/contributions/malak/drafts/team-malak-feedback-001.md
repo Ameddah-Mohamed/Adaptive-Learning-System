@@ -17,7 +17,7 @@ provenance.ai_tool: Claude (Anthropic)
 provenance.sources: [{"doc": "ch03", "pdf_pages": [6, 7, 9, 10, 13]}]
 verification.status: author_checked
 verification.author_check: Checked the student work and feedback against ch03 pages 6-13, recomputed 0.4 x 0.25 and confirmed the verdict. 
-verification.notes: Checked: 0.4 x 0.25 = 0.1.
+verification.notes: Checked: 0.4 x 0.25 = 0.1. Author check covers the original submission at 16b6f22. Subsequent Codex edits await independent human review.
 
 # TASK: Write a short correct attempt and specific feedback. See FEEDBACK_PILOT.md.
 
@@ -25,9 +25,8 @@ verification.notes: Checked: 0.4 x 0.25 = 0.1.
 Under a bigram model, after A, what is the probability of the continuation B C? P(B|A) = 0.4, P(C|B) = 0.25, P(C) = 0.6. Show the conditioning histories and the product.
 
 My work:
-History of B is A, history of C is B.
+B follows A, C follows B. Skip P(C).
 P(B C | A) = P(B|A) × P(C|B) = 0.4 × 0.25 = 0.1
-P(C) not needed, bigrams only use the previous word.
 
 Is my reasoning correct?
 

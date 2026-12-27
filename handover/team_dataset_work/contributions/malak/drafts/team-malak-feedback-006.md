@@ -17,7 +17,7 @@ provenance.ai_tool: Claude (Anthropic)
 provenance.sources: [{"doc": "ch03", "pdf_pages": [6, 7, 9, 10, 13]}]
 verification.status: author_checked
 verification.author_check: Checked the student work and feedback against ch03 pages 6-13, recomputed 0.4 x 0.25 and confirmed the verdict.
-verification.notes: Checked: 4 x 25 = 100; 0.4 x 0.25 = 0.1; 0.4 / 0.01 = 40.
+verification.notes: Checked: 4 x 25 = 100; 0.4 x 0.25 = 0.1; 0.4 / 0.01 = 40. Author check covers the original submission at 16b6f22. Subsequent Codex edits await independent human review.
 
 # TASK: Write a long partial attempt and specific feedback. See FEEDBACK_PILOT.md.
 
@@ -35,7 +35,7 @@ So the probability of B C after A is 0.01.
 Is my reasoning correct?
 
 === assistant ===
-Everything up to the last line is right. You started from the chain rule, applied the Markov assumption to reduce $P(C \mid A\,B)$ to $P(C \mid B)$, named the histories correctly (A for B, B for C) and gave the right reason for leaving out P(C) = 0.6: it carries no history.
+Your setup through the two numerical factors is correct. You started from the chain rule, applied the Markov assumption to reduce $P(C \mid A\,B)$ to $P(C \mid B)$, named the histories correctly (A for B, B for C) and gave the right reason for leaving out P(C) = 0.6: it carries no history.
 
 The problem is the final multiplication: you got 0.01 for 0.4 × 0.25. Work it out with whole numbers:
 
@@ -44,6 +44,6 @@ The problem is the final multiplication: you got 0.01 for 0.4 × 0.25. Work it o
 
 So $0.4 \times 0.25 = 0.1$.
 
-Check against the factors: multiplying by 0.25 should leave a quarter of 0.4, which is 0.1. Your 0.01 is a fortieth of 0.4, so a digit slipped. The correct result is also below both factors, as a product of probabilities must be.
+You can also check by reversing the operation. Multiplying 0.01 by 4 gives only 0.04, whereas 4 × 0.1 restores 0.4. The product cannot exceed either probability. Here both factors are strictly between 0 and 1, so the product is strictly smaller than each.
 
 So your method is fully correct and only the arithmetic needs fixing: P(B C | A) = 0.1.

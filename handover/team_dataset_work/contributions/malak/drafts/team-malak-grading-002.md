@@ -17,7 +17,7 @@ provenance.ai_tool: Claude (Anthropic)
 provenance.sources: [{"doc": "ch12", "pdf_pages": [10, 20, 21]}]
 verification.status: author_checked
 verification.author_check: Checked the submission against the three documents, recounted the postings and confirmed each criterion and the total. 
-verification.notes: Expected: postings D1 [2], D3 [1]; df 2; 3 occurrences.
+verification.notes: Expected: postings D1 [2], D3 [1]; df 2; 3 occurrences. Author check covers the original submission at 16b6f22. Subsequent Codex edits await independent human review.
 
 # TASK: Write a long 4/4 attempt and specific feedback. See FEEDBACK_PILOT.md.
 
@@ -29,13 +29,10 @@ After lowercasing, D1 is 'rain rain falls', D2 is 'snow falls', D3 is 'rain stop
 One point each for the correct document set, per-document counts, document frequency, and the distinction between documents and occurrences. Grade each criterion independently.
 
 ### Student Submission:
-I go through each document after lowercasing:
-- D1 'rain rain falls' contains rain twice.
-- D2 'snow falls' doesn't contain it.
-- D3 'rain stops' contains it once.
-So the postings list is rain → D1 [2] → D3 [1].
-The document frequency is the number of documents in the postings list, so df(rain) = 2.
-This is different from the number of occurrences: rain occurs 2 + 1 = 3 times in total, but those occurrences are spread over only 2 documents. df counts each document once, however many times the word appears in it, which is why D1 counts as 1 for df even though rain appears in it twice.
+I checked each document after lowercasing. D1 has rain twice, D2 has only snow and falls, and D3 has rain once.
+That gives the postings rain → D1 [2] → D3 [1].
+I count two distinct documents containing rain in the list, so df(rain) = 2. For occurrences I add the counts instead, giving 2 + 1 = 3.
+The difference comes from D1. Its second rain adds another occurrence, but D1 is already in the list, so it still contributes just one document to df.
 
 ### Instructions:
 Grade the submission and return the required JSON.
@@ -79,5 +76,5 @@ Grade the submission and return the required JSON.
     "Uses D1 as a concrete example of why df and occurrences differ."
   ],
   "weaknesses": [],
-  "actionable_feedback": "Nothing is missing. As a next step, compute the inverse document frequency of rain, log10(3/2), and compare it with that of falls, which also has df = 2."
+  "actionable_feedback": "You counted D1 once for document frequency despite its two hits. If rain appeared a third time in D1, which total would change and which would stay fixed?"
 }
