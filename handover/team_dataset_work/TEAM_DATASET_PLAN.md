@@ -1,6 +1,6 @@
 # Plan for improving the SFT dataset (V3.1 to V3.2)
 
-Status: proposal, 2026-12-25. For the dataset lead and the four contributors Amani, Malak, Mohammed and Yacine. The handbook for contributors is `NLP_Dataset_Team_Assignments.pdf`.
+Updated 2026-12-26. See [the current team assignments](TEAM_UPDATE.md) and [feedback integration plan](INTEGRATION.md). For the dataset lead and the four contributors Amani, Malak, Mohammed and Yacine. The handbook for contributors is `NLP_Dataset_Team_Assignments.pdf`.
 
 ## 1. Goal
 
@@ -72,9 +72,9 @@ Three rules follow. Nothing is deleted from V3.1. Every correction names the V3.
 | debugging tasks | 10 | 6 of the 10 objectives have none |
 | gradings with partial credit | 26 | 13 topics times 2 score bands; raises the thin middle range from 16 to about 42 rows |
 
-The floors (8, 6 and 4) are a judgement, not a measured optimum. The levels of the 206 new rows are 56 beginner, 96 intermediate and 54 advanced.
+The floors (8, 6 and 4) are a judgement, not a measured optimum. The original 206 extensions plus 12 intermediate feedback and grading slots give 218 extensions.
 
-**The 206 rows are an initial extension, not the final size.** They close the gaps that the audit can see. Whether more follow, and of which kind, is decided after the pilot and the investigation. No target size for V3.2 has been set.
+**The [paired pilot](FEEDBACK_PILOT.md) supplements the initial 206 rows.** They close the gaps that the audit can see. Whether more follow, and of which kind, is decided after the pilot and the investigation. No target size for V3.2 has been set.
 
 **The proposed labels and the assignments.** If all 24 proposals were confirmed, 30 objectives would still lie below the floor, but 9.7 would need 3 new concept rows, not 5. All other needs would stay the same, also without the 97 exclusion candidates (`audit/coverage_change.csv`). So the approved assignments cover every gap in either case.
 
@@ -86,7 +86,7 @@ The floors (8, 6 and 4) are a judgement, not a measured optimum. The levels of t
 4. **a named person reads every single row**, recomputes the result and signs exactly that text. This person never wrote the model correction. One unread row stops the whole package;
 5. the row is not in quarantine.
 
-Rows that fail keep their V3.1 answer or are corrected by hand. The 289 readings (208 rows at 5 minutes, 81 at 4, about 23 hours) are shared out in `assignments/readings.csv`: Mohammed reads Amani's 80 rows, Yacine 88 and Amani 40 of Mohammed's, Malak 66 and Amani 15 of Yacine's. Whole families stay with one reader.
+Rows that fail keep their V3.1 answer or are corrected by hand. The 289 readings (208 rows at 5 minutes, 81 at 4, about 23 hours) are shared out in `assignments/readings.csv`: Mohammed reads Amani's 80 rows, Yacine 88 and Amani 40 of Mohammed's, Mohammed 33 and Amani 48 of Yacine's. Whole families stay with one reader.
 
 ## 6. Coverage of the project requirements
 
@@ -94,7 +94,8 @@ Rows that fail keep their V3.1 answer or are corrected by hand. The 289 readings
 |---|---|---|---|
 | tutoring over several turns | 0 rows | 52 dialogues | Amani, Malak |
 | adaptive explanations | 209 beginner rows; no change of level inside a conversation | 26 replies to beliefs, 58 concept rows at three levels, 13 dialogues with a changed question or level | all but Yacine |
-| grading | 141 rows, few in the middle | 26 with real partial credit | Yacine |
+| grading | 141 rows, few in the middle | 26 partial-credit submissions plus 6 paired grading submissions | Yacine and Malak |
+| feedback | 163 rows with a length shortcut | 6 paired attempts | Malak |
 | code implementation | 28 rows | 14 implementations, 10 debugging tasks, 46 corrected code answers | Yacine |
 | mathematical reasoning | 803 solutions, 313 with a step defect | 98 model corrections, 46 new exercises | Mohammed, Amani, Yacine |
 | answers from course material | 103 rows | 8 rows with passages in our own words | Malak |
@@ -104,16 +105,17 @@ Rows that fail keep their V3.1 answer or are corrected by hand. The 289 readings
 <!-- table distribution -->
 | member | corrections | new rows | decisions | reviews (of whom) | follow-up readings | writing (h) | reviewing (h) | reading (h) | total (h) |
 |---|---|---|---|---|---|---|---|---|---|
-| Amani | 63 | 42 | – | 101 (Mohammed) | 55 | 27.0 | 8.9 | 4.3 | **40.3** |
+| Mohammed | 61 | 40 | – | 105 (Amani), 14 (Yacine) | 113 | 24.1 | 11.1 | 8.9 | **44.1** |
+| Amani | 63 | 42 | – | 101 (Mohammed), 12 (Yacine) | 88 | 27.0 | 10.1 | 6.5 | **43.7** |
 | Yacine | 46 | 57 | – | 67 (Malak) | 88 | 26.9 | 6.2 | 7.3 | **40.4** |
-| Mohammed | 61 | 40 | – | 105 (Amani) | 80 | 24.1 | 9.7 | 6.7 | **40.5** |
-| Malak | 0 | 67 | 59 | 103 (Yacine) | 66 | 26.0 | 10.1 | 4.4 | **40.5** |
-| **Together** | 170 | 206 | 59 | 376 | 289 | 104.0 | 34.9 | 22.7 | **161.7** |
+| Malak | 0 | 79 | 59 | – | 0 | 29.0 | 0.0 | 0.0 | **29.0** |
+| Lead | 0 | 0 | – | 77 (Yacine), 12 (Malak) | 0 | 0.0 | 8.7 | 0.0 | **8.7** |
+| **Together** | 170 | 218 | 59 | 388 | 289 | 107.0 | 36.1 | 22.7 | **165.9** |
 <!-- end -->
 
 The minutes per row are assumptions (`tools/build_assignments.py`). Wave 1 is a pilot of five slots per person that measures them. Wave 2 is the main work. Wave 3 (42 new exercises) stays closed until the dataset lead opens it, because the investigation may change what such exercises should look like. `assignments/release.json` lists shared waves under `waves` and additional waves by contributor under `member_waves`. A slot on `hold` stays closed in either case. It also closes five correction slots whose questions come from past exams or quizzes, until the dataset lead opens them. Deadlines are set after the pilot.
 
-Every new or corrected row is solved a second time by another person: Mohammed and Amani review each other, and so do Yacine and Malak. The tools check arithmetic, code, format and repetition. Neither replaces the other.
+Every new or corrected row is solved a second time by another person: See the slot assignments in `assignments/reviews.csv` and [current schedule](TEAM_UPDATE.md). The tools check arithmetic, code, format and repetition. Neither replaces the other.
 
 Work of the dataset lead that is not in the table: decisions on 140 exclusion candidates and off-slide rows, carrying model answers over to the families (88 of the 289 rows need their own layout rule or handwork), comparison with the held-out questions, and merging.
 

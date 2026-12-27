@@ -3,14 +3,15 @@
 <!-- table distribution -->
 | member | corrections | new rows | decisions | reviews (of whom) | follow-up readings | writing (h) | reviewing (h) | reading (h) | total (h) |
 |---|---|---|---|---|---|---|---|---|---|
-| Amani | 63 | 42 | – | 101 (Mohammed) | 55 | 27.0 | 8.9 | 4.3 | **40.3** |
+| Mohammed | 61 | 40 | – | 105 (Amani), 14 (Yacine) | 113 | 24.1 | 11.1 | 8.9 | **44.1** |
+| Amani | 63 | 42 | – | 101 (Mohammed), 12 (Yacine) | 88 | 27.0 | 10.1 | 6.5 | **43.7** |
 | Yacine | 46 | 57 | – | 67 (Malak) | 88 | 26.9 | 6.2 | 7.3 | **40.4** |
-| Mohammed | 61 | 40 | – | 105 (Amani) | 80 | 24.1 | 9.7 | 6.7 | **40.5** |
-| Malak | 0 | 67 | 59 | 103 (Yacine) | 66 | 26.0 | 10.1 | 4.4 | **40.5** |
-| **Together** | 170 | 206 | 59 | 376 | 289 | 104.0 | 34.9 | 22.7 | **161.7** |
+| Malak | 0 | 79 | 59 | – | 0 | 29.0 | 0.0 | 0.0 | **29.0** |
+| Lead | 0 | 0 | – | 77 (Yacine), 12 (Malak) | 0 | 0.0 | 8.7 | 0.0 | **8.7** |
+| **Together** | 170 | 218 | 59 | 388 | 289 | 107.0 | 36.1 | 22.7 | **165.9** |
 <!-- end -->
 
-We balanced **hours**, not rows. A dialogue takes about five times as long as a review of a short piece of code. The times are assumptions, not measurements, and the pilot exists to correct them. Each of the 289 follow-up rows has one named reader (`assignments/readings.csv`), who never wrote the model that the row follows.
+The revised estimates include transferred work. Lead hours cover only these reviews. See TEAM_UPDATE.md. A dialogue takes about five times as long as a review of a short piece of code. The times are assumptions, not measurements, and the pilot exists to correct them. Each of the 289 follow-up rows has one named reader (`assignments/readings.csv`), who never wrote the model that the row follows.
 
 ## What each person covers
 

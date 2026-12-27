@@ -13,12 +13,15 @@
    "advanced": 9,
    "beginner": 12
   },
+  "reviews_work_of": {
+   "amani": 105,
+   "yacine": 14
+  },
+  "readings": 113,
   "own_hours": 24.1,
-  "review_hours": 9.7,
-  "readings": 80,
-  "reading_hours": 6.7,
-  "total_hours": 40.5,
-  "reviews_work_of": "amani"
+  "review_hours": 11.1,
+  "reading_hours": 8.9,
+  "total_hours": 44.1
  },
  "amani": {
   "corrections": 63,
@@ -35,12 +38,15 @@
    "intermediate": 20,
    "advanced": 4
   },
+  "reviews_work_of": {
+   "mohammed": 101,
+   "yacine": 12
+  },
+  "readings": 88,
   "own_hours": 27.0,
-  "review_hours": 8.9,
-  "readings": 55,
-  "reading_hours": 4.3,
-  "total_hours": 40.3,
-  "reviews_work_of": "mohammed"
+  "review_hours": 10.1,
+  "reading_hours": 6.5,
+  "total_hours": 43.7
  },
  "yacine": {
   "corrections": 46,
@@ -59,31 +65,50 @@
    "intermediate": 30,
    "advanced": 19
   },
+  "reviews_work_of": {
+   "malak": 67
+  },
+  "readings": 88,
   "own_hours": 26.9,
   "review_hours": 6.2,
-  "readings": 88,
   "reading_hours": 7.3,
-  "total_hours": 40.4,
-  "reviews_work_of": "malak"
+  "total_hours": 40.4
  },
  "malak": {
   "corrections": 0,
-  "extensions": 67,
+  "extensions": 79,
   "candidates_to_review": 59,
   "by_effort": {
    "concept_new": 41,
-   "dialogue": 26
+   "dialogue": 26,
+   "feedback_pilot": 12
   },
   "difficulty_of_extensions": {
-   "intermediate": 27,
+   "intermediate": 39,
    "beginner": 18,
    "advanced": 22
   },
-  "own_hours": 26.0,
-  "review_hours": 10.1,
-  "readings": 66,
-  "reading_hours": 4.4,
-  "total_hours": 40.5,
-  "reviews_work_of": "yacine"
+  "reviews_work_of": {},
+  "readings": 0,
+  "own_hours": 29.0,
+  "review_hours": 0.0,
+  "reading_hours": 0.0,
+  "total_hours": 29.0
+ },
+ "lead": {
+  "corrections": 0,
+  "extensions": 0,
+  "candidates_to_review": 0,
+  "by_effort": {},
+  "difficulty_of_extensions": {},
+  "reviews_work_of": {
+   "yacine": 77,
+   "malak": 12
+  },
+  "readings": 0,
+  "own_hours": 0.0,
+  "review_hours": 8.7,
+  "reading_hours": 0.0,
+  "total_hours": 8.7
  }
 }

@@ -15,6 +15,7 @@ HERE = Path(__file__).resolve().parent
 TEAM = HERE.parent
 sys.path.insert(0, str(HERE))
 sys.dont_write_bytecode = True
+import pilot
 from audit_v31 import write  # noqa: E402
 
 AUDIT, OUT = TEAM / "audit", TEAM / "assignments"
@@ -134,8 +135,9 @@ QUESTION_DEFECT = {"v3-fin-perceptron-0b0ac76f": "Options A and B of this questi
 KEEP_NEW, KEEP_DECISIONS = {"9.7": 5}, {"8.2": 3}
 
 # Who reads the rows that follow a model correction. Nobody reads rows made after the own model. Whole families stay with one reader.
-# Mohammed reads Amani's families, Yacine and Amani those of Mohammed, Malak and Amani those of Yacine.
-AMANI_READS = {"EX-LR", "bce", "logreg_prob", "EX-SGNS-OBJ", "sgns", "sgns_v3.update", "sgns_x.w_update", "cosine", "EX-PPMI", "EX-CALC-PERP",       # logistic regression, embeddings
+# Mohammed reads Amani's families, Yacine and Amani those of Mohammed, Mohammed and Amani those of Yacine.
+AMANI_READS = {"bpe-pairs", "edit-first-row", "regex-sub", "bigram-zip", "ppl", "sigmoid",
+               "argmax-batch", "embedding-shape", "no-grad", "cumsum-topp", "recall-k","EX-LR", "bce", "logreg_prob", "EX-SGNS-OBJ", "sgns", "sgns_v3.update", "sgns_x.w_update", "cosine", "EX-PPMI", "EX-CALC-PERP",       # logistic regression, embeddings
                "attention-shapes", "causal-mask", "heads-shape", "residual", "ignore-index"}                                                        # transformer programs
 
 
@@ -148,7 +150,7 @@ def readings():
                 family[x["group"]].append(x)
         for g, xs in family.items():
             models = [x["id"] for x in xs if x["write_a_correction"] == "yes"]
-            reader = "amani" if g in AMANI_READS else {"mohammed": "yacine", "amani": "mohammed", "yacine": "malak"}[author]
+            reader = "amani" if g in AMANI_READS else {"mohammed": "yacine", "amani": "mohammed", "yacine": "mohammed"}[author]
             assert reader != author, g
             out += [{"reader": reader, "author_of_the_model": author, "group": g, "chapter": x["chapter"], "id": x["id"], "model_rows": " ".join(models),
                      "minutes": READ_MINUTES["output" if author == "yacine" else "math"]} for x in xs if x["id"] not in models]
@@ -233,6 +235,8 @@ def main():
             e = efforts[i % len(efforts)]
             next(x for x in xs if x["effort"] == e and x["wave"] != 1)["wave"] = 1
         xs.sort(key=lambda x: x["wave"])
+        if member == "malak":
+            xs.extend(pilot.assignments())
         write(OUT / f"{member}.csv", xs)
 
     write(OUT / "readings.csv", texts := readings())
@@ -244,18 +248,41 @@ def main():
         chosen += waiting[:max(int(x["candidates_to_review"]), KEEP_DECISIONS.get(lo, 0))]
     (TEAM / "private_data/malak_candidates.jsonl").write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in chosen), encoding="utf-8", newline="\n")
 
-    summary, reviewer = {}, {"mohammed": "amani", "amani": "mohammed", "yacine": "malak", "malak": "yacine"}
-    for m, xs in slots.items():
-        own = sum(x["minutes"] for x in xs) + (len(chosen) * MINUTES["candidate"] if m == "malak" else 0)
-        review = sum(x["review_minutes"] for x in slots[reviewer[m]])
-        mine = [x for x in texts if x["reader"] == m]
-        reading = sum(x["minutes"] for x in mine)
-        summary[m] = {"corrections": sum(x["kind"] == "correction" for x in xs), "extensions": sum(x["kind"] == "extension" for x in xs), "candidates_to_review": len(chosen) if m == "malak" else 0,
-                      "by_effort": dict(collections.Counter(x["effort"] for x in xs)), "difficulty_of_extensions": dict(collections.Counter(x["difficulty"] for x in xs if x["kind"] == "extension")),
-                      "own_hours": round(own / 60, 1), "review_hours": round(review / 60, 1), "readings": len(mine), "reading_hours": round(reading / 60, 1),
-                      "total_hours": round((own + review + reading) / 60, 1), "reviews_work_of": reviewer[m]}
-    (OUT / "summary.json").write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8")
-    print(json.dumps(summary, indent=1))
+    schedule(slots, texts, len(chosen))
+
+
+def reviewer(slot):
+    if slot.startswith("YAC-"):
+        if slot.startswith("YAC-E") and int(slot[5:]) >= 32:
+            return "amani" if int(slot[5:]) <= 43 else "mohammed"
+        return "lead"
+    if slot in pilot.BY_SLOT:
+        return "lead"
+    return {"MOH": "amani", "AMA": "mohammed", "MAL": "yacine"}[slot[:3]]
+
+
+def schedule(slots, texts, candidates):
+    reviews = [dict(slot=x["slot"], author=m, reviewer=reviewer(x["slot"]), minutes=x["review_minutes"])
+               for m, xs in slots.items() for x in xs]
+    write(OUT / "reviews.csv", reviews)
+    summary = {}
+    for m in [*slots, "lead"]:
+        xs = slots.get(m, [])
+        decisions = candidates if m == "malak" else 0
+        mine = [x for x in reviews if x["reviewer"] == m]
+        reading = [x for x in texts if x["reader"] == m]
+        times = [sum(int(x["minutes"]) for x in part) for part in (xs, mine, reading)]
+        times[0] += decisions * MINUTES["candidate"]
+        summary[m] = {
+            "corrections": sum(x["kind"] == "correction" for x in xs),
+            "extensions": sum(x["kind"] == "extension" for x in xs),
+            "candidates_to_review": decisions,
+            "by_effort": dict(collections.Counter(x["effort"] for x in xs)),
+            "difficulty_of_extensions": dict(collections.Counter(x["difficulty"] for x in xs if x["kind"] == "extension")),
+            "reviews_work_of": dict(collections.Counter(x["author"] for x in mine)),
+            "readings": len(reading),
+            **{k: round(v / 60, 1) for k, v in zip(("own_hours", "review_hours", "reading_hours", "total_hours"), [*times, sum(times)])}}
+    (OUT / "summary.json").write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

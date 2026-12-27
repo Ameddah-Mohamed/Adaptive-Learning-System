@@ -59,10 +59,9 @@ def title(lo):
 def make(kind, member):
     if kind == "distribution":
         s, out = json.loads((TEAM / "assignments/summary.json").read_text(encoding="utf-8")), []
-        for m in NAMES:
-            x = s[m]
-            out.append((NAMES[m], x["corrections"], x["extensions"], x["candidates_to_review"] or "–", f"{len(rows(x['reviews_work_of']))} ({NAMES[x['reviews_work_of']]})", x["readings"], f"{x['own_hours']:.1f}", f"{x['review_hours']:.1f}", f"{x['reading_hours']:.1f}", f"**{x['total_hours']:.1f}**"))
-        total = lambda k: sum(s[m][k] for m in NAMES)
+        for m, x in s.items():
+            out.append((m.title(), x["corrections"], x["extensions"], x["candidates_to_review"] or "–", ", ".join(f"{n} ({a.title()})" for a, n in x["reviews_work_of"].items()) or "–", x["readings"], f"{x['own_hours']:.1f}", f"{x['review_hours']:.1f}", f"{x['reading_hours']:.1f}", f"**{x['total_hours']:.1f}**"))
+        total = lambda k: sum(v[k] for v in s.values())
         out.append(("**Together**", total("corrections"), total("extensions"), total("candidates_to_review"), sum(len(rows(m)) for m in NAMES), total("readings"), f"{total('own_hours'):.1f}", f"{total('review_hours'):.1f}", f"{total('reading_hours'):.1f}", f"**{total('total_hours'):.1f}**"))
         return table(("member", "corrections", "new rows", "decisions", "reviews (of whom)", "follow-up readings", "writing (h)", "reviewing (h)", "reading (h)", "total (h)"), out)
     if kind == "coverage":
@@ -70,7 +69,7 @@ def make(kind, member):
     xs = rows(member)
     if kind == "pilot":
         n = [x["slot"] for x in xs if x["wave"] == "1"]
-        return f"**Your five pilot slots:** {', '.join(n[:-1])} and {n[-1]}. Only these are open now."
+        return f"**Your five pilot slots:** {', '.join(n[:-1])} and {n[-1]}. Check assignments/release.json for open waves."
     if kind == "corrections":
         old, groups = P.v31(), {}
         for x in xs:

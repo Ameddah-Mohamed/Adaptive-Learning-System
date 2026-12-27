@@ -66,3 +66,15 @@ MAL-E64,2,extension,tutoring_dialogue,13,13.1,intermediate,follow_up,,,"The stud
 MAL-E65,2,extension,tutoring_dialogue,13,13.4,advanced,changed_question,,,"The student changes a number, an assumption or the wished level in the middle. Keep what still holds and redo only what changes.",25,8,dialogue
 MAL-E66,2,extension,tutoring_dialogue,14,14.1,beginner,follow_up,,,"The student asks two or three questions that build on each other, using words such as 'that' or 'the second one'. Later answers use earlier ones.",25,8,dialogue
 MAL-E67,2,extension,tutoring_dialogue,14,14.3,advanced,changed_question,,,"The student changes a number, an assumption or the wished level in the middle. Keep what still holds and redo only what changes.",25,8,dialogue
+MAL-F01,2,extension,work_feedback,3,3.1,intermediate,short correct,,,Write a short correct attempt and specific feedback. See FEEDBACK_PILOT.md.,15,6,feedback_pilot
+MAL-F02,2,extension,work_feedback,3,3.1,intermediate,long correct,,,Write a long correct attempt and specific feedback. See FEEDBACK_PILOT.md.,15,6,feedback_pilot
+MAL-F03,2,extension,work_feedback,3,3.1,intermediate,short incorrect,,,Write a short incorrect attempt and specific feedback. See FEEDBACK_PILOT.md.,15,6,feedback_pilot
+MAL-F04,2,extension,work_feedback,3,3.1,intermediate,long incorrect,,,Write a long incorrect attempt and specific feedback. See FEEDBACK_PILOT.md.,15,6,feedback_pilot
+MAL-F05,2,extension,work_feedback,3,3.1,intermediate,short partial,,,Write a short partial attempt and specific feedback. See FEEDBACK_PILOT.md.,15,6,feedback_pilot
+MAL-F06,2,extension,work_feedback,3,3.1,intermediate,long partial,,,Write a long partial attempt and specific feedback. See FEEDBACK_PILOT.md.,15,6,feedback_pilot
+MAL-G01,2,extension,submission_assessment,12,12.4,intermediate,short 4/4,,,Write a short 4/4 attempt and specific feedback. See FEEDBACK_PILOT.md.,15,6,feedback_pilot
+MAL-G02,2,extension,submission_assessment,12,12.4,intermediate,long 4/4,,,Write a long 4/4 attempt and specific feedback. See FEEDBACK_PILOT.md.,15,6,feedback_pilot
+MAL-G03,2,extension,submission_assessment,12,12.4,intermediate,short 0/4,,,Write a short 0/4 attempt and specific feedback. See FEEDBACK_PILOT.md.,15,6,feedback_pilot
+MAL-G04,2,extension,submission_assessment,12,12.4,intermediate,long 0/4,,,Write a long 0/4 attempt and specific feedback. See FEEDBACK_PILOT.md.,15,6,feedback_pilot
+MAL-G05,2,extension,submission_assessment,12,12.4,intermediate,short 2/4,,,Write a short 2/4 attempt and specific feedback. See FEEDBACK_PILOT.md.,15,6,feedback_pilot
+MAL-G06,2,extension,submission_assessment,12,12.4,intermediate,long 2/4,,,Write a long 2/4 attempt and specific feedback. See FEEDBACK_PILOT.md.,15,6,feedback_pilot

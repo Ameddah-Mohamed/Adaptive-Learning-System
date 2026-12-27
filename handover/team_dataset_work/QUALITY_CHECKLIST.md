@@ -4,6 +4,8 @@ A row counts when three things are true: the validator reports no error, the aut
 
 ## What the author checks
 
+Read [the current team update](TEAM_UPDATE.md). Check whether length or repeated phrases could reveal a verdict. Credit equivalent reasoning equally across concise and detailed submissions. Name the specific valid step or error in the opening feedback.
+
 **Every row**
 
 - [ ] The question can be answered from what it says. It has one correct answer.

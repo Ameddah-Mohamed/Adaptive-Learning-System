@@ -12,7 +12,7 @@ You work in your own branch and never touch `main` or the frozen dataset. Comman
 | `nlp_team_private_v31.zip`, sent to you together with the handbook | the dataset V3.1; it is not on GitHub |
 | a PDF reader | the lecture slides |
 | a GitHub account that is a collaborator of the repository | handing in. Ask the dataset lead to invite you if `git push` is refused |
-| PyTorch and NumPy | only for a few code rows (Yacine and Malak). Google Colab has both, so you need not install them |
+| PyTorch and NumPy | only for a few code rows (Yacine and reviewers). Google Colab has both, so you need not install them |
 
 ## Once: set up
 
@@ -95,7 +95,7 @@ python handover/team_dataset_work/tools/pack.py review <your-name>
 
 This writes one review sheet for each finished row into **your** `reviews/` folder, and the row itself into `shown/`. Solve the question, fill in the sheet, run `validate.py`, and hand in the sheets like your own rows. If you ask for a fix, your partner changes the draft and hands it in again; the next `pack.py review` then renews your sheet.
 
-An "approve" on GitHub does not count as a review, because it does not record your independent answer. Mohammed and Amani review each other. Yacine and Malak review each other.
+An "approve" on GitHub does not count as a review, because it does not record your independent answer. The tool selects your slots from `assignments/reviews.csv`, including any second author. Run `python handover/team_dataset_work/tools/validate.py --progress` without a member filter to check your review sheets against all authors. See [the current handover](TEAM_UPDATE.md).
 
 ## Leave out a V3.1 row
 
