@@ -9,7 +9,7 @@ structure: tutoring_dialogue:follow_up, case folding then its exception then sen
 difficulty: beginner
 request_style: none
 answer_key.type: text
-answer_key.value: case folding helps search but merges Fed and fed; keep capitals in mid-sentence; periods are ambiguous, so tokenize and classify each period before finding sentence starts
+answer_key.value: case folding helps search, but the folded token alone no longer distinguishes Fed from fed; keeping mid-sentence capitals is one heuristic; periods are ambiguous, so tokenize and classify each period before finding sentence starts
 provenance.author: malak
 provenance.created: 2026-12-26
 provenance.method: ai_draft_human_edited
@@ -19,7 +19,7 @@ dialogue.student_state: follow_up
 dialogue.misconception: 
 dialogue.depends_on_earlier_turn: Turn 2 asks about "the second one", the Fed/fed case from answer 1; answer 2 builds the mid-sentence rule from the capitals mentioned in answer 1; turn 3 asks how to find sentence starts for that rule, and answer 3 shows how splitting at every period breaks it.
 verification.status: author_checked
-verification.author_check: Read every line against the cited slide pages and reran the examples. 
+verification.author_check: Read every line against the cited slide pages, checked the arithmetic and reran the examples.
 verification.notes: 
 
 === user ===
@@ -34,11 +34,11 @@ It has a cost, though. Some words change meaning with their capital letter, most
 the second one, fed. if everything is lowercase how would my engine even know which one it is?
 
 === assistant ===
-It can't, and that is the price of case folding: both become *fed*, so a search for the central bank also returns articles where someone fed a cat.
+Not from the word alone: after case folding, both are the token *fed*, so a search for the central bank can also return articles where someone fed a cat. The surrounding words can still help (*the fed raised rates* versus *fed the cat*), but the folded token itself has lost the difference.
 
-A common compromise follows from the mid-sentence point above. A capital at the start of a sentence tells you little, because every sentence starts with one. So you lower-case only the first word of each sentence and keep the capitals elsewhere. In *Markets rose after the Fed spoke*, *Markets* becomes *markets*, but *Fed* stays *Fed*.
+One heuristic follows from the mid-sentence point above. A capital at the start of a sentence usually tells you little, because sentences usually start with one, although it can still be a name. So you lower-case only the first word of each sentence and keep the capitals elsewhere. In *Markets rose after the Fed spoke*, *Markets* becomes *markets*, but *Fed* stays *Fed*.
 
-The other side: a user who types *fed* will no longer find *Fed*. You trade some matches for more precise ones.
+The other side: if your engine compares words exactly, a user who types *fed* no longer matches *Fed*, unless you also handle the query's case. You trade some matches for more precise ones.
 
 === user ===
 ok makes sense. and to find the first word of each sentence i just split the text at every period?

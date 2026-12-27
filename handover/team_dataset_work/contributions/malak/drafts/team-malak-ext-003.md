@@ -9,14 +9,14 @@ structure: two numbered passages, then an answer that cites them and says what t
 difficulty: intermediate
 request_style: none
 answer_key.type: text
-answer_key.value: a probabilistic model to rank candidates and a search algorithm such as dynamic programming; the passages do not say how closeness between words is measured
+answer_key.value: a probabilistic model can rank candidates by plausibility, and a search method such as dynamic programming is one possible way to explore them; the passages define no distance between spellings
 provenance.author: malak
 provenance.created: 2026-12-26
 provenance.method: ai_draft_human_edited
 provenance.ai_tool: Claude (Anthropic)
 provenance.sources: [{"doc": "ch01", "pdf_pages": [50, 51, 52, 53]}]
 verification.status: author_checked
-verification.author_check: Read every line against the cited slide pages and reran the examples.
+verification.author_check: Read every line against the cited slide pages, checked the arithmetic and reran the examples. 
 verification.notes: Partial-answer case: the passages do not say how closeness between words is measured, and the answer says so (1 of the 2 partial rows required among the 8 rows from course material).
 
 === user ===
@@ -30,8 +30,8 @@ I want to build a spell checker that suggests the closest correct word when some
 === assistant ===
 The passages answer the first part of your question, but not the second.
 
-**Model.** Your checker has to decide which correct word the user most plausibly meant. Among the families in [1], probabilistic models are the ones described as choosing the most plausible case, and they can even keep the n best candidates, which suits a list of suggestions [1].
+**Model.** First, "closest" and "most likely meant" are not the same thing: a typo can be closest in spelling to one word while the user meant another. The passages speak to the second. Among the families in [1], probabilistic models are the ones described as choosing the most plausible case, and they can keep the n best candidates, which suits a list of suggestions [1].
 
-**Algorithm.** Turning *graffe* into candidate words means exploring many possible edits, which is a search through a space of possibilities. [2] names search algorithms for this, among them dynamic programming. You would combine the two: the search produces candidates, and the probabilistic model ranks them.
+**Algorithm.** One possible application, which the passages do not describe themselves: treat suggestion as a search, where you generate candidate words from *graffe* and explore them. [2] lists search methods in general, among them dynamic programming, but it does not mention spell checking or say which edits to try. In that design, the search produces candidates and the probabilistic model ranks them.
 
-**Measuring closeness.** Here the passages stop. They name dynamic programming as a search method, but they do not define any distance between two words or say how it is computed [2]. To answer this part, you need course material beyond these two passages.
+**Measuring closeness.** Here the passages stop. They define no edit operations and no distance between two spellings, so they cannot say how closeness is computed [2]. To answer this part, you need course material beyond these two passages.
