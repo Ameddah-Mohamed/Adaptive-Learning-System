@@ -9,7 +9,7 @@ structure: two numbered passages, then an answer that cites them
 difficulty: intermediate
 request_style: none
 answer_key.type: text
-answer_key.value: the span the flight, span(1,3), is represented by concatenating the differences of the forward halves at fenceposts 3 and 1 and of the backward halves at fenceposts 4 and 2; an MLP gives a score for each label; the tree score is the sum of its span scores, and a CKY variant finds the best tree
+answer_key.value: in Book the flight through Denver, the span the flight is span(1,3), represented by concatenating the differences of the rightward halves at 3 and 1 and of the leftward halves at 4 and 2, where 4 is the output for through; an MLP gives a score for each label; the tree score is the sum of its span scores, and a CKY variant finds the best tree
 provenance.author: malak
 provenance.created: 2026-12-26
 provenance.method: ai_draft_human_edited
@@ -25,13 +25,11 @@ verification.notes:
 [2] Words are encoded with BERT (first subword per word) and further layers. Each output y_t is split into a rightward and a leftward half. Span (i, j) is represented by v(i, j) = [→y_j − →y_i ; ←y_(j+1) − ←y_(i+1)], and an MLP, s(i, j, ·) = W2 ReLU(LayerNorm(W1 v(i, j))), gives one score per label.
 
 ### Student question:
-In "Book the flight", how would this parser score the span "the flight" as an NP, and how does that help choose the whole tree?
+In "Book the flight through Denver", how would this parser score the span "the flight" as an NP, and how does that help choose the whole tree?
 
 === assistant ===
-**Representing the span.** *the flight* runs from fencepost 1 to fencepost 3, so it is span (1, 3). The words are encoded with BERT, and each output is split into a rightward and a leftward half [2]. The span vector takes differences of these halves at its two ends [2]: $v(1, 3) = [\vec{y}_3 - \vec{y}_1 ; \overleftarrow{y}_4 - \overleftarrow{y}_2]$.
+**Representing the span.** *the flight* runs from fencepost 1 to fencepost 3, so it is span (1, 3). The words are encoded with BERT, and each output is split into a rightward and a leftward half [2]. The span vector takes differences of these halves at its two ends [2]: $v(1, 3) = [\vec{y}_3 - \vec{y}_1 ; \overleftarrow{y}_4 - \overleftarrow{y}_2]$. Here $\overleftarrow{y}_4$ comes from *through*, the word right after the span, which is why the sentence needs a word there.
 
 **Scoring it.** The MLP turns $v(1, 3)$ into one score per label [2]; the NP entry is s(1, 3, NP).
 
 **Choosing the tree.** A tree's score is the sum of its span scores [1], so every tree containing (1, 3, NP) includes s(1, 3, NP), and a high NP score favours trees where *the flight* is an NP. A modified CKY finds the tree with the highest total [1].
-
-There is no hand-written grammar here [1]: whether *the flight* should be an NP is decided by the learned scores alone.

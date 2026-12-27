@@ -28,7 +28,7 @@ what does "bag of words" mean in naive bayes?
 === assistant ===
 It means the classifier forgets the order of the words and keeps only how often each word appears. Imagine cutting a review into single words and throwing them into a bag.
 
-For the review *"I love this film, I really love it"*, the bag is: *I*: 2, *love*: 2, *this*: 1, *film*: 1, *really*: 1, *it*: 1. The sentence *"It, I love really this film love I"* would give exactly the same bag. Naive Bayes only sees these counts.
+For the review *"I love this film, I really love it"*, the bag is: *I*: 2, *love*: 2, *this*: 1, *film*: 1, *really*: 1, *it*: 1. The sentence *"it I love really this film love I"* would give exactly the same bag. Naive Bayes only sees these counts.
 
 === user ===
 and the "naive" part, is that the bag thing?
@@ -37,7 +37,7 @@ and the "naive" part, is that the bag thing?
 Related, but not the same. Naive Bayes makes two simplifying assumptions:
 
 1. **Bag of words:** the position of a word does not matter. That is what we just did.
-2. **Conditional independence:** once the class is known, each word's probability is treated as independent of the other words. So the probability of the whole bag given the class is just a product: $P(\text{love} \mid c) \times P(\text{film} \mid c) \times \dots$
+2. **Conditional independence:** once the class is known, each word's probability is treated as independent of the other words. So the probability of the word sequence given the class is just a product: $P(\text{love} \mid c) \times P(\text{film} \mid c) \times \dots$ (Strictly, the probability of the bag of counts also has a multinomial coefficient, which counts the orders the words could come in. It is the same for every class, so it doesn't change which class wins.)
 
 The second one is the "naive" part. In reality, words like *love* and *film* tend to appear together in positive reviews, and the model ignores that. It assumes it because the full probability of every combination of words would need far more training examples than anyone has, while one probability per word is easy to count.
 

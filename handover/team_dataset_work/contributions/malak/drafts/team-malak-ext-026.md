@@ -5,11 +5,11 @@ task_type: concept_explanation
 chapter: 11
 lo_ids: ["11.1"]
 topic: Bidirectional encoders vs causal LMs; architecture
-structure: intuition, then one sentence seen by both kinds of model
+structure: intuition, then one sentence seen by both kinds of model, with the query position and the target kept apart
 difficulty: beginner
 request_style: none
 answer_key.type: text
-answer_key.value: a causal language model sees only the words before each position and predicts the next word; a bidirectional encoder such as BERT sees the words on both sides and is trained to guess masked words, so it builds representations of the input rather than generating text
+answer_key.value: in a causal model the token at position i attends to positions j <= i and predicts the unseen token at i + 1; a bidirectional encoder attends to all positions and is trained to guess masked words, so it builds representations of the input rather than generating text
 provenance.author: malak
 provenance.created: 2026-12-26
 provenance.method: ai_draft_human_edited
@@ -23,16 +23,16 @@ verification.notes:
 What's the difference between a bidirectional encoder like BERT and a normal language model like GPT? Keep it simple.
 
 === assistant ===
-The difference is **which words each position is allowed to look at**.
+The difference is **which positions each token is allowed to look at**.
 
-- A **causal language model** (GPT-style) reads left to right. Each word can only use the words before it, and the model is trained to predict the next word.
-- A **bidirectional encoder** (BERT) looks at the whole sentence at once. Each word can use the words on both sides.
+- In a **causal language model** (GPT-style), the token at position i attends to the positions j ≤ i: itself and the tokens before it. From that, the model predicts the **next** token, at position i + 1, which it has not seen.
+- In a **bidirectional encoder** (BERT), every position attends to all the positions, before and after it.
 
-**One example.** Take *The ___ barked at the mailman.*
+**One example:** *The ___ was delicious, so I ordered another slice.*
 
-- A causal model at the gap has only seen *The*. It must guess the next word from that alone, so *cat*, *man* and *dog* are all plausible.
-- A bidirectional encoder also sees *barked at the mailman* on the right, so *dog* becomes the obvious answer.
+- In a causal model, the blank is predicted from the position of *The*. That position attends only to itself, so the prediction rests on *The* alone: *cake*, *soup* and *dog* are all possible next words.
+- In a bidirectional encoder, the blank can be a [MASK] token, and its position attends to the whole sentence, including *was delicious, so I ordered another slice*. Words like *cake* or *pizza* become far more likely.
 
-**This changes how they are trained.** A causal model can't be trained to predict the next word if it can already see it, and a bidirectional model can. So BERT is trained differently: some words are hidden with a special [MASK] token, and the model learns to guess them from both sides. This is called masked language modelling.
+**This changes how they are trained.** A causal model learns by predicting the next word, which it cannot see. A bidirectional model sees every word, so predicting the next one would be trivial. Instead, BERT hides some words with [MASK] and learns to guess them from both sides: masked language modelling.
 
-**It also changes what they are used for.** A causal model generates text word by word. A bidirectional encoder produces a contextual vector for every word of its input, which is useful for tasks like classification or tagging, but it is generally not used to write running text.
+**It also changes what they are used for.** A causal model generates text word by word. A bidirectional encoder produces a contextual vector for every token of its input, which is useful for tasks like classification or tagging, but it is generally not used to write running text.

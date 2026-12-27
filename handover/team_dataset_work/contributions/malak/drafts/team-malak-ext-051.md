@@ -39,27 +39,27 @@ Context counts over (pie, data): cherry = (4, 1), digital = (1, 3), information 
 
 **Cosines** (dot product divided by the product of the lengths):
 
-- cherry: $4.123 \times 5.385 \approx 22.204$, and $13 / 22.204 \approx 0.585$
-- digital: $3.162 \times 5.385 \approx 17.029$, and $17 / 17.029 \approx 0.998$
+- cherry: $\sqrt{17} \times \sqrt{29} = \sqrt{493} \approx 22.2036$, and $13 / 22.2036 \approx 0.585$
+- digital: $\sqrt{10} \times \sqrt{29} = \sqrt{290} \approx 17.0294$, and $17 / 17.0294 \approx 0.998$
 
-Both measures say digital is more similar to information, and the cosine of 0.998 means the two vectors point in almost the same direction.
+Both measures say digital is more similar to information; 0.998 means almost the same direction.
 
 === user ===
 what if information was twice as frequent, so its counts double to (4, 10)? does the answer change?
 
 === assistant ===
-The vectors of cherry and digital stay the same; only information changes, and doubling a vector doubles both its dot products and its length.
+Only information changes, and doubling a vector doubles its dot products and its length.
 
 **Dot products:** cherry: $4 \times 4 = 16$ and $1 \times 10 = 10$, so $16 + 10 = 26$. digital: $1 \times 4 = 4$ and $3 \times 10 = 30$, so $4 + 30 = 34$. Both doubled.
 
 **Length:** $|\text{information}| = \sqrt{116} \approx 10.770$, double the old 5.385.
 
-**Cosines:** cherry: $4.123 \times 10.770 \approx 44.405$, and $26 / 44.405 \approx 0.585$. digital: $3.162 \times 10.770 \approx 34.055$, and $34 / 34.055 \approx 0.998$. Unchanged.
+**Cosines:** each denominator doubles too. cherry: $2\sqrt{493} \approx 44.4072$, and $26 / 44.4072 \approx 0.585$. digital: $2\sqrt{290} \approx 34.0588$, and $34 / 34.0588 \approx 0.998$. Unchanged.
 
-This is the problem with the raw dot product that the slides point out: it favours long vectors. Cherry's dot product with the doubled information (26) is now larger than digital's was before (17), although nothing about their meanings changed. Frequent words have long vectors, so the dot product overly favours them; the cosine divides by the lengths and removes this effect.
+This is the slides' point about the raw dot product: it favours long vectors. Cherry's dot product with the doubled information (26) now beats digital's old 17, although no meaning changed. Frequent words have long vectors; the cosine divides by the lengths and removes this effect.
 
 === user ===
 last thing: what if a vector can have negative values, like in word2vec? same range?
 
 === assistant ===
-No. With raw counts, every value is zero or positive, so the angle between two vectors is at most 90 degrees and the cosine stays between 0 and 1, as in our example. Once negative values are allowed, as in dense embeddings, vectors can point in opposite directions, and the cosine can go down to −1. The full range is then from −1 (opposite directions) through 0 (orthogonal) to +1 (same direction).
+No. With raw counts, every value is zero or positive, so the angle between two vectors is at most 90 degrees and the cosine stays between 0 and 1, as in our example. Once negative values are allowed, as in dense embeddings, vectors can point in opposite directions, and the cosine can go down to −1. The full range is then from −1 (opposite directions) through 0 (orthogonal) to +1 (same direction). In both cases the vectors must be nonzero: a zero vector has length 0, and the cosine would divide by 0.

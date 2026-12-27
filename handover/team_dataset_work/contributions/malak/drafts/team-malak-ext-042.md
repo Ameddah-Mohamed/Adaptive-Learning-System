@@ -36,7 +36,7 @@ the second one, fed. if everything is lowercase how would my engine even know wh
 === assistant ===
 Not from the word alone: after case folding, both are the token *fed*, so a search for the central bank can also return articles where someone fed a cat. The surrounding words can still help (*the fed raised rates* versus *fed the cat*), but the folded token itself has lost the difference.
 
-One heuristic follows from the mid-sentence point above. A capital at the start of a sentence usually tells you little, because every sentence starts with one, although it can still be a name. So you lower-case only the first word of each sentence and keep the capitals elsewhere. In *Markets rose after the Fed spoke*, *Markets* becomes *markets*, but *Fed* stays *Fed*.
+One heuristic follows from the mid-sentence point above. A capital at the start of a sentence usually tells you little, because sentences usually start with one, although it can still be a name. So you lower-case only the first word of each sentence and keep the capitals elsewhere. In *Markets rose after the Fed spoke*, *Markets* becomes *markets*, but *Fed* stays *Fed*.
 
 The other side: if your engine compares words exactly, a user who types *fed* no longer matches *Fed*, unless you also handle the query's case. You trade some matches for more precise ones.
 

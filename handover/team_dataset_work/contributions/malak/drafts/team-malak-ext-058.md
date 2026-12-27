@@ -9,7 +9,7 @@ structure: tutoring_dialogue:follow_up, what finetuning is, then how the first t
 difficulty: beginner
 request_style: none
 answer_key.type: text
-answer_key.value: finetuning continues training a pretrained model on new data; continued pretraining updates all parameters with the same next-word prediction and cross-entropy loss; the weights are loaded with a library such as Hugging Face Transformers, trained further and saved
+answer_key.value: finetuning continues training a pretrained model on new data; continued pretraining updates all parameters and keeps the original objective, next-word prediction with cross-entropy for a causal model such as GPT-2; the weights are loaded with Hugging Face Transformers from a causal checkpoint such as gpt2, trained further and saved
 provenance.author: malak
 provenance.created: 2026-12-26
 provenance.method: ai_draft_human_edited
@@ -42,10 +42,10 @@ for that medical case, how is the model trained? is it a new kind of task?
 No, the task stays the same. In the simplest type, called **continued pretraining**:
 
 - all the parameters of the model are trained further;
-- with the same method as pretraining, predicting the next word;
+- with the same objective the model was pretrained with: for a causal LLM such as GPT-2, predicting the next word;
 - and the same loss function, cross-entropy.
 
-It is as if the medical texts were added at the end of the pretraining data, which is where the name comes from.
+It is as if the medical texts were added at the end of the pretraining data, which is where the name comes from. The objective is preserved: a masked model like BERT would keep predicting masked words instead.
 
 One drawback: with a huge LLM, updating all the parameters is expensive in computation, memory and time. That's why the slides also present parameter-efficient finetuning, which updates only a small subset of parameters.
 
@@ -55,7 +55,7 @@ ok and how do i actually get the model's weights to do that?
 === assistant ===
 You need access to the pretrained weights. A common way is the **Hugging Face Transformers** library, which loads pretrained models such as BERT or GPT-2 and handles the weights for you. The steps are:
 
-1. Load the model and its tokenizer by name, with `from_pretrained`, for example `"bert-base-uncased"`.
+1. Load the model and its tokenizer by name, with `from_pretrained`. For next-word continued pretraining, choose a causal checkpoint, for example `"gpt2"`. (The slides' example loads `"bert-base-uncased"`, but BERT is trained on masked words, not the next word.)
 2. Prepare your new data: process it, load it and split it.
 3. Train the model further on it.
 4. Save the finetuned model and the tokenizer with `save_pretrained`.

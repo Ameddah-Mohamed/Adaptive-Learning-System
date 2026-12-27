@@ -1,22 +1,22 @@
 id: v3-amani-CONCEPT-MLM-17
 answer_sha256: a5d50fb9dfeec23735f4fc9a47814af985e6d8de25caa253b161baeaa1b4962b
 reviewer: malak
-date: 2026-12-26
+date: 2026-12-27
 decision: fix
 checked_pages: ch11 p3,5,6,9,12,13,14
 checks.facts_match_cited_pages: true
 checks.question_is_unambiguous: true
 checks.level_and_tone_fit_a_student: true
 checks.judged_by_me_not_by_an_ai: true
-notes: Misleading size row and unsupported uses removed; the reason the objectives differ and the 80/10/10 detail added.
+notes: Causal attention now includes the current token, kept separate from the next-token target.
 
 # Question and answer: shown/v3-amani-CONCEPT-MLM-17.txt
 
 === corrected_answer ===
 **Causal language models (GPT-style)**
 
-- A transformer with a causal mask: each token's output uses only the tokens before it.
-- Trained by predicting the next word, at every position.
+- A transformer with a causal mask: each token's output uses the token itself and the tokens before it.
+- Trained by predicting the next word: the output at position i is used to predict token i + 1, which that position cannot see.
 - Generate text left to right, one word at a time.
 
 **Masked language models (BERT)**
@@ -30,8 +30,8 @@ notes: Misleading size row and unsupported uses removed; the reason the objectiv
 
 | | Causal LM | Masked LM |
 |---|---|---|
-| Context of each token | left only | left and right |
-| Training objective | predict the next word | predict the sampled words |
+| Context of each token | itself and the tokens to its left | the whole input, left and right |
+| Training objective | predict the next token, i + 1 | predict the sampled words |
 | Tokens in the loss | every position | only the sampled 15% |
 | Output used | next-word distribution | token vectors and the [CLS] vector |
 | Typical use | generating text | classification and labelling, after fine-tuning |

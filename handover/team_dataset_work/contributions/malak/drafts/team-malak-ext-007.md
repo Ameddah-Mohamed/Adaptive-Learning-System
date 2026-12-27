@@ -32,12 +32,14 @@ import re
 print(re.sub(r"(\w+), (\w+)", r"\2 \1", "Doe, John"))
 ```
 
-This prints `John Doe`. Step by step:
+Step by step:
 
 - `(\w+)` matches *Doe* and stores it in register 1.
 - `, ` matches the comma and the space; they are not in parentheses, so they are not stored.
 - the second `(\w+)` matches *John* and stores it in register 2.
 - the replacement `\2 \1` writes register 2, a space, then register 1.
+
+So it prints `John Doe`.
 
 The slides use the same idea to put angle brackets around numbers: the pattern `([0-9]+)` stores each number, and `<\1>` writes it back between `<` and `>`.
 

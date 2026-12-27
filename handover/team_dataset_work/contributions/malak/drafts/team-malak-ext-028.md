@@ -27,13 +27,13 @@ For someone who knows transformers: what exactly changes in a bidirectional enco
 
 $A = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right) V$
 
-The only change from chapter 9 is that the mask is gone: no $-\infty$ above the diagonal. The output vectors $a_1, \dots, a_N$ have the same length as the input, and each is contextualized by the entire sequence.
+The only change from chapter 9 is that the causal mask is gone: no $-\infty$ above the diagonal. The output vectors $a_1, \dots, a_N$ have the same length as the input, and each is contextualized by the entire sequence.
 
 **What this means in numbers.** For N = 512 tokens, one head computes $512 \times 512 = 262{,}144$ scores, and all of them are used. A causal head uses only the cells on or below the diagonal: $512 \times 513 / 2 = 131{,}328$. Removing the mask does not change the size of $QK^T$; it only stops discarding half of it.
 
 **Consequences.**
 
-1. **Cost.** Time and memory still grow quadratically with the input length. This is why BERT and XLM-RoBERTa use a fixed input of 512 subword tokens: long enough for useful context, short enough to compute.
+1. **Cost.** Time and memory still grow quadratically with the input length. This is why BERT and XLM-RoBERTa use a fixed input size of 512 subword tokens, so they read up to 512 tokens at a time: long enough for useful context, short enough to compute.
 2. **Training objective.** Next-word prediction no longer works, because the next word is visible. The model is trained by predicting missing tokens, masked language modelling, with a probability distribution over the vocabulary for each missing item.
 3. **Use.** The model produces one contextual vector per token, useful for downstream tasks, but it is generally not used to generate running text.
 

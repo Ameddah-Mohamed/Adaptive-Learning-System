@@ -40,8 +40,12 @@ print([m.group() for m in re.finditer(r"(\d+) boxes", t)])
 print([m.group() for m in re.finditer(r"\d+(?= boxes)", t)])
 ```
 
-This prints `['35 boxes']` and then `['35']`. The first pattern consumes *35 boxes* and stores *35* in register 1. The second only checks that * boxes* follows; the slides call this zero-width, because the check does not advance the position in the string. So the match is just *35*.
+Step by step:
 
-Both ignore *42*, because *items* follows it, not *boxes*.
+- The first pattern consumes *35 boxes* and stores *35* in register 1, so its match is the whole *35 boxes*.
+- The second matches *35* and then only checks that * boxes* follows; the slides call this zero-width, because the check does not advance the position in the string. So its match is just *35*.
+- Both ignore *42*, because *items* follows it, not *boxes*.
+
+So it prints `['35 boxes']` and then `['35']`.
 
 The closest relative is the non-capturing group `(?: … )`: it groups and consumes like a capture group, but stores nothing. And `(?! … )` is the negative lookahead: it succeeds only if the pattern does **not** follow.
