@@ -1,0 +1,19 @@
+# Pilot validation - run with the tools on feat/dataset-v3.2-collaboration
+# (commit 36ea030), private V3.1 texts present, torch installed.
+
+$ python handover/team_dataset_work/tools/validate.py --member yacine --run-code
+
+2 files, 5 rows (2 corrections, 3 extensions), 0 accepted by a reviewer: 0 errors, 0 warnings
+
+$ python handover/team_dataset_work/tools/validate.py --progress
+
+mohammed  correction assigned  61  written   0  accepted   0
+mohammed  extension  assigned  40  written   0  accepted   0
+amani     correction assigned  63  written   0  accepted   0
+amani     extension  assigned  42  written   0  accepted   0
+yacine    correction assigned  46  written   2  accepted   0
+yacine    extension  assigned  57  written   3  accepted   0
+malak     correction assigned   0  written   0  accepted   0
+malak     extension  assigned  79  written   5  accepted   0
+malak     candidates assigned  59  decided   0
+3 files, 10 rows (2 corrections, 8 extensions), 0 accepted by a reviewer: 0 errors, 0 warnings
