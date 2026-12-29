@@ -20,13 +20,13 @@ original.defects: ["formula_to_result", "no_computed_step"]
 original.change: Replaced the one-line answer by a table of scaled logits and exponentials, then the sum and the division as separate steps, with a check that the probabilities add to 1.
 verification.status: author_checked
 verification.author_check: Recomputed every value with a small program at five significant digits, checked that the probabilities sum to 1, and compared the method with the cited slides.
-verification.notes: 
+verification.notes: Amani checked the original at 89c46bc. Codex edited the explanation after submission. Independent human review remains pending.
 
 # TASK: Put the numbers into the formula first; show every computation (family EX-DEC-TEMP). Use another layout or route than in the first correction of this family.
 # The question and the V3.1 answer are in shown/team-amani-fix-002.txt. The build step adds the question.
 
 === assistant ===
-Temperature scaling divides every logit by $T$ and then applies the softmax, so token 1 gets $P(w_1) = \frac{e^{z_1/T}}{\sum_j e^{z_j/T}}$. With $T = 2.0$ each logit is halved. The table collects the values for all three tokens:
+Temperature scaling divides every logit by $T$ and then applies the softmax, so token 1 gets $P(w_1) = \frac{e^{z_1/T}}{\sum_j e^{z_j/T}}$. The same formula applies for $T > 1$. With $T = 2.0$ each logit is halved. The table collects the values for all three tokens:
 
 | token | $z_i$ | $z_i / T$ | $e^{z_i/T}$ |
 |---|---|---|---|
@@ -40,10 +40,10 @@ $2.7183 + 1.6487 + 1 \approx 5.3670$
 
 Token 1 gets its own value divided by this sum:
 
-$P(w_1) = \frac{2.7183}{5.3670} \approx 0.5065$
+$P(w_1) \approx \frac{2.7183}{5.3670} \approx 0.5065$
 
 As a check, token 2 gets $\frac{1.6487}{5.3670} \approx 0.3072$ and token 3 gets $\frac{1}{5.3670} \approx 0.1863$, and $0.5065 + 0.3072 + 0.1863 = 1$.
 
-A temperature above 1 shrinks the gaps between the logits (1, 0.5, 0 instead of 2, 1, 0), so the distribution becomes flatter: token 1 is still the most likely, but it keeps only about half of the probability. It does not drop to the uniform $1/3$ of option B; that happens only as $T$ grows very large.
+A temperature above 1 shrinks the gaps between the logits (1, 0.5, 0 instead of 2, 1, 0), so the distribution becomes flatter: token 1 is still the most likely, but it keeps about half of the probability. The computed 0.5065 lies between A (0.4052) and D (0.6078). It does not drop to the uniform $1/3$ of option B; that happens only as $T$ grows very large.
 
 **Correct Answer:** C. 0.5065

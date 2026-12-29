@@ -20,21 +20,21 @@ original.defects: ["verdict_without_diagnosis"]
 original.change: Replaced the bare "No" by what is right in the belief, the difference between token learner and token segmenter, a counterexample, and a check question.
 verification.status: author_checked
 verification.author_check: Compared the learner and segmenter description with the cited slides and traced the counterexample merge by merge.
-verification.notes: 
+verification.notes: Amani checked the original at 89c46bc. Codex edited the explanation after submission. Independent human review remains pending.
 
 # TASK: Say what is right in the belief, where it goes wrong, give a counterexample, and end with one check question.
 # The question and the V3.1 answer are in shown/team-amani-fix-038.txt. The build step adds the question.
 
 === assistant ===
-Not quite. Part of it is right: BPE does decide its merges by pair frequency. But it counts those frequencies only once, on the **training** corpus.
+You correctly connected BPE merges with pair frequency. The mix-up is when those frequencies matter. During **training**, each merge changes the sequence of symbols, so the learner updates the pair counts before choosing the next merge.
 
 BPE has two separate parts:
 
 - The **token learner** runs during training. It repeatedly finds the most frequent adjacent pair in the training corpus, merges it, and records the merge. The result is an ordered list of merges.
-- The **token segmenter** runs on new text. It does not count anything. It splits each word into characters and then applies the learned merges, one after the other, in the order they were learned. The frequencies of the new text play no role.
+- The **token segmenter** runs on new text. It uses the stored merge order without ranking pairs by their frequency in the new text. It splits each word into characters and then applies the learned merges, one after the other, in the order they were learned. The frequencies of the new text play no role.
 
 **A counterexample.** Suppose training produced the merges 1. `a n` → `an`, 2. `an d` → `and`. Now we tokenise the new text "xy xy xy and". In this text the most frequent pair is `x y`, which occurs three times. If BPE merged the most frequent pairs of the new text, `xy` would become one token. The segmenter instead applies merge 1, which turns `a n d` into `an d`, and merge 2, which turns `an d` into `and`. No learned merge involves `x` or `y`, so each `xy` stays as the two tokens `x` and `y`.
 
-This is what makes BPE useful: a word is always split the same way, whatever text it appears in, so the model only ever sees tokens from the vocabulary it was trained with.
+With this fixed character-based segmenter, the same input symbols and word boundaries give the same split, even if the word becomes more frequent.
 
-**Check yourself:** a tokenizer was trained on news articles, and the pair `l o` never became a merge. You then tokenise a chat log in which "lol" appears 500 times. Will "lol" be merged into a single token just because it is so frequent in the chat log?
+**Check yourself:** a tokenizer was trained on news articles, and neither `l o` nor `o l` became a merge. You then tokenise a chat log in which "lol" appears 500 times. Will "lol" be merged into a single token just because it is so frequent in the chat log?
