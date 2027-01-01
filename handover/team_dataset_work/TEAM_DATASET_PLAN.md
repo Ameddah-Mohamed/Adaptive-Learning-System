@@ -106,10 +106,10 @@ Rows that fail keep their V3.1 answer or are corrected by hand. The 289 readings
 | member | corrections | new rows | decisions | reviews (of whom) | follow-up readings | writing (h) | reviewing (h) | reading (h) | total (h) |
 |---|---|---|---|---|---|---|---|---|---|
 | Mohammed | 61 | 40 | – | 105 (Amani), 14 (Yacine) | 113 | 24.1 | 11.1 | 8.9 | **44.1** |
-| Amani | 63 | 42 | – | 101 (Mohammed), 12 (Yacine) | 88 | 27.0 | 10.1 | 6.5 | **43.7** |
+| Amani | 63 | 42 | – | 101 (Mohammed), 12 (Yacine), 12 (Malak) | 88 | 27.0 | 11.3 | 6.5 | **44.9** |
 | Yacine | 46 | 57 | – | 67 (Malak) | 88 | 26.9 | 6.2 | 7.3 | **40.4** |
 | Malak | 0 | 79 | 59 | – | 0 | 29.0 | 0.0 | 0.0 | **29.0** |
-| Lead | 0 | 0 | – | 77 (Yacine), 12 (Malak) | 0 | 0.0 | 8.7 | 0.0 | **8.7** |
+| Lead | 0 | 0 | – | 77 (Yacine) | 0 | 0.0 | 7.5 | 0.0 | **7.5** |
 | **Together** | 170 | 218 | 59 | 388 | 289 | 107.0 | 36.1 | 22.7 | **165.9** |
 <!-- end -->
 

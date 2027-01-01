@@ -45,4 +45,4 @@ git commit -m "Add paired feedback and grading pilot"
 git push -u origin dataset/malak-feedback
 ```
 
-Open a **new PR** into `feat/dataset-v3.2-collaboration`. Only new pilot drafts and feedback_pilot.jsonl should change. If time runs short, submit the completed F family before starting G. The lead will check the cases independently. The pilot stays out of training pending review and the [integration checks](INTEGRATION.md).
+Open a **new PR** into `feat/dataset-v3.2-collaboration`. Only new pilot drafts and feedback_pilot.jsonl should change. If time runs short, submit the completed F family before starting G. Amani reviews the cases independently after her Wave 3 work. The pilot stays out of training pending review and the [integration checks](INTEGRATION.md).

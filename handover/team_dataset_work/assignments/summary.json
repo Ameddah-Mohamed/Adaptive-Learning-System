@@ -40,13 +40,14 @@
   },
   "reviews_work_of": {
    "mohammed": 101,
-   "yacine": 12
+   "yacine": 12,
+   "malak": 12
   },
   "readings": 88,
   "own_hours": 27.0,
-  "review_hours": 10.1,
+  "review_hours": 11.3,
   "reading_hours": 6.5,
-  "total_hours": 43.7
+  "total_hours": 44.9
  },
  "yacine": {
   "corrections": 46,
@@ -102,13 +103,12 @@
   "by_effort": {},
   "difficulty_of_extensions": {},
   "reviews_work_of": {
-   "yacine": 77,
-   "malak": 12
+   "yacine": 77
   },
   "readings": 0,
   "own_hours": 0.0,
-  "review_hours": 8.7,
+  "review_hours": 7.5,
   "reading_hours": 0.0,
-  "total_hours": 8.7
+  "total_hours": 7.5
  }
 }

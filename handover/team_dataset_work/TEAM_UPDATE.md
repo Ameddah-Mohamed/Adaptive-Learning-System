@@ -8,9 +8,9 @@ For everyone, write and accept concise correct reasoning as well as detailed cor
 
 - [Malak](MALAK_TASKS.md) • PRs #15 and #17 are merged. No peer reviews or follow-up readings remain for you.
 - [Yacine](YACINE_TASKS.md) • Continue the five pilot rows in PR #19 against `feat/dataset-v3.2-collaboration`. Include validation and run-code results. The lead checks these before Wave 2. Keep your 67 independent reviews of Malak’s E rows when merged. For your 26 grading tasks, alternate which score band has the longer answer across pairs.
-- [Amani](AMANI_TASKS.md) • Follow the [Wave 2 hand-in instructions](AMANI_TASKS.md#submit-the-remaining-wave-2-work). Keep your original reviews and YAC-E32–43. After the lead prepares the new answers add 33 program readings. Allow 3 h 24 over several sessions.
+- [Amani](AMANI_TASKS.md) • Follow the [Wave 2 hand-in instructions](AMANI_TASKS.md#submit-the-remaining-wave-2-work). After Wave 3, [review Malak’s 12 pilot rows](AMANI_TASKS.md#after-wave-3-review-malaks-pilot). Keep your original reviews and YAC-E32–43. After the lead prepares the new answers add 33 program readings. Allow 3 h 24 over several sessions.
 - [Mohammed](MOHAMMED_TASKS.md) • Keep your original reviews. After submission add YAC-E44–57. After the lead prepares the new answers add 33 program readings. Allow 3 h 36 over several sessions.
-- [Lead](LEAD_REVIEW.md) • Review Yacine’s 46 corrections and E01–31. Check the 12 new pilot rows separately. The six Wave 3 slots in your queue remain locked.
+- [Lead](LEAD_REVIEW.md) • Review Yacine’s 46 corrections and E01–31. The six Wave 3 slots in your queue remain locked.
 
 Work through added reviews over a week as they become available. Report a capacity problem early so a batch can wait. Nobody reviews their own work. See the [reviews](assignments/reviews.csv), [readings](assignments/readings.csv) and [release settings](assignments/release.json). From 1 January, only Amani has Wave 3 drafting access (AMA-E02–16). All five holds remain.
 

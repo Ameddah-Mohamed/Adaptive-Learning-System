@@ -8,9 +8,9 @@
 | Corrections of replies to wrong beliefs | 26 | 8 min | 3.5 h |
 | New exercises (two are derivations) | 16 | 20 min | 5.3 h |
 | New tutoring dialogues | 26 | 25 min | 10.8 h |
-| Reviews of Mohammed and Yacine | 113 | varies | 10.1 h |
+| Reviews of Mohammed, Yacine and Malak | 125 | varies | 11.3 h |
 | Follow-up readings | 88 | 4 to 5 min | 6.5 h |
-| **Together** | | | **43.7 h** |
+| **Together** | | | **44.9 h** |
 
 Keep your 101 reviews of Mohammed. Add **YAC-E32 through E43** and 33 follow-up program readings in 11 intact families. Spread the extra work over several sessions after the rows arrive. See [team instructions](TEAM_UPDATE.md).
 
@@ -242,12 +242,30 @@ A reply to the belief *"Converting text to lower case always helps"*:
 
 **Acceptable:** "It does help in one way: *The* and *the* become one word, so counts are less scattered. But it also removes information. *US* the country and *us* the pronoun become the same word, and a system that looks for names loses a clue. Check yourself: would you convert to lower case for topic classification? And for finding names of people?"
 
+## After Wave 3 review Malak’s pilot
+
+Finish and push AMA-E02–16 first. Then review **MAL-F01–06 and MAL-G01–06** (about 72 minutes). You are the sole reviewer of these 12 rows. No legacy remediation is assigned.
+
+From the project root on your own branch with your work committed, run
+
+```bash
+git pull --no-rebase --no-edit origin feat/dataset-v3.2-collaboration
+python handover/team_dataset_work/tools/pack.py review amani
+```
+
+Under `handover/team_dataset_work/`, use only the following pilot files for this batch.
+
+1. Open the questions in `shown/amani/MAL-F01.txt` through `MAL-F06.txt` and `MAL-G01.txt` through `MAL-G06.txt`. Before opening any solutions, record each `independent_answer` in the matching sheet in `contributions/amani/reviews/`. F01 maps to `team-malak-feedback-001.md` and G01 to `team-malak-grading-001.md`, continuing through 006.
+2. For F, solve the problem and identify the first mistake or explain why the work is correct. For G, award points criterion by criterion and justify deductions without double penalties. Judge the reasoning independently of length and formatting.
+3. Compare with the matching `shown/team-malak-*.txt` answers and cited pages. Check that equivalent short and long attempts receive equal credit, and that feedback addresses the actual work. Record your own date, checks and decision (`accept`, `fix` or `reject`). Explain fixes or rejections. Leave any uncertain judgement unsigned.
+4. Validate from the project root with `python handover/team_dataset_work/tools/validate.py --progress`. Submit only the completed pilot sheets on your branch to `feat/dataset-v3.2-collaboration`. Keep `shown/` private. Leave Malak’s originals unchanged.
+
 ## Finished means
 
 - [ ] all 105 slots (as far as they were opened) are written and `author_checked`, and `validate.py --member amani` reports 0 errors
 - [ ] you recomputed every value; every remaining warning is explained in `verification.notes`
 - [ ] you read each dialogue aloud once, in both roles
 - [ ] Mohammed has accepted at least 100 of the 105 rows, and the others are repaired or reported to the dataset lead
-- [ ] you have reviewed all 101 rows of Mohammed and 12 of Yacine, each with your own independent answer, and signed all 88 follow-up rows
+- [ ] you have reviewed all 101 rows of Mohammed, 12 of Yacine and 12 of Malak, each with your own independent answer, and signed all 88 follow-up rows
 
-**Output files** in `contributions/amani/`: `corrections/corrections.jsonl` (63 rows), `extensions/extensions.jsonl` (42 rows), `reviews/` (113 sheets).
+**Output files** in `contributions/amani/`: `corrections/corrections.jsonl` (63 rows), `extensions/extensions.jsonl` (42 rows), `reviews/` (125 sheets).

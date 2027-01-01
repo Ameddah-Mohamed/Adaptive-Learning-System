@@ -18,7 +18,7 @@ The times are planning values. The pilot will correct them. Your reviewer is **Y
 
 ## Current priority
 
-Push the [PR 15 corrections](audit/malak_pr15.md) first. Then start the [12 feedback and grading slots](FEEDBACK_PILOT.md) on a separate branch. Your previous review and reading assignments have been transferred. Yacine reviews E01–67. The lead reviews the new pilot.
+Push the [PR 15 corrections](audit/malak_pr15.md) first. Then start the [12 feedback and grading slots](FEEDBACK_PILOT.md) on a separate branch. Your previous review and reading assignments have been transferred. Yacine reviews E01–67. Amani reviews the 12 pilot rows after her Wave 3 work.
 
 ## Wave 2
 

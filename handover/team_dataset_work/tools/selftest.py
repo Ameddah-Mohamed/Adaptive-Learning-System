@@ -497,7 +497,7 @@ expect("nobody reads rows made after the own model", all(x["reader"] in V.MEMBER
 expect("all Yacine slots routed", [sum(s.startswith("YAC-") and me == m for s, me in V.REVIEWER.items())
                                     for m in ("lead", "amani", "mohammed")] == [77, 12, 14])
 expect("readings handed over", [list(V.READER.values()).count(m) for m in V.MEMBERS] == [113, 88, 88, 0])
-expect("pilot slots have independent reviewers", all(V.REVIEWER[s] == "lead" for s in V.pilot.BY_SLOT))
+expect("pilot slots have independent reviewers", all(V.REVIEWER[s] == "amani" for s in V.pilot.BY_SLOT))
 expect("no self reviews", all(V.SLOTS[s]["member"] != me for s, me in V.REVIEWER.items()))
 
 # ------------------------------------------------------------------ 7. sample templates (artificial content, in the temporary copy)
@@ -617,14 +617,17 @@ bad = copy.deepcopy(pairs[0])
 bad["answer_key"]["value"] = "incorrect: different label"
 expect("reject wrong pilot verdict", "assigned verdict" in str(findings(bad).errors))
 call(P, "review", "lead")
-expect("lead gets all extra pilot sheets", all((TEAM / "lead/reviews" / (x["id"]+".md")).exists() for x in pairs))
+call(P, "review", "amani")
+expect("only Amani gets the pilot sheets", all(
+    (TEAM / "amani/reviews" / (x["id"]+".md")).exists() and
+    not (TEAM / "lead/reviews" / (x["id"]+".md")).exists() for x in pairs))
 queue = lead_review.prepare()
-expect("lead queue has no automatic approval", len(queue) == 89 and sum(x[2]=="ready" and x[1].startswith("MAL-") for x in queue)==12)
-expect("blind file omits answer", (V.SHOWN/"lead/MAL-F01.txt").read_text(encoding="utf-8").strip()==V.question(pairs[0]))
+expect("lead queue retains only Yacine", len(queue) == 77 and all(x[1].startswith("YAC-") for x in queue))
+expect("blind file omits answer", all((V.SHOWN/"amani"/(x["slot"]+".txt")).read_text(encoding="utf-8").strip()==V.question(x) for x in pairs))
 expect("other reader cannot open Amani's assigned batch", call(P, "readings", "mohammed")[0]!=0)
 for s in V.pilot.BY_SLOT:
     draft_path(s).unlink()
-    (TEAM / "lead/reviews" / draft_path(s).name).unlink()
+    (TEAM / "amani/reviews" / draft_path(s).name).unlink()
 call(P, "build", "malak")
 
 # ------------------------------------------------------------------ 8. closed waves and slots, with the settings the dataset lead made

@@ -188,6 +188,8 @@ def review(me):
             path, before = V.TEAM / "contributions" / me / "reviews" / f"{x['id']}.md", ""
             if x["verification"].get("status") != "author_checked":
                 continue
+            if x["slot"] in pilot.BY_SLOT:
+                write(V.SHOWN / me / (x["slot"] + ".txt"), V.question(x) + "\n")
             turns = x["messages"][1:]
             extra = "".join(f"\n--- {k}\n{t}" for k, t in (x.get("code_check") or {}).items())
             show(x["id"], "Row " + x["id"], turns[0]["content"], turns[1]["content"] + "".join(f"\n\n--- {t['role'].upper()}\n{t['content']}" for t in turns[2:])

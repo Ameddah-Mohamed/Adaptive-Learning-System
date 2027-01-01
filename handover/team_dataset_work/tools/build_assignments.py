@@ -257,7 +257,7 @@ def reviewer(slot):
             return "amani" if int(slot[5:]) <= 43 else "mohammed"
         return "lead"
     if slot in pilot.BY_SLOT:
-        return "lead"
+        return "amani"
     return {"MOH": "amani", "AMA": "mohammed", "MAL": "yacine"}[slot[:3]]
 
 
