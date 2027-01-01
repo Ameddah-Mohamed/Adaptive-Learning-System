@@ -18,10 +18,10 @@ provenance.sources: [{"doc": "ch07", "pdf_pages": [15, 16, 18]}]
 original.id: v3-fin-perceptron-0b0ac76f
 original.defects: ["no_computed_step", "unclear_question"]
 original.change: Replaced the bullet list by a table of weighted inputs, sums and outputs for all four inputs, and ruled out each wrong option with the sum that contradicts it.
-original.question_changed: Options A and B gave the same outputs and the same function (OR), so two options were correct. A now gives the outputs of the threshold z >= 1, a real error, and B stays the key.
+original.question_changed: Options A and B gave the same outputs and the same function (OR), so two options were correct. A now gives the outputs of the threshold z >= 1, a real error, and B stays the key. All four options now start with the same input pair.
 verification.status: author_checked
 verification.author_check: Read every step and the final answer against the review list; all numbers were recomputed by script while drafting.
-verification.notes: 
+verification.notes: Author check covers 84f8fb7. Codex edits await independent review.
 
 # TASK: Show every computation (family perceptron.gate). Use another layout or route than in the first correction of this family. Options A and B of this question are the same function. Change the wrong one into a real error, and give the reason in original.question_changed.
 # The question and the V3.1 answer are in shown/team-amani-fix-004.txt. The build step adds the question.
@@ -30,7 +30,7 @@ verification.notes:
 A perceptron with weights $w_1 = 2$, $w_2 = 0.5$ and bias $b = 0$ outputs 1 if $w_1x_1 + w_2x_2 + b > 0$ and 0 otherwise. Compute its output for the four binary inputs and say which logical function it computes.
 
 A. (0,0) → 0, (0,1) → 0, (1,0) → 1, (1,1) → 1: the output copies x1
-B. Outputs (0,0) → 0, (0,1) → 1, (1,0) → 1, (1,1) → 1: the OR function
+B. (0,0) → 0, (0,1) → 1, (1,0) → 1, (1,1) → 1: the OR function
 C. (0,0) → 1, (0,1) → 1, (1,0) → 1, (1,1) → 1: none of AND, OR, NAND, NOR
 D. (0,0) → 1, (0,1) → 0, (1,0) → 0, (1,1) → 0: the NOR function
 
@@ -51,4 +51,4 @@ The output is 0 only for (0, 0) and 1 as soon as one input is 1, which is the OR
 - C fires on (0, 0) as well. That would need a sum of exactly 0 to count as firing ($z \ge 0$). The threshold is strict, so $z = 0$ gives 0.
 - D is NOR, the reverse of the correct outputs: it gives 1 where $z \le 0$ and 0 where $z > 0$. The unit fires when the sum is positive, not when it is negative or zero.
 
-**Correct Answer:** B. Outputs (0,0) → 0, (0,1) → 1, (1,0) → 1, (1,1) → 1: the OR function
+**Correct Answer:** B. (0,0) → 0, (0,1) → 1, (1,0) → 1, (1,1) → 1: the OR function

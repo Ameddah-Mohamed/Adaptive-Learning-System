@@ -14,13 +14,13 @@ provenance.author: amani
 provenance.created: 2026-12-30
 provenance.method: ai_draft_human_edited
 provenance.ai_tool: Claude (Anthropic)
-provenance.sources: [{"doc": "ch08", "pdf_pages": [5, 31, 32]}]
+provenance.sources: [{"doc": "ch08", "pdf_pages": [5, 31, 32, 33]}]
 original.id: v3-bank-EX-LSTM-PARAM-02
 original.defects: ["packed_step"]
 original.change: Counted the four input matrices, the four recurrent matrices and the four biases separately, checked the total block by block, and recomputed each wrong option with numbers.
 verification.status: author_checked
 verification.author_check: Read every step and the final answer against the review list; all numbers were recomputed by script while drafting.
-verification.notes: 
+verification.notes: Author check covers 84f8fb7. Codex edits await independent review.
 
 # TASK: Write the values between packed operations (family EX-LSTM-PARAM). Use another layout or route than in the first correction of this family.
 # The question and the V3.1 answer are in shown/team-amani-fix-009.txt. The build step adds the question.

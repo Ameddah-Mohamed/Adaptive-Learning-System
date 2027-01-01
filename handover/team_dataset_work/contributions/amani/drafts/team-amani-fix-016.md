@@ -14,13 +14,13 @@ provenance.author: amani
 provenance.created: 2026-12-30
 provenance.method: ai_draft_human_edited
 provenance.ai_tool: Claude (Anthropic)
-provenance.sources: [{"doc": "ch08", "pdf_pages": [25, 31, 32]}]
+provenance.sources: [{"doc": "ch08", "pdf_pages": [25, 31, 32, 33]}]
 original.id: v3-prio-rnn_v3-1d8fa94e
 original.defects: ["packed_step"]
 original.change: Put the input size, both matrices, the bias, one gate and the four gates of each layer in a table, and added the three layer totals as a separate step.
 verification.status: author_checked
 verification.author_check: Read every step and the final answer against the review list; all numbers were recomputed by script while drafting.
-verification.notes: 
+verification.notes: Author check covers 84f8fb7. Codex edits await independent review.
 
 # TASK: Write the values between packed operations (family rnn_v3.stack_params). Use another layout or route than in the first correction of this family.
 # The question and the V3.1 answer are in shown/team-amani-fix-016.txt. The build step adds the question.
@@ -38,6 +38,6 @@ Adding the last column:
 
 $91{,}648 + 131{,}584 + 131{,}584 = 354{,}816$
 
-Layer 1 is the smallest because its input matrix reads only 50 values. Layers 2 and 3 are identical, because both read vectors of size 128. Each layer is counted with one direction, since the question describes no bidirectional layers; the embedding table and any output layer are not part of the recurrent part.
+Layer 1 is the smallest because its input matrix reads only 50 values. Layers 2 and 3 have equal parameter counts because each reads 128 values. They learn separate weights. Each layer is counted with one direction, since the question describes no bidirectional layers; the embedding table and any output layer are not part of the recurrent part.
 
 **Result:** $354{,}816$ parameters

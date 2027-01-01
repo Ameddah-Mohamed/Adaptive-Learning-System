@@ -9,7 +9,7 @@ structure: one block per step (two products, sum, tanh), then what the recurrent
 difficulty: intermediate
 request_style: none
 answer_key.type: text
-answer_key.value: h1 = tanh(-0.1) = -0.0997 and h2 = tanh(0.4 - 0.0897 + 0.1) = tanh(0.4103) = 0.3887
+answer_key.value: h1 ≈ tanh(-0.1) ≈ -0.0997 and h2 ≈ tanh(0.4 - 0.0897 + 0.1) ≈ tanh(0.4103) ≈ 0.3887
 provenance.author: amani
 provenance.created: 2026-12-30
 provenance.method: ai_draft_human_edited
@@ -20,7 +20,7 @@ original.defects: ["packed_step"]
 original.change: Wrote both products, the sum and the tanh of each step separately, and showed with a number how the recurrent weight carries the first input into the second step.
 verification.status: author_checked
 verification.author_check: Read every step and the final answer against the review list; all numbers were recomputed by script while drafting.
-verification.notes: 
+verification.notes: Author check covers 84f8fb7. Codex edits await independent review.
 
 # TASK: Write the values between packed operations (family rnn_step).
 # The question and the V3.1 answer are in shown/team-amani-fix-014.txt. The build step adds the question.

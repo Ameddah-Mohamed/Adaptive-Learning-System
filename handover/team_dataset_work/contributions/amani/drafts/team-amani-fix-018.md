@@ -20,7 +20,7 @@ original.defects: ["no_computed_step"]
 original.change: Showed first that dimension 0 reduces to sin(pos) for any d_model, then computed the angle and its sine in radians, and traced each wrong option to the value it actually computes.
 verification.status: author_checked
 verification.author_check: Read every step and the final answer against the review list; all numbers were recomputed by script while drafting.
-verification.notes: 
+verification.notes: Author check covers 84f8fb7. Codex edits await independent review.
 
 # TASK: Show every computation (family EX-PE). Use another layout or route than in the first correction of this family.
 # The question and the V3.1 answer are in shown/team-amani-fix-018.txt. The build step adds the question.
@@ -39,6 +39,6 @@ In degrees, $\sin(1°)$ would be about 0.017452, which is not among the options.
 **Why the other options are wrong:**
 - B, 0.420735, is $\sin(1)$ divided by 2. Nothing in the formula halves the sine; the 2 in $2i$ only numbers the dimension.
 - C, 0.540302, is $\cos(1)$: the cosine formula, which belongs to the odd dimension $\text{PE}(1, 1)$.
-- D, 1.000000, is the denominator $10000^{0}$, not the encoding. The sine reaches 1 only at the angle $\pi/2 \approx 1.5708$, not at 1.
+- D, 1.000000, is the denominator $10000^{0}$, not the encoding. The first positive angle with sine 1 is $\pi/2 \approx 1.5708$ radians. That maximum repeats every $2\pi$ radians.
 
 **Correct Answer:** A. 0.841471

@@ -9,7 +9,7 @@ structure: one block per time step (two products, sum, tanh) with five significa
 difficulty: intermediate
 request_style: none
 answer_key.type: text
-answer_key.value: h1 = tanh(-0.9) = -0.716, h2 = tanh(-1.258) = -0.851, h3 = tanh(0.1747) = 0.173; the tagger reads h2, so P = sigmoid(1.5 h2) = sigmoid(-1.276) = 0.218
+answer_key.value: h1 ≈ tanh(-0.9) ≈ -0.716, h2 ≈ tanh(-1.258) ≈ -0.851, h3 ≈ tanh(0.1747) ≈ 0.173; the tagger reads h2, so P = sigmoid(1.5 h2) ≈ sigmoid(-1.276) ≈ 0.218
 provenance.author: amani
 provenance.created: 2026-12-30
 provenance.method: ai_draft_human_edited
@@ -20,13 +20,13 @@ original.defects: ["packed_step"]
 original.change: Wrote both products, the sum and the tanh of each step separately with five significant digits, and split the sigmoid into its exponential, sum and division.
 verification.status: author_checked
 verification.author_check: Read every step and the final answer against the review list; all numbers were recomputed by script while drafting.
-verification.notes: 
+verification.notes: Author check covers 84f8fb7. Codex edits await independent review.
 
 # TASK: Write the values between packed operations (family rnn_seq.forward).
 # The question and the V3.1 answer are in shown/team-amani-fix-012.txt. The build step adds the question.
 
 === assistant ===
-At every step the RNN uses the same $w$, $u$ and $b$: it multiplies the new input by $w$, the previous state by $u$, adds the bias, and applies $\tanh$. We keep five significant digits in the intermediate values, so that rounding does not change the digits of the result.
+At every step the RNN uses the same $w$, $u$ and $b$: it multiplies the new input by $w$, the previous state by $u$, adds the bias, and applies $\tanh$. The calculations use unrounded states. The displayed states show five significant digits.
 
 **Step $t = 1$** ($x_1 = 2$, $h_0 = 0$).
 
@@ -60,15 +60,15 @@ $h_3 \approx \tanh(0.174725) \approx 0.17297$
 
 **The tagger at step $t = 2$.** A sequence labeller gives each step its own label from that step's own hidden state, so the probability at $t = 2$ uses $h_2$, not the last state $h_3$. Write $P_2$ for the probability of tag 1 at step 2.
 
-$v h_2 + c \approx 1.5 \cdot (-0.85055) + 0 \approx -1.2758$
+$v h_2 + c \approx 1.5 \cdot (-0.85055) + 0 \approx -1.27583$
 
-$P_2 \approx \sigma(-1.2758) = \frac{1}{1 + e^{1.2758}}$
+$P_2 \approx \sigma(-1.27583) = \frac{1}{1 + e^{1.27583}}$
 
-$e^{1.2758} \approx 3.5816$
+$e^{1.27583} \approx 3.5817$
 
-$1 + 3.5816 = 4.5816$
+$1 + 3.5817 = 4.5817$
 
-$P_2 \approx \frac{1}{4.5816} \approx 0.21826$
+$P_2 \approx \frac{1}{4.5817} \approx 0.21826$
 
 The negative state $h_2$ pushes the probability of tag 1 below one half.
 

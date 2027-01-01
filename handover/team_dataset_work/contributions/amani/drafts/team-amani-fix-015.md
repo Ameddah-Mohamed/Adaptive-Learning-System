@@ -14,13 +14,13 @@ provenance.author: amani
 provenance.created: 2026-12-30
 provenance.method: ai_draft_human_edited
 provenance.ai_tool: Claude (Anthropic)
-provenance.sources: [{"doc": "ch08", "pdf_pages": [25, 31, 32]}]
+provenance.sources: [{"doc": "ch08", "pdf_pages": [25, 31, 32, 33]}]
 original.id: v3-prio-rnn_v3-1b82738b
 original.defects: ["packed_step"]
 original.change: Wrote the input matrix, the recurrent matrix, one gate and the four gates of layer 1 as separate steps, explained why layer 2 has the same count, and added the two layers.
 verification.status: author_checked
 verification.author_check: Read every step and the final answer against the review list; all numbers were recomputed by script while drafting.
-verification.notes: 
+verification.notes: Author check covers 84f8fb7. Codex edits await independent review.
 
 # TASK: Write the values between packed operations (family rnn_v3.stack_params).
 # The question and the V3.1 answer are in shown/team-amani-fix-015.txt. The build step adds the question.
