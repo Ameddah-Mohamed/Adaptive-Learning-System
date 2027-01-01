@@ -20,6 +20,40 @@ The times are planning values. The pilot will correct them. Your reviewer is **M
 **Your five pilot slots:** AMA-C01, AMA-C02, AMA-C38, AMA-E01 and AMA-E17. Check assignments/release.json for open waves.
 <!-- end -->
 
+## Submit the remaining Wave 2 work
+
+PR #20 is merged. Submit AMA-C20–37, C39–63 and E18–42 together (43 corrections and 25 dialogues). Leave C19 on hold. The pilot already included C38 and E17.
+
+If you have completed batches locally on `dataset/amani`, save them **before pulling**. From the repository root in Git Bash, check that only your own drafts and generated files are staged. Skip the commit if everything is already committed.
+
+```bash
+git switch dataset/amani
+git add handover/team_dataset_work/contributions/amani/{drafts,corrections,extensions}
+git diff --cached --stat
+git commit -m "Save completed Wave 2 batches locally"
+git fetch origin
+git switch -c dataset/amani-wave2 origin/feat/dataset-v3.2-collaboration
+```
+
+Your saved branch remains local. Bring across only new drafts so the corrected rows from #20 stay intact. Rebuild both JSONL files from the combined drafts.
+
+```bash
+git diff --name-only --diff-filter=A HEAD dataset/amani -- handover/team_dataset_work/contributions/amani/drafts | git restore --source=dataset/amani --pathspec-from-file=-
+python handover/team_dataset_work/tools/pack.py build amani
+python handover/team_dataset_work/tools/validate.py --member amani --progress --frozen
+```
+
+Expect 62 corrections and 27 extensions before Wave 3. The existing C13 precision warning is documented. Resolve errors and check any other warnings before pushing.
+
+```bash
+git add handover/team_dataset_work/contributions/amani/{drafts,corrections,extensions}
+git diff --cached --stat
+git commit -m "Submit remaining Amani Wave 2 corrections and dialogues"
+git push -u origin dataset/amani-wave2
+```
+
+[Open one PR for all batches](https://github.com/Ameddah-Mohamed/Adaptive-Learning-System/compare/feat/dataset-v3.2-collaboration...dataset/amani-wave2?expand=1). Check the base is `feat/dataset-v3.2-collaboration`. You can begin Wave 3 immediately after the Wave 2 push. Keep private files local.
+
 ## Part 1: correct 37 existing solutions
 
 In V3.1, many solutions jump: they press several operations into one step, or give a result straight after the formula. You repair one or two rows of each exercise family. The dataset lead then uses your layout for the remaining rows of the family, and Mohammed reads every one of them: your 37 corrections stand for 117 rows. An error in your row would be repeated, so these rows need special care.
@@ -97,7 +131,7 @@ V3.1 answers most of these with one or two sentences: "No", and the right fact. 
 
 ## Part 3: write 16 new exercises
 
-The first one is in the pilot. The other 15 are closed until the dataset lead opens wave 3.
+AMA-E01 was the pilot. AMA-E02–16 are open for drafting after you push Wave 2. Explain why the formula fits and identify inputs, shapes and assumptions before substitution. Show one operation at a time, carry full precision and check the result. For derivations justify each transition. Use original problems and vary the presentation naturally. Keep these rows separate from the Wave 2 commit. They need independent review before integration.
 
 <!-- table math amani -->
 | slot | obj. | level | exercise |

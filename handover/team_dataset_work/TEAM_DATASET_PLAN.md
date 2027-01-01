@@ -113,7 +113,7 @@ Rows that fail keep their V3.1 answer or are corrected by hand. The 289 readings
 | **Together** | 170 | 218 | 59 | 388 | 289 | 107.0 | 36.1 | 22.7 | **165.9** |
 <!-- end -->
 
-The minutes per row are assumptions (`tools/build_assignments.py`). Wave 1 is a pilot of five slots per person that measures them. Wave 2 is the main work. Wave 3 (42 new exercises) stays closed until the dataset lead opens it, because the investigation may change what such exercises should look like. `assignments/release.json` lists shared waves under `waves` and additional waves by contributor under `member_waves`. A slot on `hold` stays closed in either case. It also closes five correction slots whose questions come from past exams or quizzes, until the dataset lead opens them. Deadlines are set after the pilot.
+The minutes per row are assumptions (`tools/build_assignments.py`). Wave 1 is a pilot of five slots per person that measures them. Wave 2 is the main work. Wave 3 comprises 42 new exercises. The investigation informed the writing guidance. Only Amani’s 15 are open for drafting. New exercises stay separate from the experiment comparing solutions to unchanged questions. `assignments/release.json` lists shared waves under `waves` and additional waves by contributor under `member_waves`. A slot on `hold` stays closed in either case. It also closes five correction slots whose questions come from past exams or quizzes, until the dataset lead opens them. Deadlines are set after the pilot.
 
 Every new or corrected row is solved a second time by another person: See the slot assignments in `assignments/reviews.csv` and [current schedule](TEAM_UPDATE.md). The tools check arithmetic, code, format and repetition. Neither replaces the other.
 

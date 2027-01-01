@@ -80,7 +80,7 @@ git commit -m "data(mohammed): corrections for chapter 3"
 git push -u origin dataset/<your-name>
 ```
 
-`git status` must list only files in your own folder. Then open a pull request on GitHub. **Choose `feat/dataset-v3.2-collaboration` as the base branch, not `main`.** Hand in 10 to 20 rows at a time; small packages are reviewed faster.
+`git status` must list only files in your own folder. Then open a pull request on GitHub. **Choose `feat/dataset-v3.2-collaboration` as the base branch, not `main`.** Use one open PR per contributor. You can push all completed batches together or add commits to the same PR until it merges. Groups of 10 to 20 rows are useful for reading, with no need to wait between pushes. Rebuild from all your drafts and validate before each push. If a PR closes while you work, refresh from the collaboration branch and open one new PR for the remaining changes.
 
 The dataset lead runs the validator and merges the package. Merged means *handed in*, not *accepted*: a row counts only after your partner's review. If you cannot push, ask to be invited as a collaborator.
 
